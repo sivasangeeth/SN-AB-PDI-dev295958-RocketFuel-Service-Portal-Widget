@@ -29,35 +29,35 @@
 
 ]]></client_script>
         <controller_as>c</controller_as>
-        <css>.nav { 
-  &gt; li {
-    padding: 10px 7px;
-
-    &gt; span {
-      &gt; a {
-        display: inline;
-      }
-
-      &gt; i {
-        padding-left: 15px;
-      }
-    }
-  }
-}
-
-@media screen and (max-width: $screen-xs-max) {
-  li.middle-breadcrumbs {
-    display: none;
-  }
-  .include-portal {
-    display: none;
-  }
-}
-
-@media screen and (min-width: $screen-sm-min) {
-  li.ellipsis {
-    display: none;
-  }
+        <css>.nav { &#13;
+  &gt; li {&#13;
+    padding: 10px 7px;&#13;
+&#13;
+    &gt; span {&#13;
+      &gt; a {&#13;
+        display: inline;&#13;
+      }&#13;
+&#13;
+      &gt; i {&#13;
+        padding-left: 15px;&#13;
+      }&#13;
+    }&#13;
+  }&#13;
+}&#13;
+&#13;
+@media screen and (max-width: $screen-xs-max) {&#13;
+  li.middle-breadcrumbs {&#13;
+    display: none;&#13;
+  }&#13;
+  .include-portal {&#13;
+    display: none;&#13;
+  }&#13;
+}&#13;
+&#13;
+@media screen and (min-width: $screen-sm-min) {&#13;
+  li.ellipsis {&#13;
+    display: none;&#13;
+  }&#13;
 }</css>
         <data_table>sp_instance</data_table>
         <demo_data>{
@@ -108,13 +108,11 @@
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2018-07-07 00:30:38</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>aa81d7c3db4f1b40961dff78bf961963</sys_id>
         <sys_mod_count>87</sys_mod_count>
         <sys_name>RocketFuel Breadcrumbs</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sp_widget_aa81d7c3db4f1b40961dff78bf961963</sys_update_name>
         <sys_updated_by>ssange1</sys_updated_by>

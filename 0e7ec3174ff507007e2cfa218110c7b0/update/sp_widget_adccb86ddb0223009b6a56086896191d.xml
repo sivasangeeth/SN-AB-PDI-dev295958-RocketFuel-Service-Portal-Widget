@@ -525,13 +525,11 @@
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2018-11-28 01:03:36</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>adccb86ddb0223009b6a56086896191d</sys_id>
         <sys_mod_count>741</sys_mod_count>
         <sys_name>RocketFuel Tickets List</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sp_widget_adccb86ddb0223009b6a56086896191d</sys_update_name>
         <sys_updated_by>tim.fischer</sys_updated_by>
@@ -626,15 +624,4 @@
 
 </div>]]></template>
     </sp_widget>
-    <sys_es_latest_script action="INSERT_OR_UPDATE">
-        <id>adccb86ddb0223009b6a56086896191d</id>
-        <sys_created_by>ssange1</sys_created_by>
-        <sys_created_on>2025-04-28 10:57:11</sys_created_on>
-        <sys_id>c9eac5bb2b45ea50eacef1ffbe91bf96</sys_id>
-        <sys_mod_count>0</sys_mod_count>
-        <sys_updated_by>ssange1</sys_updated_by>
-        <sys_updated_on>2025-04-28 10:57:11</sys_updated_on>
-        <table>sp_widget</table>
-        <use_es_latest>false</use_es_latest>
-    </sys_es_latest_script>
 </record_update>

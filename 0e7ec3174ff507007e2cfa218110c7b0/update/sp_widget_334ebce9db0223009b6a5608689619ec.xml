@@ -297,13 +297,11 @@ $nr-ticket-checkbox-checked: $brand-info !default;
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2018-11-28 01:06:00</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>334ebce9db0223009b6a5608689619ec</sys_id>
         <sys_mod_count>505</sys_mod_count>
         <sys_name>RocketFuel Ticket Options</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sp_widget_334ebce9db0223009b6a5608689619ec</sys_update_name>
         <sys_updated_by>Aleksandr.Tagunov</sys_updated_by>
