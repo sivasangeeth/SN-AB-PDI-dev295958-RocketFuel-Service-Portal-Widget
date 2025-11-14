@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_angular_provider">
+    <sp_angular_provider action="INSERT_OR_UPDATE">
+        <name>nrBookmarkBtn</name>
+        <script><![CDATA[function (nrBookmark, userPreferences, spUtil, $http, $q){
+	return {
+		template: '<div ng-include="templateUrl"></div>',
+		restrict: 'AE',
+		transclude: true,
+		scope: {
+			c: '=controller',
+			sys_id: '@recordId',
+			table: '@recordTable',
+			title: '@recordTitle',
+			active_state: '@activeState',
+			empty_state: '@emptyState',
+			created_on: '=?',
+			order: '@order',
+			bookmarkClass: '=?',
+			templateUrl: '@templateUrl'
+		},
+		link: function (scope, element, attributes, controller) {					
+			scope.bookmarkClass = scope.empty_state || "fa fa-bookmark-o";
+			var activeState = "" + scope.active_state + " active-favorite";
+			scope.isBookmarked = false;
+			scope.created_on = new Date().getTime();
+			scope.order = scope.order || 1;
+
+			//Error handeling 
+			function sanitize(){
+				if(scope.sys_id == null || scope.table == null || scope.template == null || scope.title == null){
+					var missingInfo = "";
+					if(scope.sys_id == null){missingInfo += "Record Id "}
+					if(scope.table == null){missingInfo += "Record Table "}
+					if(scope.title == null){missingInfo += "Record Title "}
+					if(missingInfo === "")
+						return; 
+
+					else{
+						spUtil.addErrorMessage("nrBookmarkBtn: Please provide " + missingInfo);	
+					}
+				}		
+			}	
+			
+			// This boradcast happens once on page load from the service. 
+			scope.$on('nr.userFavorites', function(e, favorites){
+				if (JSON.stringify(favorites).indexOf(scope.sys_id) != -1) {
+					scope.bookmarkClass = activeState || "fa fa-bookmark";
+				}
+			})
+
+			function init() { 
+				// either returns favorites or false because a broadcast is pending
+				var favorites = nrBookmark.initFavorites();
+
+				if (favorites) {
+					if (JSON.stringify(favorites).indexOf(scope.sys_id) != -1) {
+						scope.bookmarkClass = activeState || "fa fa-bookmark";
+					}
+				}		
+			}
+			
+			sanitize();
+			init();
+
+			element.on('click', function(){
+				nrBookmark.toggleBookmark(scope.sys_id, scope.table, scope.title, scope.created_on, scope.order);
+				return false;
+			});
+
+			scope.$on('updateBookmark', function(e, args){
+				if (args.sys_id != scope.sys_id)
+					return;
+
+				if (args.action == 'saved') {
+					scope.bookmarkClass = activeState || "fa fa-bookmark";
+				}
+
+				if(args.action == 'deleted'){
+					scope.bookmarkClass = scope.empty_state || "fa fa-bookmark-o";
+				}
+			});
+		}
+	};
+
+}]]></script>
+        <sys_class_name>sp_angular_provider</sys_class_name>
+        <sys_created_by>Pepper</sys_created_by>
+        <sys_created_on>2020-04-21 16:37:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>c4eaaab91bd0d4100e04877ddc4bcb97</sys_id>
+        <sys_mod_count>302</sys_mod_count>
+        <sys_name>nrBookmarkBtn</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_angular_provider_c4eaaab91bd0d4100e04877ddc4bcb97</sys_update_name>
+        <sys_updated_by>henry.frank</sys_updated_by>
+        <sys_updated_on>2021-08-02 15:27:19</sys_updated_on>
+        <type>directive</type>
+    </sp_angular_provider>
+</record_update>

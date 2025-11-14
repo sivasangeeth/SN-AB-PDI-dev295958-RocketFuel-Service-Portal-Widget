@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-popular-items-panel.html</id>
+        <sp_widget display_value="RocketFuel Popular Items">b1c6fc67db120300a719793ebf9619d5</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-02-23 01:17:43</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>5a734d2ddbbf234027c59c76db961976</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>nr-popular-items-panel.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_5a734d2ddbbf234027c59c76db961976</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-03-15 00:56:27</sys_updated_on>
+        <template><![CDATA[<nr-panel class="popular-items"
+          data="data"
+          options="options"
+          color="{{::options.color}}"
+          title="{{::options.title}}"
+          glyph="{{::options.glyph}}"
+          controller="c">
+  <div class="list-group" ng-if="::data.items.length > 0">
+    <a ng-href="{{::item.href}}" class="list-group-item" ng-repeat="item in ::data.items | orderBy: '-count' | limitTo: data.limit">
+      <div class="media">
+        <div class="media-left">
+          <img width="35" class="media-object" src="{{::item.picture || options.no_image}}" alt="">
+        </div>
+        <div class="media-body">
+          <div class="media-heading">{{::item.name}}</div>
+          <span class="text-muted overflow-100">{{::item.short_description}}</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Empty State -->
+  <div ng-if="data.items.length === 0">
+    <p class="panel-body text-center wrapper-sm">
+      ${"No items to display"}
+    </p>
+  </div>
+</nr-panel>
+]]></template>
+    </sp_ng_template>
+</record_update>

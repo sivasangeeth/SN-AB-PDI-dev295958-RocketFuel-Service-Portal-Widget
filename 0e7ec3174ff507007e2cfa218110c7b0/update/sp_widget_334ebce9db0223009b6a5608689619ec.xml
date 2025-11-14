@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($rootScope, $timeout, spUtil, userPreferences) {
+	var c = this;
+
+	c.selectedOptions = {};
+
+	c.optionSelected = function(option, filter) {
+		option.selected = !option.selected;
+		
+		if (c.options.user_preferences) {
+			var key = filter.field + "." + option.value;
+			setUserPreference(key, option.selected);
+		}
+		
+		if (filter.server_side)
+			loadList();
+	}	
+
+	c.selectDropdown = function(field, value) {		
+		if(field) {			
+			var filter = _.find(c.data.filterOptions, {field: field});
+
+			var selected;
+			filter.options.forEach(function(o){
+				o.selected = (o.value === value);
+				if (o.selected) {
+					selected = o.id;
+				}
+			});
+			
+			if (c.options.user_preferences) {
+				setUserPreference(field, selected);
+			}
+			if (filter.server_side)
+				loadList();
+		}
+	}
+
+	// Initial setup to bind the model to the corresponding dropdown 
+	c.initDropdown = function() {
+		c.data.filterOptions.forEach(function(filterOption) {
+			if(filterOption.type && filterOption.type == 'dropdown') {
+				// Initial setup for the dropdown to have a value
+				var selected = _.find(filterOption.options, {selected: true});
+				if(selected)
+					c.selectedOptions[filterOption.field] = selected.value;
+			}
+		});
+	}
+	// Activate dropdown options
+	c.initDropdown();
+
+	$timeout( function(){
+		loadList();
+	});
+
+	function loadList() {
+		var payload = {
+			"filters": c.data.filterOptions,
+			"search": c.data.search
+		};
+		$rootScope.$broadcast("nrLoadTicketsList", payload);
+	}
+
+	function setUserPreference(key, value){
+		var userPref = JSON.parse(c.data.optionPreference) || {};
+		userPref[key] = value;
+		userPreferences.setPreference('nr.ticket.options', JSON.stringify(userPref));
+		c.data.optionPreference = JSON.stringify(userPref);
+	}
+
+	// Add menu option to copy config to clipboard
+	c.widget._debugContextMenu = [
+		[ "Copy Config to Clipboard", function(){
+			var temp = document.createElement('textarea');
+			document.body.appendChild(temp);
+			temp.value = JSON.stringify(c.data.demo_data.options, null, "\t");
+			temp.select();
+			document.execCommand('copy');
+			document.body.removeChild(temp);
+			spUtil.addInfoMessage('Configuration has been copied to your clipboard!');
+		}]
+	];
+
+}
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-ticket-checkbox-unchecked: #999 !default;
+$nr-ticket-checkbox-checked: $brand-info !default;
+
+.checkbox {
+
+  label {
+    padding: 0px;
+  }
+
+  .fa {
+    width: 16px;
+    height:14px;
+    margin-right: 4px;
+  }
+
+  .fa-check-square {
+    color: $nr-ticket-checkbox-checked;
+  }
+
+  .fa-square-o {
+    color: $nr-ticket-checkbox-unchecked;
+  }
+
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+	"options": {
+		"filterOptions": [
+			{
+				"title": "${Type}",
+				"field": "type",
+				"type": "checkbox",
+				"colorLabel": true,
+				"expanded": true,
+				"options": [
+					{
+						"title": "${Request}",
+						"value": "request",
+						"selected": true,
+						"color": "#428bca"
+					},
+					{
+						"title": "${Incident}",
+						"value": "incident",
+						"selected": true,
+						"color": "#d9534f"
+					}
+				]
+			},
+			{
+				"title": "${Status}",
+				"field": "active",
+				"type": "checkbox",
+				"expanded": true,
+				"options": [
+					{
+						"title": "${Open}",
+						"value": true,
+						"selected": true
+					},
+					{
+						"title": "${Closed}",
+						"value": false
+					}
+				]
+			}, 
+			{
+				"title": "${Date Updated}",
+				"field": "date_updated_query",
+				"server_side": true,
+				"type": "dropdown",
+				"expanded": true,
+				"options": [
+					{
+						"title": "30 Days",
+						"value": "sys_updated_onRELATIVEGE@dayofweek@ago@30",
+						"id":"30days",
+						"selected": true
+					},
+					{
+						"title": "90 Days",
+						"value": "sys_updated_onRELATIVEGE@dayofweek@ago@90",
+						"id":"90days"
+					},
+					{
+						"title": "One Year",
+						"value": "sys_updated_onRELATIVEGE@dayofweek@ago@365",
+						"id":"1year"
+					},
+					{
+						"title": "All Time",
+						"value": "",
+						"id":"alltime"
+					}
+				]
+			}
+		]
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>title,u_template</field_list>
+        <has_preview>false</has_preview>
+        <id>nr-ticket-options</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Ticket Options</name>
+        <option_schema>[{"name":"config","section":"Behavior","default_value":"","label":"Configuration","type":"json"},{"displayValue":"Script Include","hint":"Optional Script Include to generate the configuration JSON","name":"script_include","section":"Behavior","label":"Script Include","type":"reference","value":"sys_script_include","ed":{"reference":"sys_script_include"}},{"name":"user_preferences","section":"Behavior","default_value":"","label":"Enable user preferences","type":"boolean"},{"name":"search_placeholder","section":"Presentation","default_value":"Search List","label":"Search text placeholder","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2018 - 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.template = options.template || options.u_template_dv || "nr-ticket-options-default.html";	
+	options.title = options.title || gs.getMessage("Filter your tickets");
+	options.user_preferences = (options.user_preferences == "true");
+
+	// Get user prefrences for a user if it exists
+	if (options.user_preferences) {
+		data.optionPreference = gs.getUser().getPreference('nr.ticket.options');
+	}
+
+	// Use demo data if instance doesn't exist
+	data.filterOptions = options.filterOptions;
+
+
+	// Fetch Filter Options if a Script Include is set
+	if (options.script_include) {
+		var siGR = new GlideRecord('sys_script_include');
+		if (siGR.get(options.script_include)) {
+			var api_name = siGR.getDisplayValue('api_name').split('.');
+			var scope = api_name[0];
+			var script_include = api_name[1];
+			var api = new this[scope][script_include]();
+			var response = api.getFilterOptions(options);
+			data.filterOptions = response.filterOptions;
+		}
+	} else {
+		var instance = $sp.getInstanceRecord();
+		if (instance) {
+			var widget = instance.sp_widget.getRefRecord();
+			data.demo_data = JSON.parse(widget.getValue('demo_data'));
+			try {
+				data.filterOptions = options.config ? JSON.parse(options.config).filterOptions : options.filterOptions || data.demo_data.options.filterOptions;
+			}
+			catch(error) {
+				gs.addErrorMessage(error);
+				gs.addErrorMessage("Loading default settings");
+				data.filterOptions = data.demo_data.options.filterOptions;
+			}
+		}
+	}
+	data.search = {};
+	data.search.q = "";
+
+	/*
+	filter options should be a JSON encoded string
+	that matches following structure: {"filter.option": selected}
+	{	
+			"status.open": true,
+			"status.closed": false,
+			"type.request": true,
+			"date_updated_query":"sys_updated_onRELATIVEGE@dayofweek@ago@30"			
+	}
+	*/
+
+	var filter_options = $sp.getParameter('filter_options') || data.optionPreference;
+	try {
+		if (filter_options) {
+			var param = JSON.parse(filter_options);
+			for (var i in param) {
+				if (param.hasOwnProperty(i)) {
+					var key = i.split('.');
+					var filter = key[0];
+					var option = key[1] || param[i];
+					var selected = !!param[i];
+					for (var e in data.filterOptions) {
+						var fo = data.filterOptions[e];
+						if (fo.field == filter && fo.options) {
+							for (var o in fo.options) {
+								var obj = fo.options[o];
+								if (String(obj.id) == option || String(obj.value) == option) {
+									obj.selected = selected;
+								} else if (fo.type == "dropdown") {
+									obj.selected = !selected;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	catch(x) {
+		gs.addErrorMessage(x);
+	}
+
+})();
+
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-11-28 01:06:00</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>334ebce9db0223009b6a5608689619ec</sys_id>
+        <sys_mod_count>505</sys_mod_count>
+        <sys_name>RocketFuel Ticket Options</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_334ebce9db0223009b6a5608689619ec</sys_update_name>
+        <sys_updated_by>Aleksandr.Tagunov</sys_updated_by>
+        <sys_updated_on>2021-07-15 15:22:51</sys_updated_on>
+        <template><![CDATA[<div class="nr-ticket-options" ng-include="options.template">{{options.template}}</div>]]></template>
+    </sp_widget>
+</record_update>

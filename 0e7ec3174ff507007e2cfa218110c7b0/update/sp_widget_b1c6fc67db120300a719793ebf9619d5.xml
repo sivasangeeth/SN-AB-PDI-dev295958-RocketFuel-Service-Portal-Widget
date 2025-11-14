@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script/>
+        <controller_as>c</controller_as>
+        <css>$nr-sc-item-image-size: 50px !default;
+$nr-sc-item-title-color: $brand-primary !default;
+$nr-sc-item-height: false !default;
+
+.nr-popular-item,
+.nr-anicard {
+  position: relative;
+  display: block;
+  min-height: 120px;
+}
+
+// If variable exists, set the height
+@if $nr-sc-item-height {
+  @media (min-width: 768px) {
+    .nr-popular-item,
+    .nr-anicard {
+      height: $nr-sc-item-height;
+    }
+  }
+}
+
+// Image
+.nr-popular-items-image,
+.nr-anicard-image {
+  width: $nr-sc-item-image-size;
+  height: $nr-sc-item-image-size;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  display: inline-block;
+}
+
+.nr-anicard-content {
+  top: -$nr-sc-item-image-size;
+  transform: translateY($nr-sc-item-image-size);
+}
+
+// Title
+.nr-popular-items-title,
+.nr-anicard-title {
+  color: $nr-sc-item-title-color;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+  "data": {
+		"items": [
+			{
+				"picture": "no_image.png",
+				"name": "Popular Item 1", 
+				"short_description": "Popular item displayed here", 
+				"sys_id": "fake_sys_id"
+			},
+			{
+				"picture": "no_image.png",
+				"name": "Popular Item 2", 
+				"short_description": "Popular item displayed here", 
+				"sys_id": "fake_sys_id"
+			},
+			{
+				"picture": "no_image.png",
+				"name": "Popular Item 3", 
+				"short_description": "Popular item displayed here", 
+				"sys_id": "fake_sys_id"
+			}
+		],
+		"title": "Popular Items","limit": "5",
+		"page": "sc_cat_item",
+		"include_record_producers": "false"
+		
+  },
+		
+	"options": {
+		"color": "primary",
+		"title": "Popular Items",
+		"template": "nr-popular-items-panel.html"
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>title,class_name,color,glyph,u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-popular-items</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Popular Items</name>
+        <option_schema>[{"hint":"Max number of popular items shown (if empty, defaults to 9)","name":"limit","default_value":"9","section":"Data","label":"Limit","type":"integer"},{"hint":"Include requests made through Record Producers","name":"include_record_producers","section":"Data","label":"Include Record Producers","type":"boolean"},{"displayValue":"Page","name":"page","section":"Behavior","label":"Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"name":"col_class","section":"Presentation","default_value":"col-md-4","label":"Column classes","type":"string"},{"displayValue":"Script Include","name":"script_include","section":"Data","label":"Script Include","type":"reference","value":"sys_script_include","ed":{"reference":"sys_script_include"}},{"hint":"The name of the method called in the Script Include","name":"method_name","section":"Data","default_value":"getPopularItems","label":"Method name","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2017-2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function(){
+
+	options.title = options.title || gs.getMessage('Popular Items'); 
+	if ($sp.getParameter('catalog_id'))
+		options.sc_catalog = $sp.getParameter('catalog_id');
+		else {
+			var catalogGR = new GlideRecord('m2m_sp_portal_catalog');
+			catalogGR.addQuery('sp_portal', $sp.getPortalRecord().getUniqueValue());
+			catalogGR.query();
+			var catalogs = [];
+			while (catalogGR.next()) {
+				catalogs.push(catalogGR.getValue('sc_catalog'));
+			}
+			if (catalogs.length) {
+				options.sc_catalog = catalogs.toString();
+			}
+
+			else if ($sp.getValue('sc_catalog'))
+				options.sc_catalog = $sp.getValue('sc_catalog');
+		}
+	options.showPrices = $sp.showCatalogPrices();
+	options.limit = options.limit || 9;
+	options.no_image = gs.getProperty('nr.no_image') || "no_image.png";    
+	options.include_record_producers = (options.include_record_producers == "true");
+	options.col_class = options.col_class || 'col-md-4';
+	options.method_name = options.method_name || "getPopularItems";
+
+	// get the page id if it's passed in
+	var pageGR = new GlideRecord('sp_page');
+	pageGR.get(options.page);
+	data.page = pageGR.get(options.page) ? pageGR.getValue('id') : 'sc_cat_item';
+
+	options.template = options.template || options.u_template_dv || "nr-popular-items-panel.html";
+
+	// Set the Script Include
+	var api;
+	if (options.script_include) {
+		var siGR = new GlideRecord('sys_script_include');
+		if (siGR.get(options.script_include)) {
+			var api_name = siGR.getDisplayValue('api_name').split('.');
+			var scope = api_name[0];
+			var script_include = api_name[1];
+			api = new this[scope][script_include]();
+		}
+	} else{
+		// Use default api if there isn't a script override
+		api = new x_nero_rocketfuel.NewRocketAPI();
+	}
+
+	data.items = api[options.method_name](options);
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>chris.burks</sys_created_by>
+        <sys_created_on>2017-11-13 23:39:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>b1c6fc67db120300a719793ebf9619d5</sys_id>
+        <sys_mod_count>56</sys_mod_count>
+        <sys_name>RocketFuel Popular Items</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_b1c6fc67db120300a719793ebf9619d5</sys_update_name>
+        <sys_updated_by>evo.garcia</sys_updated_by>
+        <sys_updated_on>2021-09-30 17:20:54</sys_updated_on>
+        <template><![CDATA[<div class="nr-popular-items" ng-class="::options.class_name">
+  <div ng-include="::options.template"></div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

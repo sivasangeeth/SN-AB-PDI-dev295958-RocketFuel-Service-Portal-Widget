@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-ticket-options-top.</id>
+        <sp_widget display_value="RocketFuel Ticket Options">334ebce9db0223009b6a5608689619ec</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>fred.luddy</sys_created_by>
+        <sys_created_on>2020-04-10 20:06:08</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>5e74f25adb84541002ef168139961993</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>nr-ticket-options-top.</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_5e74f25adb84541002ef168139961993</sys_update_name>
+        <sys_updated_by>Aleksandr.Tagunov</sys_updated_by>
+        <sys_updated_on>2021-07-15 15:21:05</sys_updated_on>
+        <template><![CDATA[<div class="row flex-row">
+
+  <div class="col-md-12"> 
+    <input aria-label="${{{options.search_placeholder}}}" ng-model="c.data.search.q" class="form-control" type="text" placeholder="${{{options.search_placeholder}}}">  
+  </div>
+
+  <div ng-repeat="filter in c.data.filterOptions" class="">
+    <!-- If the input type is empty, use the default checkboxes -->
+    <div ng-if="!filter.type || filter.type === 'checkbox'" class="dropdown">
+      <a href="" class="btn btn-default m-r" data-toggle="dropdown">
+        <span>{{filter.title}}</span>
+        <span class="padder-xs fa fa-caret-down"></span>
+      </a>
+      <ul class="dropdown-menu">
+        <li class="checkbox" ng-repeat="option in filter.options"> 
+          <a href="" ng-click="c.optionSelected(option, filter)"> 
+            <span ng-style="{'color': option.color}" ng-class="option.selected ? 'fa-check-square' : 'fa-square-o'" class="fa fa-lg"></span>
+            <span class="option-text">{{option.title}}</span> 
+          </a> 
+        </li> 
+      </ul>
+    </div>
+
+    <!-- input type is a dropdown or server side filter -->
+    <div ng-if="filter.type === 'dropdown'" class="dropdown">
+      <a href="" class="btn btn-default m-r" data-toggle="dropdown">
+        <span>{{filter.title}}</span>
+        <span class="padder-xs fa fa-caret-down"></span>
+      </a>
+      <ul class="dropdown-menu">
+        <li class="checkbox" ng-repeat="option in filter.options"> 
+          <a href="" ng-click="c.selectDropdown(filter.field, option.value)"> 
+            <span ng-style="{'color': option.color}" ng-class="option.selected ? 'fa-check' : ''" class="fa"></span>
+            <span class="option-text">{{option.title}}</span> 
+          </a> 
+        </li> 
+      </ul>
+    </div>
+
+  </div>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

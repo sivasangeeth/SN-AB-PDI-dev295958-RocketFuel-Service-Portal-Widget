@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, spUtil, $timeout, $location, $http) {
+	var c = this;
+	
+	c.loading = false;
+
+	spUtil.recordWatch($scope, $scope.data.table, $scope.data.filter, function(x, y) {
+		$scope.data.action = undefined;
+		spUtil.update($scope);
+	});
+
+	$scope.$on('$sp.list.click', function(evt, arg) {
+		$scope.data.table = arg.table;
+		$scope.data.sys_id = arg.sys_id;
+	});
+
+	c.newRecord = function() {
+		var url = '/api/now/table/' + $scope.data.table;
+		var payload = {};
+		payload[$scope.data.ref_field] = $scope.data.instance_id;
+		$http.post(url, payload).then(function(response) {
+			$scope.data.sys_id = response.data.result.sys_id;
+		});
+	}
+
+	c.deleteRecord = function(sys_id) {
+		var r = confirm("Are you sure you would like to delete this record?");
+		if (r == true) {
+			var url = '/api/now/table/' + $scope.data.table + '/' + sys_id;
+			$http['delete'](url).success(function(response) {
+			}).error(function(errResponse, status){
+				c.loading = false;
+				spUtil.addErrorMessage(errResponse.error.detail);
+			});
+		}
+	}
+
+	$scope.$on("$sp.list.action", function(e, b) {
+		if (b.action.name == "delete") {
+			c.deleteRecord(b.sys_id);
+		}
+	});
+
+	$scope.$on('sp_loading_indicator', function(e, value) {
+		c.loading = value;
+	});
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.loading {
+  background: rgba(255, 255, 255, 0.5);
+  position: absolute;
+  height: calc(100% - 50px);
+  width: 100%;
+  z-index: 99999;
+  text-align: center;
+  padding-top: 35%;
+  .nr-sidebar-loading {
+    margin: auto;
+  }
+}
+
+.cms-edit {
+  height: 700px;
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-body {
+  overflow: auto;
+  flex-grow: 1;
+}
+
+.flex-item {
+  width: 50%;
+  border-right: 1px solid #ddd;
+  position: relative;
+}
+
+.panel-list {
+  border-right: 1px solid #ddd;
+  border-top: 52px solid transparent;
+}
+
+.cms-heading {
+  border-right: 1px solid #ddd;
+  height: 52px;
+  border-bottom: 1px solid #ddd;
+  position: absolute;
+  width: 50%;
+  z-index: 9999;
+  background-color: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+
+div[widget="widget"] {
+  height:100%;
+  .panel-shift {
+    height:100%;
+  }
+  .panel {
+    background-color: transparent;
+    border: 0px solid transparent;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+    height:100%;
+    &gt; .panel-body {
+      overflow: scroll;
+      -webkit-overflow-scrolling: touch;
+      flex-grow: 1;
+    }
+  }
+  .panel-heading {
+    display: none;
+  }
+  ul.list-group {
+    height: 100%;
+  }
+  div[ng-if="!data.hideRelatedLists"] {
+    display:none;
+  }
+
+  a.list-group-item {
+    overflow: auto;
+    &amp;.active {
+      font-weight: normal;
+      text-decoration: none;
+      color: $list-group-link-color;
+      background-color: $list-group-hover-bg;
+    }
+  }
+
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-modal-list-form</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>RocketFuel Modal List Form</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2020 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	if (input)
+		options = input;
+
+	data.empty_state_template = "empty-state-list-form.html";
+	data.ref_field = options.ref_field;
+	data.instance_id = options.instance_id;
+	data.table = options.table;
+	data.image_field = options.image_field;
+	data.view = options.view || "sp";
+	data.sys_id = options.sys_id || "x";
+	data.query = data.filter = options.filter;
+	data.actions = [{
+		name: "delete",
+		glyph: "trash"
+	}];
+
+	var gr = new GlideRecordSecure(data.table);
+	if (!gr.isValid()) {
+		gs.addErrorMessage("ERROR");
+		return;
+	}
+
+	data.table_label = gr.getLabel();
+	data.secondary_fields = $sp.getListColumns(data.table, data.view);
+	data.columns = getTableColumns(data.table);
+
+	data.hideRelatedLists = true;
+	data.hide_header = true;
+	data.omitHeaderOptions = "true"; //must be string
+
+	data.listWidget = $sp.getWidget('nr-embedded-list', data);
+	data.formWidget = $sp.getWidget('widget-form', data);
+
+	function getTableColumns(table) {
+		var arr_fields=[];
+		var fields = new GlideRecord('sys_dictionary');
+		fields.addQuery('name',table);
+		fields.addEncodedQuery('internal_type!=collection^ORinternal_type=NULL');
+		fields.query();
+		while(fields.next()){
+			arr_fields.push(fields.element.toString());
+		}
+		return arr_fields;
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2020-01-10 23:33:52</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>cfbb7ec1db9e4c90961dff78bf9619ce</sys_id>
+        <sys_mod_count>63</sys_mod_count>
+        <sys_name>RocketFuel Modal List Form</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_cfbb7ec1db9e4c90961dff78bf9619ce</sys_update_name>
+        <sys_updated_by>andrea</sys_updated_by>
+        <sys_updated_on>2020-04-13 22:05:04</sys_updated_on>
+        <template><![CDATA[<div class="cms-edit">
+
+  <div ng-if="c.loading" class="loading">
+    <div class="nr-sidebar-loading sp-loading-indicator la-lg" aria-hidden="true"> 
+      <div></div> 
+      <div></div> 
+      <div></div> 
+    </div>
+  </div>
+
+  <div class="flex-row flex-body">
+    <div class="panel-heading cms-heading">
+      <button ng-click="c.newRecord()" class="pull-right btn btn-primary">
+        ${New}
+      </button>
+      <h4 class="panel-title m-t-xs">
+        {{data.table_label}}
+      </h4>
+    </div>
+    <div class="flex-item panel-list">
+      <sp-widget ng-if="data.listWidget" widget="data.listWidget"></sp-widget>
+    </div>
+    <div class="flex-item">
+      <sp-widget widget="data.formWidget"></sp-widget>
+    </div>
+  </div>
+
+</div]]></template>
+    </sp_widget>
+</record_update>

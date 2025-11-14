@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, $rootScope) {
+	var c = this;
+	
+	c.breadcrumbs = [];
+	
+	var deregister = $rootScope.$on("nr.update.breadcrumbs", function(e, list) {
+		// 3356 - User Story
+		      list.forEach(function(item) {
+            if (item.label=='Normal Changes') {
+                item.label = 'Normal/Emergency Changes';
+            }else if(item.label=='Shopping Cart' && c.data.edit=='draft') { // For Save as Draft Page
+                item.label = 'Draft Change';
+            }
+        }); 
+
+		//alert(JSON.stringify(list))
+		c.breadcrumbs = list;
+		
+	});
+	
+	$scope.$on('$destroy', function(){ 
+		deregister();
+	});
+	
+}
+
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.nav { 
+  &gt; li {
+    padding: 10px 7px;
+
+    &gt; span {
+      &gt; a {
+        display: inline;
+      }
+
+      &gt; i {
+        padding-left: 15px;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: $screen-xs-max) {
+  li.middle-breadcrumbs {
+    display: none;
+  }
+  .include-portal {
+    display: none;
+  }
+}
+
+@media screen and (min-width: $screen-sm-min) {
+  li.ellipsis {
+    display: none;
+  }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+	"options": {
+		"active": "true",
+		"color": "default",
+		"home_page": "?",
+		"include_portal": true,
+		"order": 2,
+		"size": "md",
+		"size_dv": "Medium",
+		"sp_column": "8cb0bdcd373313006f4a03a973990e2a",
+		"sp_column_dv": "1",
+		"sp_widget": "aa81d7c3db4f1b40961dff78bf961963",
+		"sp_widget_dv": "RocketFuel Breadcrumbs",
+		"sys_class_name": "sp_instance",
+		"sys_class_name_dv": "Instance",
+		"use_home_word": false,
+		"widget_parameters": {"include_portal": {"value": "true","displayValue": "true"}}
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>nr-breadcrumbs</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Breadcrumbs</name>
+        <option_schema>[{"name":"include_portal","section":"Data","default_value":"false","label":"Include Portal","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.home_page = gs.getProperty('nr.home_page') || "?";
+	options.include_portal = (options.include_portal == "true");
+	options.use_home_word = gs.getProperty('nr.bc_use_home_word') == "true" || false;
+	data.edit = $sp.getParameter("edit");
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-07-07 00:30:38</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>aa81d7c3db4f1b40961dff78bf961963</sys_id>
+        <sys_mod_count>87</sys_mod_count>
+        <sys_name>RocketFuel Breadcrumbs</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_aa81d7c3db4f1b40961dff78bf961963</sys_update_name>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2024-11-14 07:04:48</sys_updated_on>
+        <template><![CDATA[<ul class="nav nav-pills nav-sm" aria-label="${Navigation breadcrumbs}">
+  <li>
+    <span>
+      <a ng-if="::options.use_home_word" ng-href="{{options.home_page}}">${Home}</a>
+      <a ng-if="::!options.use_home_word" aria-label="${Home}" href="{{options.home_page}}">
+        <i aria-hidden="true" class="glyphicon glyphicon-home"></i>
+      </a>
+      <i aria-hidden="true" class="fa fa-chevron-right"></i>
+    </span>
+  </li>
+
+  <li class="include-portal" ng-if="::options.include_portal">
+    <span>
+      <a href="?">{{portal.title}}</a>
+      <i aria-hidden="true" class="fa fa-chevron-right"></i>
+    </span>
+  </li>
+
+  <li class="ellipsis dropdown" ng-if="c.breadcrumbs.length > 1 || options.include_portal">
+    <span>
+      <a href="" class="dropdown-toggle" id="bcDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+        <i class="fa fa-ellipsis-h" aria-hidden="true"></i>
+      </a>
+      <ul class="dropdown-menu" aria-labelledby="bcDropdown">
+        <li ng-if="::options.include_portal"><a href="?">{{portal.title}}</a></li>
+        <li ng-if="!$last" ng-repeat="item in c.breadcrumbs track by $index"><a ng-href="{{item.url}}">{{item.label}}</a></li>
+      </ul>
+      <i aria-hidden="true" class="fa fa-chevron-right"></i>
+    </span>
+  </li>
+
+  <li ng-if="c.breadcrumbs.length == 0"><span><a href="">{{page.title}}</a></span></li>
+
+  <li ng-if="c.breadcrumbs.length > 0" ng-class="{'middle-breadcrumbs':!$last}" ng-repeat="item in c.breadcrumbs track by $index">
+    <span>
+      <a ng-href="{{item.url}}">{{item.label}}</a>
+      <i aria-hidden="true" ng-if="!$last" class="fa fa-chevron-right"></i>
+    </span>
+  </li>
+</ul>]]></template>
+    </sp_widget>
+</record_update>

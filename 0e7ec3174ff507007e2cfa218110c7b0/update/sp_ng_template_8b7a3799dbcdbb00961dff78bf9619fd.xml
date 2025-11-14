@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>bt_animated_items.html</id>
+        <sp_widget display_value="RocketFuel Button Link">0ca098ab4f3d03007e2cfa218110c7ee</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-04-25 23:18:32</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8b7a3799dbcdbb00961dff78bf9619fd</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>bt_animated_items.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_8b7a3799dbcdbb00961dff78bf9619fd</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-04-25 23:59:35</sys_updated_on>
+        <template><![CDATA[<nr-animated-card
+	data-title="{{::options.title}}" 
+	data-description="{{::options.short_description}}"
+	data-image="{{::data.image}}"
+  data-target="{{::data.target}}"
+  data-height="{{::options.height}}"
+	data-url="{{::data.href}}">
+</nr-animated-card>]]></template>
+    </sp_ng_template>
+</record_update>

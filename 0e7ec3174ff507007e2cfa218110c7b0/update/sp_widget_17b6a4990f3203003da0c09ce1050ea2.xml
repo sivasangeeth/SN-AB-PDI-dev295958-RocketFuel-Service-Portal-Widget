@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function() {
+  /* widget controller */
+  var c = this;	
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.large {&#13;
+	font-size: 200px; &#13;
+}&#13;
+&#13;
+hr {&#13;
+ 	width: 75%;&#13;
+}&#13;
+&#13;
+h3 &gt; span {&#13;
+ 	font-weight: bold; &#13;
+}&#13;
+&#13;
+@media (max-width: 768px) {&#13;
+  .large {&#13;
+  	font-size: 100px;&#13;
+  }&#13;
+  &#13;
+  .m-t-xl {&#13;
+  	margin-top: 3px !important;&#13;
+  }&#13;
+  &#13;
+  .m-b-xl {&#13;
+  	margin-bottom: 3px !important;&#13;
+  }&#13;
+  &#13;
+  .m {&#13;
+  	margin: 3px !important;&#13;
+  }&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{&#13;
+	"data": {&#13;
+		"table": "",&#13;
+		"sys_id": "fake_sys_id",&#13;
+		"isValid": true,&#13;
+		"number": "REQ0009899",&#13;
+		"page": "sc_request"&#13;
+	}&#13;
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>nr-sc-order-success</id>
+        <internal>false</internal>
+        <link/>
+        <name>[Deprecated] RocketFuel SC Order Success</name>
+        <option_schema>[{"displayValue":"Page","name":"req_page","label":"Request Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"displayValue":"Page","name":"ticket_page","label":"Ticket Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[/**
+/   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+/   Copyright (c) 2015-2016 NEWROCKET, INC., All Rights Reserved.
+/
+/   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+/   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+/   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+**/ 
+
+(function() {
+
+	data.table = $sp.getParameter("table");
+	data.sys_id = $sp.getParameter("sys_id");
+	
+	if (!data.table || !data.sys_id) 
+		return;
+	
+	var tableGR = new GlideRecord(data.table);
+	tableGR.get(data.sys_id);
+
+	data.isValid = tableGR.isValid() || data.sys_id == "-1";
+	if (!data.isValid)
+		return;
+
+	data.number = tableGR.getDisplayValue();
+
+	var pageGR = new GlideRecord('sp_page');
+
+	if (data.table == "sc_request") {
+		pageGR.get(options.req_page);
+		data.page = pageGR.getDisplayValue('id') || "sc_request";
+	} else {
+		pageGR.get(options.ticket_page);
+		data.page = pageGR.getDisplayValue('id') || "ticket";
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-12-01 19:10:05</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>17b6a4990f3203003da0c09ce1050ea2</sys_id>
+        <sys_mod_count>20</sys_mod_count>
+        <sys_name>[Deprecated] RocketFuel SC Order Success</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_17b6a4990f3203003da0c09ce1050ea2</sys_update_name>
+        <sys_updated_by>david.hadwin</sys_updated_by>
+        <sys_updated_on>2021-08-04 18:57:05</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-default text-center">
+  <div class="panel-body">
+    <i class="fa fa-check-circle text-success large m-t-xl m-b-xl" aria-hidden="true"></i>
+    <h1>${Success}</h1>
+    <h2>${Your ticket has been created}.</h2>
+    <hr class="text-default m-xl" />
+    <h3 class="m-t-xl text-muted">${Ticket ID}: <span class="text-primary">{{data.number}}</span></h3>
+    <p>
+      <a href="?id={{data.page}}&table={{data.table}}&sys_id={{data.sys_id}}" class="btn btn-default btn-lg m m-b-0" id="ticket_id">${Track Ticket}</a>
+      <a href="?" class="btn btn-default btn-lg m m-b-0">${Back to Home}</a>
+    </p>
+    <hr class="text-default m-xl" />
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

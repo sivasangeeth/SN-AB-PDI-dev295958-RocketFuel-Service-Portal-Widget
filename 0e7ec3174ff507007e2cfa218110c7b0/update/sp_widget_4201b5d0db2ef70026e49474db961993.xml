@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($rootScope, $location) {
+	/* widget controller */
+	var c = this;
+
+	$rootScope.$on('data_table.click', function(event,obj) {
+		var link = {};
+		if (obj.table == 'sys_attachment') {
+			// handle attachments
+			link = '/sys_attachment.do?sys_id=' + obj.sys_id;
+			window.open(link, '_blank');
+		} else {
+			// handle all other record types
+			link.id = c.data.page || 'form';
+			link.sys_id = obj.sys_id;
+			link.table = obj.table;
+			$location.search(link);
+		}
+	})
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>a {&#13;
+  cursor: pointer;&#13;
+}&#13;
+&#13;
+.nr-relatedlist-default-template {&#13;
+  .panel {&#13;
+    margin-bottom: 0;&#13;
+  }&#13;
+&#13;
+  .panel &gt; .panel {&#13;
+    border: 0;&#13;
+    box-shadow: none;&#13;
+  }&#13;
+&#13;
+  .nav.nav-tabs {&#13;
+    background-color: #f5f5f5;&#13;
+  }&#13;
+&#13;
+  .panel-heading {&#13;
+    display: none;&#13;
+  }&#13;
+  &#13;
+  .b {&#13;
+  	border: none !important;&#13;
+  }&#13;
+}&#13;
+&#13;
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>false</has_preview>
+        <id>nr-relatedlist</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Related List</name>
+        <option_schema>[{"displayValue":"Page","name":"page","section":"other","label":"Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"hint":"Comma-separated list of tables to omit from display of Related Lists","name":"omit_related_list_tables","section":"Behavior","label":"Omit Related List Tables","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2018 - 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.template = options.template || options.u_template_dv || "nr-related-list-default.html";
+
+	data.f = {};
+	data.table = $sp.getParameter("t") || $sp.getParameter("table") || options.table;
+	data.sys_id = $sp.getParameter("sys_id") || options.sys_id;
+	data.query = $sp.getParameter("query");
+	data.newArray = [];
+
+	if (!data.table || !data.sys_id)
+		return;
+
+	var omitTablesStr = options.omit_related_list_tables;
+	data.omitTables = []
+	if(omitTablesStr){		
+		data.omitTables = omitTablesStr.trim().split(/\s*,\s*/)
+	}
+
+	var f = $sp.getForm(data.table, data.sys_id, data.query);
+	data.related_lists = f._related_lists;
+
+	
+	for (var i = data.related_lists.length -1; i >= 0; i--) {
+		var list = data.related_lists[i];
+
+		if(data.omitTables.indexOf(list.table) != -1){
+			// Remove related list from omission option
+			 data.related_lists.splice(i, 1);
+			continue;
+		} 
+		
+		var params = {};
+		
+		if (list.relationship_id) {
+			params.table = list.table;
+			params.view = 'sp';
+			params.title = list.label;
+			params.relationship_id = list.relationship_id;
+			params.apply_to = list.apply_to;
+			params.apply_to_sys_id = list.apply_to_sys_id;
+		} else {
+			params.table = list.table;
+			params.filter = list.field+"="+data.sys_id;
+			params.view = 'sp';
+			params.title = list.label;
+		} 
+
+		if (options.page) {
+			var page = new GlideRecord('sp_page');
+			if (page.get(options.page))
+				data.page = page.getDisplayValue('id');
+		}
+
+		list.widget = $sp.getWidget('widget-data-table', params);
+
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>ryan.wilson</sys_created_by>
+        <sys_created_on>2019-07-06 00:17:55</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>4201b5d0db2ef70026e49474db961993</sys_id>
+        <sys_mod_count>14</sys_mod_count>
+        <sys_name>RocketFuel Related List</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_4201b5d0db2ef70026e49474db961993</sys_update_name>
+        <sys_updated_by>nick.wright</sys_updated_by>
+        <sys_updated_on>2020-09-09 18:14:44</sys_updated_on>
+        <template><![CDATA[<div class="nr-relatedlist-container">
+  <div ng-include="options.template"></div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

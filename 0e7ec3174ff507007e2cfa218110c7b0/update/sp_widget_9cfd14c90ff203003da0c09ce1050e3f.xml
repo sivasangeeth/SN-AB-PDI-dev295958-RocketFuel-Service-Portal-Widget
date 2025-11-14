@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($scope, $rootScope, userPreferences) {
+	/* widget controller */
+	var c = this;
+
+	c.setFilter = function(){
+		$rootScope.$broadcast('filterRecordResult', c.keywords);
+	};
+
+	c.changeView = function(obj){
+		for (var property in obj) {
+			if (obj.hasOwnProperty(property)) {
+				c.data.preferences[property] = obj[property];
+			}
+		}
+		$rootScope.$broadcast('changeView', c.data.preferences);
+		userPreferences.setPreference(c.data.pagePrefID, JSON.stringify(c.data.preferences));
+	};
+
+	$scope.changeSortOrder = function(sortOrder) {
+		$rootScope.$broadcast('changeSortOrder', sortOrder);
+	};
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+	"data": {
+		"templateID": "catalog-filter.html",
+		"pagePrefID": "",
+		"options": {
+			"placeholder_text": "Filter Records",
+			"template": "catalog-filter.html",
+			"u_template_dv": "catalog-filter.html"
+		}
+	},
+	"options": {
+		"placeholder_text": "Filter Records",
+		"template": "catalog-filter.html"
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-filter</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Filter Record Results</name>
+        <option_schema>[{"name":"placeholder_text","label":"Placeholder Text","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015-2018 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+	options.template = options.template || options.u_template_dv || "simple-filter.html";
+	
+	var user = gs.getUser();
+	
+	data.pref_order = user.getPreference("user.kbSortOrder");
+	
+	options.placeholder_text = gs.getMessage(options.placeholder_text || 'Filter Records');
+	
+	// Retrieve user preferences
+	data.pagePrefID = new NewRocketAPI().getPagePrefID();
+	var preferences = user.getPreference(data.pagePrefID);
+	data.preferences = JSON.parse(preferences) || {};
+	
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-11-30 23:51:14</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>9cfd14c90ff203003da0c09ce1050e3f</sys_id>
+        <sys_mod_count>91</sys_mod_count>
+        <sys_name>RocketFuel Filter Record Results</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_9cfd14c90ff203003da0c09ce1050e3f</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-06-07 19:12:01</sys_updated_on>
+        <template><![CDATA[<form class="nr-filter">
+  <div ng-if="options.template" ng-include="options.template"></div>
+</form>]]></template>
+    </sp_widget>
+</record_update>

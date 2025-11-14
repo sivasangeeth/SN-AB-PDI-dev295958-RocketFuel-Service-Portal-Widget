@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script/>
+        <controller_as>c</controller_as>
+        <css>$nr-quicklinks-color: $brand-primary !default;
+
+
+.nr-quick-links-default {
+  
+  .link {
+    display: inline-block;
+    padding: 3px 15px;
+    margin: 5px;
+    font-size: small;
+    color: #fff;
+    background: $nr-quicklinks-color;
+    border-radius: 50px;
+  }
+
+  .link-text {
+    line-height: 1rem;
+    opacity: 1;
+    color: white;
+  }
+
+  a.link:hover, a.link:focus {
+    background: lighten($nr-quicklinks-color, 15%);
+  }
+  
+}</css>
+        <data_table>sp_instance_menu</data_table>
+        <demo_data>{&#13;
+	"data": {&#13;
+		"items": [&#13;
+			{&#13;
+				"label":"Reset Password",&#13;
+				"href":"#"&#13;
+			},&#13;
+			{&#13;
+				"label":"What is Love?",&#13;
+				"href":"#"&#13;
+			},&#13;
+			{&#13;
+				"label":"Who am I?",&#13;
+				"href":"#"&#13;
+			}&#13;
+		]&#13;
+	}&#13;
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>title,u_template,class_name</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-quick-links</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Quick Links</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.template = options.u_template_dv || "nr-quick-links-default.html";
+	options.title = options.title || "";
+	
+	var hasInstance = ($sp.getValue('sp_column'));
+	if (hasInstance)
+		data.items = $sp.getMenuItems($sp.getValue("sys_id"));
+
+	if (data.items && data.items.length == 0) {
+		data.items.push({
+			"href": "#",
+			"label": "Add Quick Links" 
+		});
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-21 00:52:26</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>338a1d374fb103007e2cfa218110c708</sys_id>
+        <sys_mod_count>25</sys_mod_count>
+        <sys_name>RocketFuel Quick Links</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_338a1d374fb103007e2cfa218110c708</sys_update_name>
+        <sys_updated_by>chris.sandor</sys_updated_by>
+        <sys_updated_on>2021-11-18 20:05:53</sys_updated_on>
+        <template><![CDATA[<div class="nr-quick-links" ng-include="::options.template"></div>]]></template>
+    </sp_widget>
+</record_update>

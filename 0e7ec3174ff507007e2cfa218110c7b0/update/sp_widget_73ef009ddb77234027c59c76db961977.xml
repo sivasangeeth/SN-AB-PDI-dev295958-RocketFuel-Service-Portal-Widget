@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function ($scope, $sce) {
+	var c = this;
+	c.html = $sce.trustAsHtml(c.options.html);
+	$scope.$watch('c.options.html',function(){
+		c.html = $sce.trustAsHtml(c.options.html);
+	});
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data>{"options": &#13;
+	{&#13;
+		"html": "&lt;i&gt;Hi&lt;/i&gt;",&#13;
+		"title": "HTML"&#13;
+	}&#13;
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>class_name,title,glyph,color</field_list>
+        <has_preview>false</has_preview>
+        <id>nr-html-panel</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel HTML Panel</name>
+        <option_schema>[{"name":"html","default_value":" &lt;b&gt;hello&lt;/b&gt;","Presentation":"Data","label":"HTML","type":"html_template"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() { 
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-02-22 02:55:29</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>73ef009ddb77234027c59c76db961977</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>RocketFuel HTML Panel</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_73ef009ddb77234027c59c76db961977</sys_update_name>
+        <sys_updated_by>ryan.wilson</sys_updated_by>
+        <sys_updated_on>2019-07-25 22:08:13</sys_updated_on>
+        <template><![CDATA[<nr-panel class="nr-html-panel {{::options.class_name}}"
+          data="data"
+          options="options"
+          color="{{::options.color}}"
+          title="{{::options.title}}"
+          glyph="{{::options.glyph}}"
+          controller="c">
+  <div ng-if="!c.options.html">${Ctrl + Click > Options to set HTML content}</div>
+  <div ng-if="::c.options.html" ng-bind-html="c.html"></div>
+</nr-panel>]]></template>
+    </sp_widget>
+</record_update>

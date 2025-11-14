@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>approval-details.html</id>
+        <sp_widget display_value="RocketFuel Batch Approvals">e2df49cbdbb9105002ef1681399619bd</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>ryan.wilson</sys_created_by>
+        <sys_created_on>2020-07-08 20:34:03</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>b3a0150fdbb9105002ef1681399619ef</sys_id>
+        <sys_mod_count>104</sys_mod_count>
+        <sys_name>approval-details.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_b3a0150fdbb9105002ef1681399619ef</sys_update_name>
+        <sys_updated_by>dwaine.best</sys_updated_by>
+        <sys_updated_on>2021-09-30 15:21:17</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-default">
+  <div class="panel-heading">
+    <span class="pull-right fa fa-close" ng-click="c.closeDetailsModal()"></span>
+    <h4 class="panel-title">${Approval request for {{::record.record_table_label}} {{::record.record_number}}}</h4>
+  </div>
+
+  <div class="panel-body">
+    <div class="row">
+      <div class="col-md-4 break-word">
+        <p class="text-muted m-n header-text text-xs block">${State}</p>
+        <div>{{record.state_dv}}</div>
+      </div>
+      <div class="col-md-4 break-word">
+        <p class="text-muted m-n header-text text-xs block">${Approver}</p>
+        <div>
+          <sn-avatar ng-if="::record.approver" class="avatar-small" primary="::record.approver" />
+          <span>{{::record.approver_dv}}</span>
+        </div>
+      </div>
+      <div class="col-md-4 text-right">
+        <a ng-href="{{::record.href}}">${View details}</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-body">
+    <sp-widget widget="approvalDetailsWidget"></sp-widget>
+  </div>
+
+  <div ng-if="::record.state == 'requested'" class="panel-footer text-right">
+    <button ng-disabled="c.loading" class="btn btn-default" ng-click="c.openConfirmModal('rejected', record)">
+      <i ng-if="c.loading" class="fa fa-spinner fa-pulse fa-lg fa-fw"></i>
+      ${Reject}
+    </button>
+    <button ng-disabled="c.loading" class="btn btn-success" ng-click="c.openConfirmModal('approved', record)">
+      <i ng-if="c.loading" class="fa fa-spinner fa-pulse fa-lg fa-fw"></i>
+      ${Approve}
+    </button>
+  </div>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

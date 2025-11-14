@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-sidebar-heading.html</id>
+        <sp_widget display_value="RocketFuel Sidebar Menu">92884906db522f0027c59c76db961991</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-12-18 02:04:35</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>ddbb408c132a2700793df6b2e144b0b1</sys_id>
+        <sys_mod_count>19</sys_mod_count>
+        <sys_name>nr-sidebar-heading.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_ddbb408c132a2700793df6b2e144b0b1</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-02-03 00:15:54</sys_updated_on>
+        <template><![CDATA[<ul class="nr-sidebar-menu-ul visible-xs-block">
+  <li class="nr-sidebar-menu-li">
+    <a data-toggle="collapse" data-target="#nr-account-menu" class="pointer nr-sidebar-menu-item collapsed">
+      <span><sn-avatar class="avatar-small m-r-xs" primary="avatarProfile" /></span>
+      <span class="section-header">{{user.name}}</span>
+      <span class="fa fa-caret-up"></span>
+    </a>
+    <ul id="nr-account-menu" class="nr-sidebar-menu-ul nr-sidebar-nested collapse">
+      <li class="nr-sidebar-menu-li">
+        <a class="pointer nr-sidebar-menu-item " href="?id=nr_my_account" ng-class="{'active':(c.header_scope.data.currentPageId == 'nr_my_account')}">
+          <span class="section-header">${My Account}</span>
+        </a>
+      </li>
+      <li class="nr-sidebar-menu-li">
+        <a class="pointer nr-sidebar-menu-item " href="/logout.do?sysparm_goto_url=/nr">
+          <span class="section-header">${Logout}</span>
+        </a>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<ul class="nr-sidebar-menu-ul visible-xs-block visible-sm-block">
+  <li class="nr-sidebar-menu-li">
+    <a class="pointer nr-sidebar-menu-item " href="?id=sc_cart" ng-class="{'active':(c.header_scope.data.currentPageId == 'sc_cart')}">
+      <span class="section-header">${Shopping Cart}</span>
+      <span class="badge">{{c.header_scope.cartItemCount}}</span>
+    </a>
+  </li>
+  <li class="nr-sidebar-menu-li">
+    <a class="pointer nr-sidebar-menu-item " href="?id=my_items" ng-class="{'active':(c.header_scope.data.currentPageId == 'my_items')}">
+      <span class="section-header">${My Tickets}</span>
+      <span class="badge">{{c.header_scope.counts.tickets}}</span>
+    </a>
+  </li>
+  <li class="nr-sidebar-menu-li">
+    <a class="pointer nr-sidebar-menu-item " href="?id=approvals" ng-class="{'active':(c.header_scope.data.currentPageId == 'approvals')}">
+      <span class="section-header">${My Approvals}</span>
+      <span class="badge">{{c.header_scope.counts.approvals}}</span>
+    </a>
+  </li>
+</ul>
+
+<hr class="visible-xs-block visible-sm-block">]]></template>
+    </sp_ng_template>
+</record_update>

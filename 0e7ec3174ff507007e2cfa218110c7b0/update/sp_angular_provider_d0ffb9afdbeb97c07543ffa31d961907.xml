@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_angular_provider">
+    <sp_angular_provider action="INSERT_OR_UPDATE">
+        <name>nrPagination</name>
+        <script><![CDATA[function () {
+    return {
+        restrict: 'E',
+        scope: {
+            currentPage: '=',
+            pageSize: '=',
+            pages: '='
+        },
+        template: [
+            '<div class="nr-pagination">',
+            '<div class="btn-toolbar m-r pull-left">',
+            '<div class="btn-group">',
+            '<a ng-disabled="currentPage === 0" href="javascript:void(0)" ng-click="vm.onDecrementPage()" class="btn btn-default">',
+            '<i class="fa fa-chevron-left"></i>',
+            '</a>',
+            '</div>',
+            '<div ng-if="pages > 2 && pages < 10" class="btn-group hidden-xs">',
+            '<a ng-repeat="i in vm.numbers track by $index" ng-click="vm.onPageClick($index)" href="javascript:void(0)" ng-class="{active: $index === currentPage}" type="button" class="btn btn-default">',
+            '{{$index + 1}}',
+            '</a>',
+            '</div>',
+            '<div class="btn-group">',
+            '<a ng-disabled="(currentPage + 1 >= pages) / (pageSize - 1)" href="javascript:void(0)" ng-click="vm.onIncrementPage()" class="btn btn-default">',
+            '<i class="fa fa-chevron-right"></i>',
+            '</a>',
+            '</div>',
+            '</div>',
+            '<div class="m-t-xs panel-title">',
+            'Page {{currentPage + 1}} of {{ ::pages }}',
+            '</div>',
+            '<span class="clearfix"></span>',
+            '</div>'
+        ].join(''),
+        controller: function ($rootScope, $scope) {
+            var vm = this;
+            vm.numbers = new Array($scope.pages);
+
+            vm.onPageClick = onPageClick;
+            vm.onDecrementPage = onDecrementPage;
+            vm.onIncrementPage = onIncrementPage;
+
+            function onPageClick(page) {
+                $scope.currentPage = page;
+            }
+
+            function onDecrementPage() {
+                $scope.currentPage = $scope.currentPage - 1;
+            }
+
+            function onIncrementPage() {
+                $scope.currentPage = $scope.currentPage + 1;
+            }
+
+        },
+        controllerAs: 'vm'
+    };
+}]]></script>
+        <sys_class_name>sp_angular_provider</sys_class_name>
+        <sys_created_by>billy.ramos</sys_created_by>
+        <sys_created_on>2018-08-02 04:23:52</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>d0ffb9afdbeb97c07543ffa31d961907</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_name>nrPagination</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_angular_provider_d0ffb9afdbeb97c07543ffa31d961907</sys_update_name>
+        <sys_updated_by>billy.ramos</sys_updated_by>
+        <sys_updated_on>2018-08-02 22:15:31</sys_updated_on>
+        <type>directive</type>
+    </sp_angular_provider>
+</record_update>

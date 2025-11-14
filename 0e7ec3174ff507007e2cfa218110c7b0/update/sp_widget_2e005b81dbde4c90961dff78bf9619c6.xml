@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function ($scope, $location, $rootScope, spUtil, $interpolate) {
+	var c = this;
+
+	c.active_item = "";
+
+	this.onClick = function($event, item, url, action) {
+		$event.stopPropagation();
+		$event.preventDefault();
+		if (typeof url == "string") {
+			var urlExp = $interpolate(url);
+			url = urlExp(item);
+			$location.url(url);
+		} else if (url && typeof url == "object")
+			$location.search(url);
+		else {
+			var evt = {};
+			evt.url = url;
+			evt.table = item.className;
+			evt.sys_id = item.sys_id;
+			evt.record = item;
+			evt.rectangle_id = c.options.sys_id;
+			if (action) {
+				evt.action = action;
+				$rootScope.$broadcast('$sp.list.action', evt);
+			} else {
+				$rootScope.$broadcast('$sp.list.click', evt);
+				c.active_item = evt.sys_id;
+			}
+		}
+	};
+
+	if (c.options.table)
+		spUtil.recordWatch($scope, c.options.table, c.options.filter);
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.secondary-fields &gt; small:after {
+  content: '\2022';
+  padding-left: 3px;
+  padding-right: 3px;
+}
+
+.secondary-fields &gt; small:last-child:after {
+  content: '';
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-embedded-list</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>RocketFuel Embedded List</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2020 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function () {
+
+	/* 
+	options: {
+		table
+		filter
+		title
+		display_field
+		secondary_fields
+		order_by
+		order_direction
+		sp_page
+		view
+		url
+		image_field
+		rounded_images
+		actions [{
+			name
+			glyph
+		}]
+	}
+	*/
+	
+	if (!options.table)
+		return;
+
+	var gr = new GlideRecordSecure(options.table);
+	if(!gr.isValid())
+		return;
+
+	data.isValid = true;
+	gr.addEncodedQuery(options.filter);
+	options.title = options.title; //|| gr.getPlural();
+	options.display_field = $sp.getParameter('f') || options.display_field;
+	if (!options.display_field)
+		options.display_field = gr.getDisplayName();
+
+	options.title = options.title;// || gr.getPlural();
+	options.secondary_fields = options.secondary_fields || "";
+	options.secondary_fields = options.secondary_fields.split(",");
+	if (!options.order_by)
+		options.order_by = options.display_field;
+
+	// redo query with limit
+	if (options.order_direction == "asc")
+		gr.orderBy(options.order_by);
+	else
+		gr.orderByDesc(options.order_by);
+
+	if (!options.max_count)
+		options.max_count = 500;
+	gr.setLimit(options.max_count);
+	gr.query();
+
+	data.count = gr.getRowCount();
+
+	data.list = [];
+
+	var count = 0;
+	while (gr.next()) {
+
+		if (count >= options.maxCount)
+			break;
+
+		var record = {};
+		record.sys_id = gr.getValue('sys_id');
+		record.className = gr.getRecordClassName();
+
+		if (options.image_field) {
+			record.image_field = gr.getDisplayValue(options.image_field);
+			if (!record.image_field)
+				record.image_field = "noimage.pngx";
+		}
+
+		if (options.display_field)
+			record.display_field = getField(gr, options.display_field);
+
+		// shows list columns
+		record.secondary_fields = {};
+		options.secondary_fields.forEach(function(f) {
+			record.secondary_fields[f] = getField(gr, f);
+		});
+
+		// adds all fields
+		record.fields = {};
+		options.columns.forEach(function(f) {
+			record.fields[f] = getField(gr, f);
+		});
+
+		if (options.sp_page) {
+			var view = "sp";
+			if (options.view) {
+				var viewGR = new GlideRecord("sys_ui_view");
+				viewGR.get(options.view);
+				view = viewGR.getValue("name");
+			}
+			record.url = {id: options.sp_page, table: record.className, sys_id: record.sys_id, view: view};
+		} else if (options.url != '')
+			record.url = options.url;
+		else
+			record.url = null;
+
+		data.list.push(record);
+		count++;
+
+	}
+
+	function getField(gr, name) {
+		var f = {};
+		f.display_value = gr.getDisplayValue(name);
+		f.value = gr.getValue(name);
+		f.name = name;
+		var ge = gr.getElement(name);
+		if (ge == null)
+			return f;
+		
+		f.type = ge.getED().getInternalType();
+		if (f.type == 'user_image')
+			return undefined;
+		
+		if (f.type == "glide_date_time")
+			f.isFuture = (new GlideDateTime(ge).getNumericValue() > new GlideDateTime().getNumericValue());
+		
+		else if (f.type == "glide_date")
+			f.isFuture = (GlideDate.subtract(new GlideDate(ge), new GlideDate()).getNumericValue() < 0);
+		
+		f.label = ge.getLabel();
+		return f;
+	}
+
+})()]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2020-01-11 01:02:36</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>2e005b81dbde4c90961dff78bf9619c6</sys_id>
+        <sys_mod_count>8</sys_mod_count>
+        <sys_name>RocketFuel Embedded List</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_2e005b81dbde4c90961dff78bf9619c6</sys_update_name>
+        <sys_updated_by>andrea</sys_updated_by>
+        <sys_updated_on>2020-04-13 21:55:04</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-{{::c.options.color}} b" ng-if="data.isValid">
+  <div class="panel-heading" ng-if="::!c.options.hide_header">
+    <h4 class="panel-title">
+      <span ng-if="options.glyph">
+        <fa name="{{::options.glyph}}" />
+      </span>{{::c.options.title}}</h4>
+  </div>
+
+  <div class="list-group hide-x-overflow" style="overflow-y: auto;">
+
+    <a ng-if="c.data.list.length > 0" ng-class="{active: item.sys_id == c.active_item}" ng-repeat="item in data.list track by item.sys_id" class="list-group-item" ng-click="c.onClick($event, item, item.url)" href="">
+      <span ng-repeat="action in options.actions" href="" ng-click="c.onClick($event, item, action.url, action)" class="list-action l-h-40 pull-right">
+        <fa name="{{action.glyph}}" />
+      </span>
+      <span ng-if="c.options.image_field" class="pull-left m-r"
+            ng-class="{'avatar': c.options.rounded_images, 'thumb-sm': options.rounded_images}">
+        <img ng-src="{{item.image_field}}" alt="..." class="img-sm" ng-class="{'img-circle': options.rounded_images}">
+      </span>
+      <div class="pull-left">
+        <div ng-switch on="item.display_field.type">
+          <span class="translated-html" ng-switch-when="translated_html" ng-bind-html="item.display_field.value"></span>
+          <div ng-switch-default>{{item.display_field.display_value}}</div>
+        </div>
+        <div class="secondary-fields">
+          <small ng-if="f.display_value" class="text-muted" ng-repeat="f in item.secondary_fields">
+            <span ng-switch="f.type" title="{{::f.label}}">
+              <span ng-switch-when="glide_date">
+                <span ng-if="!f.isFuture"> <sn-day-ago date="::f.value" /> </span>
+                <span ng-if="f.isFuture"> {{f.display_value}}</span>
+              </span>
+              <span ng-switch-when="glide_date_time">
+                <span ng-if="!f.isFuture"> <sn-time-ago timestamp="::f.value" /></span>
+                <span ng-if="f.isFuture"> {{f.display_value}}</span>
+              </span>
+              <span ng-switch-default="">{{f.display_value}}</span>
+            </span>
+          </small>
+        </div>
+      </div>
+    </a>
+
+    <div ng-if="!data.list.length" class="list-group-item">
+      ${No records found}
+    </div>
+
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

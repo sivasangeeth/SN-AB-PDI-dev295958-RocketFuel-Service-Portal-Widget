@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function() {
+	
+	var c = this;
+	
+	c.isCategoryOpen = function(cat) {
+		return (c.data.openCategories.indexOf(cat.sys_id) >= 0)
+	}
+	
+	c.hasSubCats = function(cat) {
+		return (c.data.categories.hasOwnProperty(cat.sys_id));
+	}
+		
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.list-group {
+  margin: 0px;
+}
+
+.list-group-item {
+  background: transparent;
+}
+
+.current, .open {
+  font-weight: bold;
+}
+
+.indent &gt; a {
+  padding-left: 30px;
+  background-color: #eee;
+  border-top-width: 1px;
+}
+
+.indent .indent &gt; a {
+  padding-left: 50px;
+}
+
+.indent .indent .indent &gt; a {
+  padding-left: 70px;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description>Use out of the box widgets instead</description>
+        <docs/>
+        <field_list>color,class_name,u_template,glyph,title</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-kb-categories</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel KB Categories</name>
+        <option_schema>[]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//
+//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2016-2017 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+//
+
+(function() {
+	
+	options.template = options.template || options.u_template_dv || 'nestedCategories.html';
+	
+	data.show_panel = options.show_panel == 'true' ? true : false;
+	data.panel_classes = data.show_panel ? 'panel b panel-' + options.color : '';
+	data.current = $sp.getParameter('kb_category');
+	data.kb_base = $sp.getParameter('kb_id') || $sp.getValue('kb_knowledge_base');
+	data.categories = {};
+	data.openCategories = [];
+	
+	if (!options.title)
+		options.title = gs.getMessage('Categories');
+
+	var kbCatGR = new GlideRecord('kb_category');
+	kbCatGR.addActiveQuery();
+	kbCatGR.addNotNullQuery('parent_id');
+	kbCatGR.query(); 
+	while(kbCatGR.next()) {
+
+		if (!$sp.canReadRecord(kbCatGR))
+			continue;
+		
+		var parent_id = kbCatGR.getValue('parent_id');
+		var parent_table = kbCatGR.getValue('parent_table');
+
+		// If the table is 'base' and parent_id is not the current knowledgebase
+		if (data.kb_base) {	
+			if (parent_table=='kb_knowledge_base' && parent_id != data.kb_base)
+				continue;
+		}
+
+		var cat = {};
+		cat.title = kbCatGR.getDisplayValue();
+		cat.sys_id = kbCatGR.getUniqueValue();
+		cat.hasArticles = hasArticles(kbCatGR.getUniqueValue());
+					if(kbCatGR.isValidField('u_image')) {
+			cat.image = kbCatGR.getDisplayValue('u_image')
+		}
+
+		if (parent_table != 'kb_knowledge_base')
+			cat.parent = parent_id;
+		else
+			cat.parent = "top";
+
+		if (!data.categories[cat.parent])
+			data.categories[cat.parent] = [];
+
+		data.categories[cat.parent].push(cat);
+
+	}
+
+	if (data.current) {
+		var ct = new GlideRecord('kb_category');
+		ct.get(data.current);
+		getOpenCategories(ct);
+	}
+
+	for(var i in data.categories) {
+		var subcats = data.categories[i];
+		for (var e in subcats) {
+			var cat = subcats[e];
+			cat.hasRecursiveArticles = hasRecursiveArticles(cat);
+		}
+	}
+
+	function hasRecursiveArticles(category){
+		if (category.hasArticles)
+			return true;
+
+		if (data.categories[category.sys_id]) {
+			var subcats = data.categories[category.sys_id];
+			for (var i in subcats) {
+
+				var subcat = subcats[i];				
+				if (subcat.hasArticles)
+					return true;
+
+				else {
+					if (hasRecursiveArticles(subcat))
+						return true;
+				}
+			}
+		} return false;
+	}
+
+	function getOpenCategories(kbCatGR) {
+		data.openCategories.push(kbCatGR.getUniqueValue());
+		var parent_id = kbCatGR.getValue('parent_id');
+		var parent_table = kbCatGR.getValue('parent_table');
+		if (parent_id && parent_table != 'kb_knowledge_base') {
+			var nw = new GlideRecord(parent_table);
+			nw.get(parent_id);
+			getOpenCategories(nw);
+		}
+	}
+
+	function hasArticles(sys_id) {
+		var kb = new GlideRecord('kb_knowledge');
+		kb.addQuery('kb_category',sys_id);
+		kb.addQuery('workflow_state', 'published');
+		kb.setLimit(50);
+		kb.query();
+		while(kb.next()) {
+			if (!$sp.canReadRecord(kb))
+				continue;
+
+			return true;
+		}
+		return false;
+	}
+
+})()]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-31 22:38:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>4d4dad9b0f0e03006034943be1050eac</sys_id>
+        <sys_mod_count>124</sys_mod_count>
+        <sys_name>RocketFuel KB Categories</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_4d4dad9b0f0e03006034943be1050eac</sys_update_name>
+        <sys_updated_by>evo.garcia</sys_updated_by>
+        <sys_updated_on>2021-09-29 17:59:51</sys_updated_on>
+        <template><![CDATA[<nr-panel class="kb-categories {{::options.class_name}}"
+          data="data"
+          options="options"
+          color="{{::options.color}}"
+          title="{{::options.title}}"
+          glyph="{{::options.glyph}}"
+          controller="c">
+  <div class="kb-categories-list list-group" ng-include="::options.template"></div>
+</nr-panel>
+]]></template>
+    </sp_widget>
+</record_update>

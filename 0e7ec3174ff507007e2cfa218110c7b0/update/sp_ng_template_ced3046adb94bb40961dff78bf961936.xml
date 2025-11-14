@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-ticket-options-default.html</id>
+        <sp_widget display_value="RocketFuel Ticket Options">334ebce9db0223009b6a5608689619ec</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-03-22 19:44:58</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>ced3046adb94bb40961dff78bf961936</sys_id>
+        <sys_mod_count>26</sys_mod_count>
+        <sys_name>nr-ticket-options-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_ced3046adb94bb40961dff78bf961936</sys_update_name>
+        <sys_updated_by>Aleksandr.Tagunov</sys_updated_by>
+        <sys_updated_on>2021-07-15 15:21:05</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-default">
+  
+  <div class="panel-body b-b"> 
+    <h4 class="panel-title m-b-sm">{{options.title}}</h4> 
+     <input aria-label="${{{options.search_placeholder}}}" ng-model="c.data.search.q" class="form-control" type="text" placeholder="${{{options.search_placeholder}}}">  
+  </div>
+
+  <div ng-repeat="filter in c.data.filterOptions" class="panel-body b-b">     
+    <div class="row">
+
+      <div ng-click="filter.expanded = !filter.expanded" data-target="#collapse-{{$index}}" 
+           data-toggle="collapse" class="col-xs-12 collapsed"> 
+        <h4 class="panel-title inline m-n">{{filter.title}}</h4> 
+        <span ng-class="filter.expanded ? 'fa-minus' : 'fa-plus'" class="text-sm pull-right fa m-t-xs"></span> 
+      </div>
+
+      <!-- If the input type is empty, use the default checkboxes -->
+      <div ng-if="!filter.type || filter.type === 'checkbox'" id="collapse-{{$index}}" ng-class="{'in': filter.expanded }" class="collapse col-xs-12"> 
+        <div class="row">
+          <div ng-repeat="option in filter.options" class="col-xs-12"> 
+
+            <div class="checkbox"> 
+              <label ng-click="c.optionSelected(option, filter)"> 
+                <span ng-style="{'color': option.color}" ng-class="option.selected ? 'fa-check-square' : 'fa-square-o'" class="fa fa-lg"></span>
+                <span class="option-text">{{option.title}}</span> 
+              </label> 
+            </div>
+
+          </div> 
+        </div>
+      </div>
+
+      <!-- input type is a dropdown or server side filter -->
+      <div ng-if="filter.type === 'dropdown'" id="collapse-{{$index}}" ng-class="::{'in': filter.expanded}" class="collapse col-xs-12">
+        <div class="row">
+          <div class="col-xs-12 padder-v">
+            <select class="form-control"
+                    ng-model="c.selectedOptions[filter.field]" 
+                    ng-change="c.selectDropdown(filter.field, c.selectedOptions[filter.field])"
+                    ng-options="option.value as option.title for option in filter.options"
+                    aria-label="{{filter.title}}">
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </div> 
+  </div>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

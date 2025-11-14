@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script/>
+        <controller_as>c</controller_as>
+        <css>.nr-kb-home {
+
+  .grid-item {
+    .nr-article {
+      ul {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+
+        li {
+          padding: 5px 15px 5px 30px;
+
+          &amp;:before {
+            font-family: 'FontAwesome';
+            content: '\f054';
+            margin:0 10px 0 -23px;
+            color: $brand-primary;
+            font-size: smaller;
+          }
+
+          a.text-default {
+            color: $text-color;
+
+            &amp;.bold {
+              font-weight: bold
+            }
+          }
+        }
+      }
+    }
+  }
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+  "data": {
+    "column_class": "col-md-4",
+    "categories": [
+      {
+        "label": "Business Applications",
+        "articles": [
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          }
+        ]
+      },
+      {
+        "label": "Computers",
+        "articles": [
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          }
+        ]
+      },
+      {
+        "label": "Desktop Software",
+        "articles": [
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          }
+        ]
+      },
+      {
+        "label": "Mobile Devices",
+        "articles": [
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          }
+        ]
+      },
+      {
+        "label": "Network &amp; Connectivity",
+        "articles": [
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          },
+          {
+            "short_description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
+          }
+        ]
+      }
+    ]
+  }
+}</demo_data>
+        <description>Use kb_search (or equivalent out of the box widget) instead.</description>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-kb-home</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel KB Home</name>
+        <option_schema>[{"name":"max_results","section":"other","label":"Max Results","type":"integer"},{"name":"order_by","section":"other","label":"Order By","type":"choice","choices":[{"label":"sys_created_on","value":"sys_created_on"},{"label":"sys_updated_on","value":"sys_updated_on"},{"label":"sys_view_count","value":"sys_view_count"},{"label":"rating","value":"rating"}]},{"name":"show_panel","section":"other","label":"Show Panel","type":"boolean"},{"name":"column_class","default_value":"col-md-4","section":"other","label":"Column Class","type":"string"},{"displayValue":"Page","name":"page","section":"other","label":"Article page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"displayValue":"Page","name":"cat_page","section":"other","label":"Category page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"name":"equalize","section":"other","default_value":"true","label":"Equalize heights","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[/**
+/   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+/   Copyright (c) 2015-2019 NEWROCKET, INC., All Rights Reserved.
+/
+/   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+/   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+/   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+**/
+
+(function() {
+
+	var pageGR = new GlideRecord('sp_page');
+	pageGR.get(options.page);
+	data.page = pageGR.get(options.page) ? pageGR.getValue('id') : 'kb_article';
+
+	pageGR.get(options.cat_page);
+	data.cat_page = pageGR.get(options.cat_page) ? pageGR.getValue('id') : 'kb_category';
+
+	var knowledge_base = $sp.getValue('kb_knowledge_base');
+	
+	options.template = options.template || options.u_template_dv || 'kb_home_panel.html'
+	data.equalize_selector = options.equalize=='true' ? '.kb-home-calc-height' : '';
+	data.order_by = options.order_by || 'sys_created_on';
+	data.max_results = options.max_results || 8;
+	data.categories = [];
+	data.panel_classes = options.show_panel == 'true' ? 'panel panel-default panel-body' : '';
+	data.column_class = options.column_class || 'col-md-4';
+	
+	var t = new GlideRecord('kb_category');
+	t.addActiveQuery();
+	t.addQuery('parent_id', knowledge_base);
+	t.orderBy('label');
+	t.query();
+	while (t.next()) {
+		if (!$sp.canReadRecord(t))
+			continue;
+		var category = {
+			'sys_id' : t.getUniqueValue(),
+			'value' : t.getUniqueValue(),
+			'label' : t.getDisplayValue('label'),
+			'articles' : getArticles(t.getUniqueValue())
+		};
+		if (category.articles.length > 0)
+			data.categories.push(category);
+	}
+
+	function getArticles(id) {
+		var	articles = [];
+		data.kb_list = [];
+		data.kb_list.push(id);
+		addChildren(id);
+		var category_list = data.kb_list.join();
+
+		var payload = {
+			start: 0,
+			end: data.max_results,
+			variables: {
+				kb_knowledge_base: [knowledge_base],
+				kb_category: data.kb_list
+			},
+			resource: 'Knowledge',
+			order: data.order_by + ',true',
+			knowledge_fields: [
+				'sys_id',
+				'author',
+				'sys_view_count',
+				'sys_updated_on',
+				'rating',
+				'external'
+			]
+		};
+
+		var searchRequest = new global.KBPortalServiceImpl();
+		var response = searchRequest.getResultData(payload);
+		data.test = response.results;
+		if (response.results) { 
+			articles = response.results.map(function (result) {
+				return {
+					sys_id: result.meta.sys_id.display_value,
+					short_description: result.title,
+					snippet: result.snippet,
+					author: getDisplayValue(result.meta.author),
+					profile: getDisplayValue(result.meta.profile),
+					view_count: getDisplayValue(result.meta.sys_view_count),
+					views: getDisplayValue(result.meta.views),
+					updated_on: getDisplayValue(result.meta.sys_updated_on),
+					rating: getDisplayValue(result.meta.rating),
+					votes: getDisplayValue(result.meta.votes),
+					answer_count: getDisplayValue(result.meta.answer_count),
+					meta: result.meta
+				};
+			});
+		}
+		return articles;
+	}
+
+	function getDisplayValue(key) {
+		if (!!key) {
+			return key.display_value
+		}
+		return ''
+	}
+
+	function addChildren(id) {
+		var childKBGR = new GlideRecord("kb_category")
+		childKBGR.addActiveQuery();
+		childKBGR.addQuery("parent_id", id);
+		childKBGR.query();
+		while (childKBGR.next()) {
+			if (!$sp.canReadRecord(childKBGR))
+				continue;
+
+			if (data.kb_list.indexOf(childKBGR.getUniqueValue()) >= 0)
+				continue;
+			data.kb_list.push(childKBGR.getUniqueValue());
+			addChildren(childKBGR.getUniqueValue());
+		}
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-11-08 18:36:23</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>a5e282b90fd243006034943be1050ec1</sys_id>
+        <sys_mod_count>121</sys_mod_count>
+        <sys_name>RocketFuel KB Home</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_a5e282b90fd243006034943be1050ec1</sys_update_name>
+        <sys_updated_by>evo.garcia</sys_updated_by>
+        <sys_updated_on>2021-09-29 18:03:26</sys_updated_on>
+        <template><![CDATA[<div class="nr-kb-home row" nr-equalize-height="{{::data.equalize_selector}}">
+    <div class="{{::data.column_class}} grid-item"
+         ng-repeat="category in data.categories">
+        <div ng-include="options.template"></div>
+    </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

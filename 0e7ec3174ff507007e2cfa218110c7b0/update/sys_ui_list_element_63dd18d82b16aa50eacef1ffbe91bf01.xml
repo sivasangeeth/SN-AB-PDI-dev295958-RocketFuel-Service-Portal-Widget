@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_list_element">
+    <sys_ui_list_element action="INSERT_OR_UPDATE">
+        <average_value>false</average_value>
+        <element>attestation_status</element>
+        <list_id display_value="cmdb_ci" element="NULL" name="cmdb_ci" parent="NULL" relationship="NULL" sys_domain="global" view="Default view">1bddd4d82b16aa50eacef1ffbe91bff2</list_id>
+        <max_value>false</max_value>
+        <min_value>false</min_value>
+        <position>14</position>
+        <sum>false</sum>
+        <sys_class_name>sys_ui_list_element</sys_class_name>
+        <sys_created_by>sgunam</sys_created_by>
+        <sys_created_on>2025-06-18 14:00:14</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>63dd18d82b16aa50eacef1ffbe91bf01</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sys_ui_list_element_63dd18d82b16aa50eacef1ffbe91bf01</sys_update_name>
+        <sys_updated_by>sgunam</sys_updated_by>
+        <sys_updated_on>2025-06-18 14:00:14</sys_updated_on>
+    </sys_ui_list_element>
+</record_update>

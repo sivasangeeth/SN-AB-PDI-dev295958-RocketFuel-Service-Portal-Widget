@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function() {
+	/* widget controller */
+	var c = this;
+
+
+	if (!c.options.settings) {
+		c.options.settings = [
+			{
+				breakpoint: 1200,
+				settings: {
+					slidesToShow: 4,
+					slidesToScroll: 4
+				}
+			},
+			{
+				breakpoint: 992,
+				settings: {
+					slidesToShow: 3,
+					slidesToScroll: 3
+				}
+			},
+			{
+				breakpoint: 767,
+				settings: {
+					slidesToShow: 2,
+					slidesToScroll: 2
+				}
+			}
+		];
+	}
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$sc-carousel-arrows: $brand-primary !default;&#13;
+&#13;
+.card-heading {&#13;
+  background-color: #fff;&#13;
+}&#13;
+&#13;
+/* Next Prev Buttons */&#13;
+.slick-prev, .slick-next {&#13;
+  background-color: transparent;&#13;
+  font-size: 0;&#13;
+  line-height: 0;&#13;
+  position: absolute;&#13;
+  top: 50%;&#13;
+  display: block;&#13;
+  padding: 0;&#13;
+  -webkit-transform: translate(0, -50%);&#13;
+  -ms-transform: translate(0, -50%);&#13;
+  transform: translate(0, -50%);&#13;
+  cursor: pointer;&#13;
+  color: transparent;&#13;
+  border: none;&#13;
+  outline: none;&#13;
+}&#13;
+.slick-prev:before {&#13;
+  content: "\f053";&#13;
+}&#13;
+.slick-next:before {&#13;
+  content: "\f054";&#13;
+}&#13;
+.slick-prev:before, .slick-next:before {&#13;
+  font-family: 'FontAwesome';&#13;
+  font-size: 20px;&#13;
+  line-height: 1;&#13;
+  opacity: .75;&#13;
+  color: $sc-carousel-arrows;&#13;
+  -webkit-font-smoothing: antialiased;&#13;
+  -moz-osx-font-smoothing: grayscale;&#13;
+  padding:10px 5px;&#13;
+  border: 1px solid #ddd;&#13;
+  border-radius: 3px;&#13;
+  background: #fff;&#13;
+}&#13;
+.slick-disabled:before {&#13;
+  color: #ccc;&#13;
+}&#13;
+.slick-prev {&#13;
+  left: 0px;&#13;
+}&#13;
+.slick-next {&#13;
+  right: 0px;&#13;
+}&#13;
+&#13;
+/* Dots */&#13;
+.slick-dots {&#13;
+  position: absolute;&#13;
+  bottom: -25px;&#13;
+  left: 0px;&#13;
+  display: block;&#13;
+  width: 100%;&#13;
+  padding: 0;&#13;
+  margin: 0;&#13;
+  list-style: none;&#13;
+  text-align: center;&#13;
+}&#13;
+.slick-dots li {&#13;
+  position: relative;&#13;
+  display: inline-block;&#13;
+  width: 20px;&#13;
+  height: 20px;&#13;
+  margin: 0 5px;&#13;
+  padding: 0;&#13;
+  cursor: pointer;&#13;
+}&#13;
+.slick-dots li button {&#13;
+  font-size: 0;&#13;
+  line-height: 0;&#13;
+  display: block;&#13;
+  width: 20px;&#13;
+  height: 20px;&#13;
+  padding: 5px;&#13;
+  cursor: pointer;&#13;
+  color: transparent;&#13;
+  border: 0;&#13;
+  outline: none;&#13;
+  background: transparent;&#13;
+}&#13;
+.slick-dots li button:hover, .slick-dots li button:focus {&#13;
+  outline: none;&#13;
+}&#13;
+.slick-dots li button:hover:before, .slick-dots li button:focus:before {&#13;
+  opacity: 1;&#13;
+}&#13;
+.slick-dots li button:before {&#13;
+  font-family: 'FontAwesome';&#13;
+  font-size: 6px;&#13;
+  line-height: 20px;&#13;
+  position: absolute;&#13;
+  top: 0;&#13;
+  left: 0;&#13;
+  width: 20px;&#13;
+  height: 20px;&#13;
+  content: '\f111';&#13;
+  text-align: center;&#13;
+  opacity: .25;&#13;
+  color: black;&#13;
+  -webkit-font-smoothing: antialiased;&#13;
+  -moz-osx-font-smoothing: grayscale;&#13;
+}&#13;
+.slick-dots li.slick-active button:before {&#13;
+  opacity: .75;&#13;
+  color: black;&#13;
+}&#13;
+&#13;
+/* Slider */&#13;
+.slick-slider {&#13;
+  padding: 0 32px;&#13;
+  position: relative;&#13;
+  display: block;&#13;
+  box-sizing: border-box;&#13;
+  -webkit-user-select: none;&#13;
+  -moz-user-select: none;&#13;
+  -ms-user-select: none;&#13;
+  user-select: none;&#13;
+  -webkit-touch-callout: none;&#13;
+  -khtml-user-select: none;&#13;
+  -ms-touch-action: pan-y;&#13;
+  touch-action: pan-y;&#13;
+  -webkit-tap-highlight-color: transparent;&#13;
+}&#13;
+.slick-list {&#13;
+  position: relative;&#13;
+  display: block;&#13;
+  overflow: hidden;&#13;
+  margin: 0;&#13;
+  padding: 0;&#13;
+}&#13;
+.slick-list:focus {&#13;
+  outline: none;&#13;
+}&#13;
+.slick-list.dragging {&#13;
+  cursor: pointer;&#13;
+  cursor: hand;&#13;
+}&#13;
+.slick-slider .slick-track, .slick-slider .slick-list {&#13;
+  -webkit-transform: translate3d(0, 0, 0);&#13;
+  -moz-transform: translate3d(0, 0, 0);&#13;
+  -ms-transform: translate3d(0, 0, 0);&#13;
+  -o-transform: translate3d(0, 0, 0);&#13;
+  transform: translate3d(0, 0, 0);&#13;
+}&#13;
+.slick-track {&#13;
+  position: relative;&#13;
+  top: 0;&#13;
+  left: 0;&#13;
+  display: block;&#13;
+  margin-left: auto;&#13;
+  margin-right: auto;&#13;
+}&#13;
+.slick-track:before, .slick-track:after {&#13;
+  display: table;&#13;
+  content: '';&#13;
+}&#13;
+.slick-track:after {&#13;
+  clear: both;&#13;
+}&#13;
+.slick-loading .slick-track {&#13;
+  visibility: hidden;&#13;
+}&#13;
+.slick-slide {&#13;
+  display: none;&#13;
+  float: left;&#13;
+  height: 100%;&#13;
+  min-height: 1px;&#13;
+  margin: 0 ($grid-gutter-width / 2);&#13;
+}&#13;
+[dir='rtl'] .slick-slide {&#13;
+  float: right;&#13;
+}&#13;
+.slick-slide.slick-loading img {&#13;
+  display: none;&#13;
+}&#13;
+.slick-slide.dragging img {&#13;
+  pointer-events: none;&#13;
+}&#13;
+.slick-initialized .slick-slide {&#13;
+  display: block;&#13;
+}&#13;
+.slick-loading .slick-slide {&#13;
+  visibility: hidden;&#13;
+}&#13;
+.slick-vertical .slick-slide {&#13;
+  display: block;&#13;
+  height: auto;&#13;
+  border: 1px solid transparent;&#13;
+}&#13;
+.slick-arrow.slick-hidden {&#13;
+  display: none;&#13;
+}&#13;
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{&#13;
+	"data": {&#13;
+		"items": [&#13;
+			{&#13;
+				"short_description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas tristique.",&#13;
+				"sys_id": "508e02ec47410200e90d87e8dee49058",&#13;
+				"name": "Switch datacenter cabinet",&#13;
+				"page": "sc_cat_item",&#13;
+				"picture": "",&#13;
+				"order": "4"&#13;
+			},&#13;
+			{&#13;
+				"short_description": "Request assistance with a performance issue you are\n\t\t\thaving with a service.",&#13;
+				"sys_id": "382676790a0a0b27003223f15c84b1d2",&#13;
+				"name": "Report Performance Problem",&#13;
+				"page": "sc_cat_item",&#13;
+				"picture": "",&#13;
+				"order": "2"&#13;
+			},&#13;
+			{&#13;
+				"short_description": "Apple iPad 3",&#13;
+				"sys_id": "060f3afa3731300054b6a3549dbe5d3e",&#13;
+				"price": "$600.00",&#13;
+				"name": "Apple iPad 3",&#13;
+				"page": "sc_cat_item",&#13;
+				"picture": "5b977690cb921200f2de77a4634c9c6a.iix",&#13;
+				"order": "1"&#13;
+			},&#13;
+			{&#13;
+				"short_description": "iPhone 6s",&#13;
+				"sys_id": "bd6fa75a4f334200086eeed18110c79e",&#13;
+				"price": "$450.00",&#13;
+				"name": "iPhone 6s",&#13;
+				"page": "sc_cat_item",&#13;
+				"picture": "40f7395b4f7f4200086eeed18110c720.iix",&#13;
+				"order": "1"&#13;
+			},&#13;
+			{&#13;
+				"short_description": "Create an Incident record to report and request stuff.",&#13;
+				"sys_id": "3f1dd0320a0a0b99000a53f7604a2ef9",&#13;
+				"name": "Create Incident",&#13;
+				"page": "sc_cat_item",&#13;
+				"picture": "",&#13;
+				"order": "1"&#13;
+			}&#13;
+		]&#13;
+	}&#13;
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-sc-carousel</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel SC Carousel</name>
+        <option_schema>[{"displayValue":"Script Include","hint":"Optional. For overriding the default NewRocketAPI","name":"script_include","default_value":"","label":"Script include","type":"reference","value":"sys_script_include","ed":{"reference":"sys_script_include"}},{"name":"debug","label":"Debug","type":"boolean"},{"name":"limit","default_value":"16","label":"Limit","type":"integer"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2018 - 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.debug = (options.debug == "true");
+
+	if ($sp.getParameter('catalog_id'))
+		options.sc_catalog = $sp.getParameter('catalog_id');
+	else {
+		var catalogGR = new GlideRecord('m2m_sp_portal_catalog');
+		catalogGR.addQuery('sp_portal', $sp.getPortalRecord().getUniqueValue());
+		catalogGR.query();
+		var catalogs = [];
+		while (catalogGR.next()) {
+			catalogs.push(catalogGR.getValue('sc_catalog'));
+		}
+		if (catalogs.length) {
+			options.sc_catalog = catalogs.toString();
+		}
+
+		else if ($sp.getValue('sc_catalog'))
+			options.sc_catalog = $sp.getValue('sc_catalog');
+	}
+	options.showPrices = $sp.showCatalogPrices();
+	options.limit = options.limit || 16;
+	options.no_image = gs.getProperty('nr.no_image') || "no_image.png";    
+	options.include_record_producers = (options.include_record_producers == "true");
+
+	// Set the template
+	options.template = options.template || options.u_template_dv || 'slide-card.html';
+
+	if (options.items) {
+		// Support embedding widget
+		data.items = options.items;
+	} else {
+		// Set the Script Include
+		var api;
+		if (options.script_include) {
+			var siGR = new GlideRecord('sys_script_include');
+			if (siGR.get(options.script_include)) {
+				var api_name = siGR.getDisplayValue('api_name').split('.');
+				var scope = api_name[0];
+				var script_include = api_name[1];
+				api = new this[scope][script_include]();
+			}
+		} else{
+			api = new x_nero_rocketfuel.NewRocketAPI();
+		}
+		data.items = api.getPopularItems(options);
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-05-19 21:13:33</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>b97797afdb0a5b0095889eb5db96197c</sys_id>
+        <sys_mod_count>19</sys_mod_count>
+        <sys_name>RocketFuel SC Carousel</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_b97797afdb0a5b0095889eb5db96197c</sys_update_name>
+        <sys_updated_by>veronica.basch</sys_updated_by>
+        <sys_updated_on>2020-08-03 20:51:06</sys_updated_on>
+        <template><![CDATA[<div class="nr-sc-carousel">
+  <slick responsive="::c.options.settings" dots="true" infinite="false" slides-to-show="4" slides-to-scroll="4">
+    <div ng-repeat="item in data.items | limitTo: data.limit" ng-include="options.template"></div>
+  </slick>
+  <pre ng-if="data.items.length == 0">No Results</pre>
+  <pre ng-if="::options.debug">{{data.items | json}}</pre>
+</div>]]></template>
+    </sp_widget>
+</record_update>

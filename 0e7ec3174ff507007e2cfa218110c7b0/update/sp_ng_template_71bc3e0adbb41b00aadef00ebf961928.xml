@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>simple-filter.html</id>
+        <sp_widget display_value="RocketFuel Filter Record Results">9cfd14c90ff203003da0c09ce1050e3f</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-03-14 00:04:51</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>71bc3e0adbb41b00aadef00ebf961928</sys_id>
+        <sys_mod_count>10</sys_mod_count>
+        <sys_name>simple-filter.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_71bc3e0adbb41b00aadef00ebf961928</sys_update_name>
+        <sys_updated_by>ryan.wilson</sys_updated_by>
+        <sys_updated_on>2020-10-09 19:23:34</sys_updated_on>
+        <template><![CDATA[<div class="form-group">
+  <input type="text" placeholder="{{::options.placeholder_text}}" aria-label="{{::options.placeholder_text}}" class="form-control" ng-change="c.setFilter()" ng-model-options="{debounce: 500}" ng-minlength="3" ng-model="c.keywords">
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

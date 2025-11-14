@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function() {
+	/* widget controller */
+	var c = this;
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-my-assets</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel My Account - Assets</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015-2018 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	data.user_id = gs.getUserID();
+	
+	options.title = options.title || gs.getMessage('Assets');
+	options.template = options.template || options.u_template_dv || "nr-my-assets-default.html";
+
+	// Define arrays
+	data.assets = [];
+
+	// Create GlideRecords
+	var assetGR = new GlideRecord('alm_asset');
+	assetGR.addQuery('assigned_to', data.user_id);
+	assetGR.query();
+
+	while(assetGR.next()) {
+				
+		// Define object
+		var asset = {};
+		
+		asset.url = options.url || '#' /* <-- for accessibility */;
+		options.view = options.view || 'nr-default';
+		
+		var columnNames;
+		if (options.view === 'nr-default') {
+			columnNames = 'retirement_date, sys_id, display_name, company, ci.sys_id';
+		} else {
+			columnNames = $sp.getListColumns('alm_asset', options.view);
+		}
+
+		$sp.getRecordDisplayValues(asset, assetGR, columnNames);	
+
+		// Create Links for the Assets
+		if (options.url) {
+			asset.url += "&sys_id=" + asset.sys_id;
+		}
+
+		var itemGR = new GlideRecord('sc_cat_item');
+		if (itemGR.get(asset['ci.sys_id'])) {
+			var catItem = {};
+			$sp.getRecordDisplayValues(catItem, itemGR, 'picture, title');
+			asset.picture = catItem.picture;
+		}
+		
+		// Push to array
+		data.assets.push(asset);
+	}
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-30 22:41:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>1e2464030fc203006034943be1050e43</sys_id>
+        <sys_mod_count>14</sys_mod_count>
+        <sys_name>RocketFuel My Account - Assets</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_1e2464030fc203006034943be1050e43</sys_update_name>
+        <sys_updated_by>dwaine.best</sys_updated_by>
+        <sys_updated_on>2021-08-19 15:20:35</sys_updated_on>
+        <template><![CDATA[<div class="nr-my-assets-container" ng-include="options.template"></div>]]></template>
+    </sp_widget>
+</record_update>

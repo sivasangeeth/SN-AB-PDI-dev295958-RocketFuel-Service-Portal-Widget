@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-tabs-responsive.html</id>
+        <sp_widget display_value="RocketFuel Tabbed Content">679c40badbe0b700961dff78bf961982</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>pepper</sys_created_by>
+        <sys_created_on>2020-01-10 19:18:59</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>fb41ca4ddb568c5026e49474db961974</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>nr-tabs-responsive.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_fb41ca4ddb568c5026e49474db961974</sys_update_name>
+        <sys_updated_by>asten.fuller</sys_updated_by>
+        <sys_updated_on>2021-07-12 20:05:25</sys_updated_on>
+        <template><![CDATA[<!-- desktop view -->
+<div class="hidden-xs hidden-sm nr-tabs-default">
+  <uib-tabset>
+    <uib-tab ng-repeat="tab in c.tabs" active="tab.active" heading="{{tab.title}}" ng-click="c.getData($index)">      
+
+      <div class="nr-loading-indicator text-a-c m-t-md" ng-if="c.loading">
+        <i class="fa fa-spinner fa-pulse fa-2x fa-fw"></i>
+        <span class="sr-only">${Loading...}</span>  
+      </div>
+
+      <div class="row" ng-if="tab.widgets">
+        <div class="{{::widget.col_class}}" ng-repeat="widget in tab.widgets">
+          <sp_widget widget="widget.widget"></sp_widget>
+        </div>
+      </div>
+
+      <div ng-if="!tab.widgets">
+        <sp_widget widget="tab.widget"></sp_widget>
+      </div>
+
+    </uib-tab>
+  </uib-tabset>
+</div>
+
+<!-- mobile accordion view -->
+
+<div class="visible-xs visible-sm nr-tabs-default m-t-lg">
+  <uib-accordion>
+    <div uib-accordion-group ng-repeat="tab in c.tabs" class="panel-default" is-open="status.isCustomHeaderOpen" ng-click="c.getData($index)">
+
+      <uib-accordion-heading>{{tab.title}}
+        <i class="pull-right glyphicon" ng-class="{'glyphicon-menu-up': status.isCustomHeaderOpen, 'glyphicon-menu-down': !status.isCustomHeaderOpen}"></i>
+      </uib-accordion-heading>
+
+      <div class="row" ng-if="tab.widgets">
+        <div class="{{::widget.col_class}}" ng-repeat="widget in tab.widgets">
+          <sp_widget widget="widget.widget"></sp_widget>
+        </div>
+      </div>
+
+      <div class="row" ng-if="!tab.widgets">
+        <sp_widget widget="tab.widget"></sp_widget>
+      </div>
+
+    </div>
+  </uib-accordion>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

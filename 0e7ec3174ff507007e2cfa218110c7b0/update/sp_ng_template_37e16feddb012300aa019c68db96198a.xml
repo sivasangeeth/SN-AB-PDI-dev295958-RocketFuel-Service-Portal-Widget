@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>kb-article-list-order</id>
+        <sp_widget display_value="RocketFuel Filter Record Results">9cfd14c90ff203003da0c09ce1050e3f</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>ryan.wilson@newrocket.com</sys_created_by>
+        <sys_created_on>2018-10-09 20:00:59</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>37e16feddb012300aa019c68db96198a</sys_id>
+        <sys_mod_count>15</sys_mod_count>
+        <sys_name>kb-article-list-order</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_37e16feddb012300aa019c68db96198a</sys_update_name>
+        <sys_updated_by>ryan.wilson@newrocket.com</sys_updated_by>
+        <sys_updated_on>2018-10-09 22:43:59</sys_updated_on>
+        <template><![CDATA[<div class="nr-kb-alob">
+  <div class="text-right">
+    <div class="form-inline">
+      <div class="form-group">
+        <label>Order: </label>
+        <select class="form-control" ng-init="sortOrder = sortOrder || data.pref_order || 'sys_created_on'" ng-model="sortOrder" ng-change="changeSortOrder(sortOrder)">
+          <option value="sys_created_on">${Created}</option>
+          <option value="sys_updated_on">${Updated}</option>
+          <option value="sys_view_count">${Number of Views}</option>
+          <option value="rating">${Rating}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+]]></template>
+    </sp_ng_template>
+</record_update>

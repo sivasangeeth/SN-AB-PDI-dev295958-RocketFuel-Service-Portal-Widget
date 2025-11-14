@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($scope, $rootScope) {
+	var c = this;
+	c.pageSize = c.options.results_per_page || 8;
+	c.ts_queryId = '';
+
+	c.setPagination = function() {
+		c.currentPage = 0;
+		c.pages = Math.ceil(c.data.items.length / c.pageSize);
+		c.isPageable = c.pages > 1;
+	};
+
+	$rootScope.$broadcast('sp.update.breadcrumbs', $scope.data.breadcrumbs);
+
+	$rootScope.$on('filterRecordResult', function(event, keywords) {
+		c.data.keywords = keywords;
+		c.isLoading = true;
+
+		c.server.get({search: {keyword: c.data.keywords, ts_query_sysId: c.ts_queryId}}).then(function (response) {
+			if (response.data && response.data.response) {
+				var startInd = null;
+				var tsQueryId = null;
+				var responseMeta =  response.data.response.meta;
+
+				if (response.data.response.request) {
+					var requestMeta = response.data.response.request.meta;
+					startInd =  requestMeta.window.start;
+					tsQueryId = responseMeta.tsQueryId;
+				}
+
+				if(startInd === 0 && !!tsQueryId) {
+					c.ts_queryId = tsQueryId;
+				}
+
+				c.data.items = response.data.items;
+
+				c.data.keywords = null;
+				c.setPagination();
+				c.isLoading = false;
+			}
+		});
+	});
+
+	function disableLoading() {
+		c.isLoading = false;
+	}
+
+	$rootScope.$on('changeSortOrder', function(event, order) {
+		c.isLoading = true;
+		c.data.order = order;
+		c.server.get({order: order}).then(function(r) {            
+			c.data = r.data;
+			disableLoading();
+			c.setPagination();
+		});
+	});
+
+	c.setPagination();
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-kb-cagegory-article-star-color: $brand-warning !default;
+
+.glyphicon-star-color {
+  color: $nr-kb-cagegory-article-star-color;
+}
+
+#title {
+  margin-top: 0 !important;
+}
+
+@media screen and (min-width: 992px) {
+  #title {
+    margin: 0 !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .text-right {
+    text-align: initial;
+  }
+  #sortOption {
+    margin-top: 5px;
+    margin-bottom: 5px;
+  }
+}
+
+#sortLabel {
+  margin-right: 5px;
+  display: inline;
+}
+
+.item-text {
+  margin-bottom: 0;
+  line-height: 1.3;
+}
+
+.loading-indicator {
+  color: $brand-primary;
+  margin: auto;
+  height: 100%;
+  position: absolute;
+  left: 0px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.50);
+  top: 0px;
+  z-index: 10;
+  &gt; div {
+    position: relative;
+    top: 40%;
+    width: 8px;
+    height: 8px;
+  }
+}
+
+.kb-article-meta span:after {
+  padding: 5px;
+  content: "\2022";
+  font-size: 14px;
+}
+
+.kb-article-meta span:last-child:after {
+  content: "";
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{&#13;
+	"data": {&#13;
+        "keywords": false,&#13;
+        "categoryExists": true,&#13;
+        "query_count": null,&#13;
+        "templateID": "kb-article.html",&#13;
+        "kb_knowledge_page": "nr_kb_home",&#13;
+        "results_per_page": null,&#13;
+        "items": [&#13;
+            {&#13;
+                "snippet": "Permanence of the stars inconspicuous motes of rock and gas as a patch of light courage of our questions white dwarf colonies. Stirred by starlight a still more glorious dawn awaits extraplanetary culture brain is the seed of intelligence from which we spring. Rich in heavy atoms network of wormholes are creatures of the cosmos with pretty stories for which there's little good evidence rich in heavy atoms Orion's sword?",&#13;
+               &#13;
+                    "view_count": "1",&#13;
+                    "author": "Wayne Webb",&#13;
+                    "rating": "0",&#13;
+                    "updated_on": "2014-12-19 15:55:18",&#13;
+                "short_description": "Are Copyrighted Files Illegal to Have On My Computer?",&#13;
+                "link": "#"&#13;
+            },&#13;
+            {&#13;
+                "snippet": "Rig Veda with pretty stories for which there's little good evidence hearts of the stars of brilliant syntheses another world realm of the galaxies. Paroxysm of global death vastness is bearable only through love the sky calls to us vanquish the impossible Sea of Tranquility descended from astronomers? The ash of stellar alchemy Sea of Tranquility astonishment citizens of distant epochs a very small stage in a vast cosmic arena invent the universe.",&#13;
+                    "view_count": "4",&#13;
+                    "author": "System Administrator",&#13;
+                    "rating": "1",&#13;
+                    "updated_on": "2015-06-11 17:10:53",&#13;
+                "short_description": "Getting Around in Windows",&#13;
+                "link": "#"&#13;
+            },&#13;
+            {&#13;
+                "snippet": "Rings of Uranus emerged into consciousness laws of physics with pretty stories for which there's little good evidence network of wormholes prime number. Muse about billions upon billions inconspicuous motes of rock and gas two ghostly white figures in coveralls and helmets are soflty dancing a very small stage in a vast cosmic arena two ghostly white figures in coveralls and helmets are soflty dancing. A mote of dust suspended in a sunbeam are creatures of the cosmos rich in heavy atoms at the edge of forever courage of our questions extraordinary claims require extraordinary evidence?",&#13;
+                    "view_count": "4",&#13;
+                    "author": "Wayne Webb",&#13;
+                    "rating": "2.67",&#13;
+                    "updated_on": "2014-12-19 15:55:39",&#13;
+                "short_description": "What is a cookie?",&#13;
+                "link": "#"&#13;
+            }&#13;
+        ]&#13;
+    }&#13;
+}</demo_data>
+        <description>Use out of the box widgets instead</description>
+        <docs/>
+        <field_list>class_name,u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-kb-category-items</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel KB Category Articles</name>
+        <option_schema>[{"name":"results_per_page","default_value":"10","section":"other","label":"Results per page","type":"integer"},{"displayValue":"Page","name":"page","section":"other","label":"Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"name":"show_author","section":"other","default_value":"true","label":"Show Author","type":"boolean"},{"name":"show_view_count","section":"other","default_value":"true","label":"Show View Count","type":"boolean"},{"name":"show_asked_by","section":"other","default_value":"true","label":"Show Asked By","type":"boolean"},{"name":"show_last_updated_on","section":"other","default_value":"true","label":"Show Last Updated On","type":"boolean"},{"name":"show_rating","section":"other","default_value":"true","label":"Show Rating","type":"boolean"},{"name":"show_vote_count","section":"other","default_value":"true","label":"Show Vote Count","type":"boolean"},{"name":"show_answer_count","section":"other","default_value":"true","label":"Show Answer Count","type":"boolean"},{"name":"display_as_panel","section":"other","default_value":"false","label":"Display as Panel","type":"boolean"},{"name":"order_by","section":"other","default_value":"sys_created_on","label":"Order By","type":"choice","choices":[{"label":"sys_created_on","value":"sys_created_on"},{"label":"sys_updated_on","value":"sys_updated_on"},{"label":"sys_view_count","value":"sys_view_count"},{"label":"rating","value":"rating"}]}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015-2018 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function () {
+	
+	// Set the template
+	options.template = options.template || options.u_template_dv || 'kb-article.html';
+	
+	var user = gs.getUser();
+	data.pref_order = user.getPreference("user.kbSortOrder");
+	
+	// Set the options
+	data.keywords = input ? input.keywords : false;
+	data.results_per_page = options.results_per_page;
+	data.categoryDisplay = gs.getMessage("Select a category");
+	data.items = [];
+	data.categoryExists = false;
+	data.category = $sp.getParameter("kb_category") || options.category;
+	data.categories = [];
+
+	if (!data.category)
+		return;
+
+	//Set the page
+	if (options.page) {
+		var pageGR = new GlideRecord('sp_page');
+		if (pageGR.get(options.page)) {
+			data.page = pageGR.getValue('id');
+		}
+	}
+	data.page = data.page || "kb_article";
+
+	data.categories.push(data.category);
+	getKBCategories(data.category);
+
+	var payload = {
+		keyword: "",
+		start: 0,
+		end: 250,
+		variables: {
+			kb_category: data.categories
+		},
+		resource: 'Knowledge',
+		order: options.order_by + ',true',
+		knowledge_fields: [
+			'sys_id',
+			'author',
+			'sys_view_count',
+			'sys_updated_on',
+			'rating',
+			'external'
+		]
+	};
+	
+	if (data.pref_order) {
+		payload.order = data.pref_order + ',true';
+	}
+	
+	if (input && input.order) {
+		payload.order = input.order + ',true';
+		user.savePreference("user.kbSortOrder", input.order);
+	} 
+
+	if (input && input.search) {
+		payload.keyword = input.search.keyword;
+		payload.ts_query_sysId = input.search.ts_query_sysId;
+		payload.order = 'relevancy,true';
+	}
+
+	var kb_cat = new GlideRecord("kb_category");
+	if (kb_cat.get(data.category)) {
+		data.categoryExists = true;
+		data.categoryDisplay = kb_cat.getDisplayValue();
+
+		var searchRequest = new global.KBPortalServiceImpl();
+		data.response = searchRequest.getResultData(payload);
+		if (data.response) {
+			var getDisplayValue = function (key) {
+				if (!!key) {
+					return key.display_value
+				}
+				return ''
+			};
+
+			data.items = data.response.results.map(function (result) {
+				return {
+					sys_id: result.meta.sys_id.display_value,
+					short_description: result.title,
+					snippet: result.snippet,
+					author: getDisplayValue(result.meta.author),
+					profile: getDisplayValue(result.meta.profile),
+					view_count: getDisplayValue(result.meta.sys_view_count),
+					views: getDisplayValue(result.meta.views),
+					updated_on: getDisplayValue(result.meta.sys_updated_on),
+					rating: getDisplayValue(result.meta.rating),
+					votes: getDisplayValue(result.meta.votes),
+					answer_count: getDisplayValue(result.meta.answer_count),
+					meta: result.meta
+				};
+			});
+		}
+	}
+
+	function getKBCategories(parent_id) {
+		var kb = new GlideRecord('kb_category');
+		kb.addActiveQuery();
+		kb.addQuery("parent_id", parent_id);
+		kb.query();  
+		while(kb.next()) {
+			var kb_cat_id = kb.getUniqueValue();
+			data.categories.push(kb_cat_id);
+			getKBCategories(kb_cat_id);
+		}
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-11-01 16:24:53</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>7251e9e30f0203006034943be1050e1d</sys_id>
+        <sys_mod_count>320</sys_mod_count>
+        <sys_name>RocketFuel KB Category Articles</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_7251e9e30f0203006034943be1050e1d</sys_update_name>
+        <sys_updated_by>evo.garcia</sys_updated_by>
+        <sys_updated_on>2021-09-29 18:02:00</sys_updated_on>
+        <template><![CDATA[<div ng-class="{'panel panel-default panel-body': options.display_as_panel === 'true'}">
+  <div ng-class="::options.class_name" class="kb-article">
+    <nr-loader loading="c.isLoading" styles="loading-indicator"></nr-loader>
+
+    <div ng-if="data.categoryExists">
+
+      <div ng-include="::options.template" ng-repeat="kb_article in data.items | pagination: c.currentPage * c.pageSize | limitTo: c.pageSize" class="kb-category-article"></div>
+
+      <div ng-if="data.items.length == 0" nr-load-template="nr-kb-category-articles-not-found.html">
+        <div class="wrapper-lg">
+          <i class="text-danger fa-lg fa fa-exclamation-circle m-r-sm"></i>
+          <span>${No articles found matching this query}</span>
+        </div>
+      </div>
+
+      <nr-pagination ng-if="c.isPageable" current-page="c.currentPage" page-size="c.pageSize" pages="c.pages"></nr-pagination>
+
+    </div>
+    <div ng-if="!data.categoryExists" class="panel panel-default panel-body">
+      ${Category does not exist}
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

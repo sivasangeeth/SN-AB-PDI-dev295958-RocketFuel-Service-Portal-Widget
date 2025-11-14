@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-ticket-details-default.html</id>
+        <sp_widget display_value="RocketFuel Ticket Details">a5dfac4b0fc203006034943be1050e3a</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-01-07 23:34:49</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>1bc2b3ee13f26300793df6b2e144b00f</sys_id>
+        <sys_mod_count>23</sys_mod_count>
+        <sys_name>nr-ticket-details-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_1bc2b3ee13f26300793df6b2e144b00f</sys_update_name>
+        <sys_updated_by>pepper</sys_updated_by>
+        <sys_updated_on>2020-03-02 22:17:39</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-default {{::options.class_name}}">
+  <div class="wrapper-lg">
+    <div class="nr-ticketdetails-heading m-b b-b">
+      <div ng-if="options.ui_actions" class="nr-ticketdetails-actions pull-right">
+        <button ng-click="triggerUIAction(action)" ng-disabled="submitting" ng-repeat="action in getUIActions()" class="btn btn-default action-btn" gsft_id="{{::action.sys_id}}">{{::action.name}}</button>
+      </div>
+      <h2 class="m-t-none">{{::data.form.display_value}}</h2>
+    </div>      
+
+    <!-- Displays the image for certain types of tickets -->
+    <div ng-if="data.item.image" class="img-container" style="background:url({{::data.item.image}}) no-repeat"></div>
+
+    <div class="clear padder-t" ng-repeat="section in ::data.form._sections | filter: c.filterSections">        
+      <div class="row"> 
+        <div class="nr-ticketdetails-column col-sm-{{::section._bootstrap_cells}}" ng-repeat="column in ::section.columns">
+          <div class="nr-ticketdetails-field m-b-sm" ng-repeat="field in ::column.fields | filter: c.filterFields">
+            <label class="m-n">{{::data.form._fields[field.name].label}}</label><br>
+            <strong ng-if="data.form._fields[field.name].type != 'html'">{{::data.form._fields[field.name].displayValue}}</strong>
+            <span ng-if="data.form._fields[field.name].type == 'html'" ng-bind-html="data.form._fields[field.name].displayValue"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- if a RITM and REQ has special instructions, propagate down to RITM -->
+  <div class="panel-footer special-instructions" ng-if="data.item.request_special_instructions">
+    <strong ng-click="instructions_toggle = !instructions_toggle" class="block" style="cursor: pointer;">
+      <i class="fa"  ng-class="{'fa-chevron-down': !instructions_toggle, 'fa-chevron-up': instructions_toggle}"></i>
+      ${Special Instructions}
+    </strong>
+    <hr ng-show="instructions_toggle">
+    <div class="variable-container" ng-show="instructions_toggle">
+      {{::data.item.request_special_instructions}}
+    </div>
+  </div>
+
+  <!-- Options Footer -->
+  <div class="panel-footer" id="options-footer" ng-if="data.variables.length > 0" ng-init="variable_toggle=false">
+    <div>
+      <strong ng-click="variable_toggle = !variable_toggle" class="block" style="cursor: pointer;">
+        <i class="fa"  ng-class="{'fa-chevron-down': !variable_toggle, 'fa-chevron-up': variable_toggle}"></i>
+        ${Options}
+      </strong>
+      <hr ng-show="variable_toggle">
+      <div class="variable-container" ng-show="variable_toggle">          
+        <div class="row"> 
+          <div class="col-xs-12 col-md-4 col-lg-3  m-b" ng-repeat="variable in data.variables | filter:{visible_summary:true}" style="min-height: 40px;">
+            <label class="font-bold m-n">{{::variable.label}}</label>
+            <span ng-if="!variable.multi_row" ng-switch="variable.type">
+              <div ng-switch-when="glide_date_time" title="{{::variable.displayValue}}">
+                <sn-time-ago timestamp="variable.value" />
+              </div>
+              <div ng-switch-when="23" ng-bind-html="variable.value"></div>
+              <div ng-switch-default >{{::variable.display_value}}</div>
+            </span>
+            <div ng-if="variable.multi_row" class="ng-scope"> 
+              <a href="javascript:void(0)" uib-popover-template="'sp_multirow_vs_summarizer.html'" popover-title="Title" popover-placement="auto left" popover-append-to-body="true" popover-trigger="outsideClick">${Click to view}</a> 
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

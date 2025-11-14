@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_dependency_css_include">
+    <m2m_sp_dependency_css_include action="INSERT_OR_UPDATE">
+        <order>100</order>
+        <sp_css_include display_value="Mapbox CSS">1b338701db19a4103ecace4e13961930</sp_css_include>
+        <sp_dependency display_value="Mapbox">b9b24301db19a4103ecace4e13961935</sp_dependency>
+        <sys_class_name>m2m_sp_dependency_css_include</sys_class_name>
+        <sys_created_by>pepper.werner</sys_created_by>
+        <sys_created_on>2020-12-23 23:26:47</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>4863c701db19a4103ecace4e1396191e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Mapbox.Mapbox</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>m2m_sp_dependency_css_include_4863c701db19a4103ecace4e1396191e</sys_update_name>
+        <sys_updated_by>pepper.werner</sys_updated_by>
+        <sys_updated_on>2020-12-23 23:26:47</sys_updated_on>
+    </m2m_sp_dependency_css_include>
+</record_update>

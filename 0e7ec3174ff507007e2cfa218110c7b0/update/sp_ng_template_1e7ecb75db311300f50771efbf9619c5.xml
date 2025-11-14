@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>kb-article.html</id>
+        <sp_widget display_value="RocketFuel KB Category Articles">7251e9e30f0203006034943be1050e1d</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>ryan.wilson@newrocket.com</sys_created_by>
+        <sys_created_on>2018-05-01 23:47:52</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>1e7ecb75db311300f50771efbf9619c5</sys_id>
+        <sys_mod_count>16</sys_mod_count>
+        <sys_name>kb-article.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_1e7ecb75db311300f50771efbf9619c5</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2018-10-01 21:25:56</sys_updated_on>
+        <template><![CDATA[<div class="m-b-lg">
+  <a ng-href="?id={{::data.page}}&sys_id={{::kb_article.sys_id}}">
+    <h4 class="m-t-none" ng-bind="::kb_article.short_description"></h4>
+  </a>
+  <div class="kb-article-text m-t-sm">
+    <p class="kb-article-snippet" ng-bind-html="::kb_article.snippet"></p>
+    <div class="kb-article-meta text-muted">
+      <span ng-if="!!kb_article.author && options.show_author === 'true'" class="kb-article-author" ng-bind="::kb_article.author"></span>
+      <span ng-if="!!kb_article.profile && options.show_asked_by === 'true'" class="kb-article-author">
+        ${Asked By} {{::kb_article.profile}}
+      </span>
+      <span ng-if="!!kb_article.view_count && options.show_view_count === 'true'" class="kb-article-views">
+        {{::kb_article.view_count}} ${Views}
+      </span>
+      <span ng-if="!!kb_article.views && options.show_view_count === 'true'" class="kb-article-views">
+        {{::kb_article.views}} ${Views}
+      </span>
+      <span ng-if="!!kb_article.updated_on && options.show_last_updated_on === 'true'" class="kb-article-published">
+        ${Last updated} <sn-day-ago date="kb_article.updated_on"/>
+      </span>
+      <span ng-if="!!kb_article.rating && options.show_rating === 'true'" title="{{::kb_article.rating}} rating">
+        <i ng-class="$index < kb_article.rating ? 'glyphicon glyphicon-star glyphicon-star-color' : 'glyphicon glyphicon-star-empty'" ng-repeat="star in [0, 1, 2, 3, 4]"></i>
+      </span>
+      <span ng-if="!!kb_article.votes && options.show_vote_count === 'true'" class="kb-article-published">
+        {{::kb_article.votes}} ${Votes}
+      </span>
+      <span ng-if="!!kb_article.answer_count && options.show_answer_count === 'true'" class="kb-article-published">
+        {{::kb_article.answer_count}} ${Answers}
+      </span>
+    </div>
+  </div>
+</div>
+]]></template>
+    </sp_ng_template>
+</record_update>

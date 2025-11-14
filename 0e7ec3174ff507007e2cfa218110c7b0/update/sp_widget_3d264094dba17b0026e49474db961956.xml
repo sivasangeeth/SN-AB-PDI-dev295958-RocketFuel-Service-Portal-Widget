@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, spAnnouncement, $element, spUtil, $timeout) {
+
+	var c = this; 
+	$scope.styles = {};
+	
+	getCurrentAnnouncements = function() {
+		$scope.announcements = spAnnouncement.get(function(announcement) {
+			return !announcement.dismissed && spAnnouncement.filterOnType('widget')(announcement);
+		});
+		$scope.activeAnnouncements = $scope.announcements;
+	}
+
+	$scope.dismiss = function(id, index) {
+		$scope.isRotating = true;
+		$scope.activeAnnouncements = getActiveAnnouncements(index);
+		
+		if($scope.activeAnnouncements.length == 0) {
+			spAnnouncement.dismiss(id);
+			$scope.announcements[index].dismissed = true;
+		} else {
+			var nextActiveAnnouncementIndex = findNextActiveAnnouncement(index);
+			if(nextActiveAnnouncementIndex) {
+				toggleAnnouncement(nextActiveAnnouncementIndex);
+			}
+
+			$timeout(function(){
+				$scope.isRotating = false;
+				spAnnouncement.dismiss(id);
+				$scope.announcements[index].dismissed = true;
+			}, 750);
+		}
+	};
+
+	findNextActiveAnnouncement = function(index) {
+		for(var i = 0; i < $scope.announcements.length; i++) {
+			// Loop through array starting at index
+			var idx = (i + index) % $scope.announcements.length;
+			if(!$scope.announcements[idx].dismissed && idx != index) {
+				return idx;
+			}
+		}
+		return false;
+	}
+	
+	toggleAnnouncement = function(index) {
+		return ($scope.announcements[index].active = true);
+	}
+	
+	getActiveAnnouncements = function(index) {
+		var activeArr = [];
+		for(var z = 0; z < $scope.announcements.length; z++) {
+			if(!$scope.announcements[z].dismissed && z != index) {
+				activeArr.push($scope.announcements[z]);
+			}
+		}
+		
+		return activeArr;
+	}
+
+	var wid = 'spw-announcements-' + new Date().getTime();
+	
+	$scope.setCSS = function(slide) {
+		$scope.styles[slide.id] = {
+			cssId: 'announcement-' + slide.id + '-' + wid,
+			ds: getDisplayStyle(slide)
+		}
+	}
+	
+	getDisplayStyle = function(announcement) {
+		return announcement.displayStyle || {
+			backgroundColor: '#006ed5',
+			foregroundColor: '#ffffff',
+			alignment: 'left'
+		};
+	}
+
+	c.linkSetup = function(a) {
+		a.linkTarget = '_self';
+		if ('urlNew' === a.clickTarget) {
+			a.linkTarget = '_blank';
+		}
+		a.linkType = !a.targetLink ? 'none' : a.targetLinkText ? 'normal' : 'title';
+	}
+
+	$scope.getActiveSlide = function () {
+		if ($scope.activeAnnouncements) {	
+			for(var i = 0; i < $scope.activeAnnouncements.length; i++) {
+				if($scope.activeAnnouncements[i].active)
+					return i + 1;
+			}
+		}
+	}
+
+	$scope.getEmptySlide = function() {
+		var obj = {
+			"id": "000",
+			"title" : c.options.empty_title,
+			"summary" : c.options.empty_summary
+		};
+		return obj;
+	}
+	
+	$scope.showDismissBtn = function(slide) {
+		return (slide.dismissOption == 'SESSION_DISMISSIBLE' || slide.dismissOption == 'DISMISSIBLE') && !$scope.isRotating && slide.active;
+	}
+
+	spAnnouncement.subscribe($scope, getCurrentAnnouncements());
+	getCurrentAnnouncements();
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-announcement-empty-bg: $brand-success !default;
+$nr-announcement-empty-color: #fff !default;
+$nr-announcement-rotator-title-color: #fff !default;
+$nr-announcement-rotator-title-x: 15px !default;
+$nr-announcement-rotator-title-y: 15px !default;
+$nr-announcement-rotator-count-color: #fff !default;
+$nr-announcement-rotator-count-x: 75px !default;
+$nr-announcement-rotator-count-y: 15px !default;
+$nr-announcement-rotator-controls-color: #fff !default;
+$nr-announcement-rotator-controls-x: 35px !default;
+$nr-announcement-rotator-controls-y: 15px !default;
+$nr-announcement-rotator-slide-height: auto !default;
+$nr-announcement-rotator-dismiss-x: 15px !default;
+$nr-announcement-rotator-dismiss-y: 16px !default;
+$nr-count-x-offset: 30px !default;
+
+.dismiss-btn {
+  position: absolute;
+  top:  $nr-announcement-rotator-dismiss-y;
+  right: $nr-announcement-rotator-dismiss-x;
+}
+
+.carousel-container {
+  position: relative;
+  .item {
+  	height: $nr-announcement-rotator-slide-height;
+  }
+}
+
+.pad-top .item {
+  padding-top: 30px;
+}
+
+.carousel-title {
+  color: $nr-announcement-rotator-title-color;
+  position: absolute;
+  top: $nr-announcement-rotator-title-y;
+  left: $nr-announcement-rotator-title-x;
+}
+
+.carousel-count {
+  color: $nr-announcement-rotator-count-color;
+  position: absolute;
+  top: $nr-announcement-rotator-count-y;
+  right: $nr-announcement-rotator-count-x;
+}
+
+.count-x-offset {
+  right: calc(#{$nr-announcement-rotator-count-x} - #{$nr-count-x-offset}); 
+}
+
+.carousel &gt; .carousel-controls {
+  position: absolute;
+  top: $nr-announcement-rotator-controls-y;
+  right: $nr-announcement-rotator-controls-x;
+  * {
+    color: $nr-announcement-rotator-controls-color;
+  }
+  .chevron-right {
+    padding-left: 10px;
+  }
+}
+
+.no-announcements {
+  background-color: $nr-announcement-empty-bg;
+  color: $nr-announcement-empty-color;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list>title,u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-announcement-rotator</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>RocketFuel Announcement Rotator</name>
+        <option_schema>[{"hint":"Number of milliseconds between slides. Set to 0 to prevent auto scroll.","name":"interval","section":"Presentation","default_value":"5000","label":"Interval","type":"string"},{"name":"show_counts","section":"other","label":"Show counts","type":"boolean"},{"name":"show_when_empty","section":"other","default_value":"true","label":"Show when empty","type":"boolean"},{"name":"empty_title","section":"other","default_value":"No Announcements","label":"Empty title","type":"string"},{"name":"empty_summary","section":"other","default_value":"There are currently no announcements to be displayed","label":"Empty summary","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.show_counts = (options.show_counts == 'true');
+	options.show_when_empty = (options.show_when_empty == 'true');
+	
+	// Template
+	options.template = options.template || options.u_template_dv || "nr-rotator-default.html";
+	
+	options.carousel_template = gs.getProperty('nr.carousel_template') || "carousel_template.html"; 
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-05-16 23:26:51</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3d264094dba17b0026e49474db961956</sys_id>
+        <sys_mod_count>413</sys_mod_count>
+        <sys_name>RocketFuel Announcement Rotator</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_3d264094dba17b0026e49474db961956</sys_update_name>
+        <sys_updated_by>asten.fuller</sys_updated_by>
+        <sys_updated_on>2021-03-12 16:08:52</sys_updated_on>
+        <template><![CDATA[<div class="carousel-container" ng-class="{'pad-top': c.options.title}">
+  <uib-carousel template-url="carousel_template.html" interval="options.interval">
+    <uib-slide class="{{styles[slide.id].cssId}}" 
+               ng-repeat="slide in announcements track by $index" 
+               ng-init="setCSS(slide)"
+               active="slide.active"
+            	 ng-if="!slide.dismissed">
+      <div ng-if="options.template" ng-include="options.template"></div>
+      <style>
+        div.{{styles[slide.id].cssId}} {
+          color: {{styles[slide.id].ds.foregroundColor}};
+          text-align: {{styles[slide.id].ds.alignment.toLowerCase()}};
+          background-color: {{styles[slide.id].ds.backgroundColor}};
+        }
+        div.{{styles[slide.id].cssId}} *,
+        div.{{styles[slide.id].cssId}} a {
+          color: {{styles[slide.id].ds.foregroundColor}};
+        }
+      </style>
+    </uib-slide>
+  </uib-carousel>
+  <div ng-init="::(slide = getEmptySlide())" ng-if="c.options.show_when_empty && activeAnnouncements.length == 0" class="item no-announcements" ng-include="options.template">
+    
+  </div>
+  <div ng-if="c.options.title" class="carousel-title">
+    <h4 class="m-n">
+      {{c.options.title}}
+    </h4>
+  </div>
+  <div ng-if="c.options.show_counts && activeAnnouncements.length > 0" class="carousel-count" ng-class="{'count-x-offset': activeAnnouncements.length == 1 && !isRotating}">
+    <strong>{{getActiveSlide()}} ${of} {{activeAnnouncements.length}}</strong>
+  </div>
+</div>
+
+<!-- template override -->
+<script type="text/ng-template" id="carousel_template.html">
+  <div class="carousel">
+  <div class="carousel-inner" ng-transclude></div>
+  <div class="carousel-controls">
+    <a role="button" href class="left chevron-left" ng-click="prev()" ng-class="{ disabled: isPrevDisabled() }" ng-show="slides.length > 1">
+      <i class="fa fa-chevron-left"></i>
+    </a>
+    <a role="button" href class="right chevron-right" ng-click="next()" ng-class="{ disabled: isNextDisabled() }" ng-show="slides.length > 1">
+      <i class="fa fa-chevron-right"></i>
+    </a>
+  </div>
+</div>
+</script>]]></template>
+    </sp_widget>
+</record_update>

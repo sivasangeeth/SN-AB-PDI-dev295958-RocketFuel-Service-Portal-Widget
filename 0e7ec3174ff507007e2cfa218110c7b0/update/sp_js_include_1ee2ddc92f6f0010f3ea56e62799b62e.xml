@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_js_include">
+    <sp_js_include action="INSERT_OR_UPDATE">
+        <display_name>fullcalendar.min</display_name>
+        <source>local</source>
+        <sys_class_name>sp_js_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2020-03-12 19:15:44</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>1ee2ddc92f6f0010f3ea56e62799b62e</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>fullcalendar.min</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_ui_script display_value="x_nero_rocketfuel.fullcalendar_min.js">47f2110d2f6f0010f3ea56e62799b652</sys_ui_script>
+        <sys_update_name>sp_js_include_1ee2ddc92f6f0010f3ea56e62799b62e</sys_update_name>
+        <sys_updated_by>pepper</sys_updated_by>
+        <sys_updated_on>2020-04-03 18:31:01</sys_updated_on>
+        <url/>
+    </sp_js_include>
+</record_update>

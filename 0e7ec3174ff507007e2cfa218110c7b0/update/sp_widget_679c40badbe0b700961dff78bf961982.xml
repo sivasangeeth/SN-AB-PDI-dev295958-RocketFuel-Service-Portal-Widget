@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, $rootScope, $timeout) {
+
+	var c = this;
+	setTabs();
+
+	//set value from a rootScope property in the header; i.e. $rootScope.ticket_count = 17;
+	//in instance option config, set the badge_prop to the string property; i.e. "badge_prop": "ticket_count"
+	$scope.getRootProp = function(prop) {
+		return $rootScope[prop]
+	}
+
+	// Add menu option to copy config to clipboard
+	c.widget._debugContextMenu = [
+		[ "Copy Config to Clipboard", function(){
+			var temp = document.createElement('textarea');
+			document.body.appendChild(temp);
+			temp.value = JSON.stringify(c.data.demo_data.options, null, "\t");
+			temp.select();
+			document.execCommand('copy');
+			document.body.removeChild(temp);
+			spUtil.addInfoMessage('Configuration has been copied to your clipboard!');
+		}]
+	];
+	
+	$rootScope.$on('nrSetTab',function(e, index) {
+		c.data.tabs[index].active = true;
+		c.tabs[index].active = true;
+		
+		if (c.options.load_async) 
+			c.getData(index);
+	});
+
+	c.getData = function(index) {
+		if (c.options.load_async) {
+			if (c.tabs[index].loaded)
+				return;
+			c.loading = true;
+
+			var parms = {
+				options: $scope.options,
+				index: index,
+				data: c.data,
+				action: 'getData'
+			}
+
+			c.server.get(parms).then(function(res) {
+				c.data = res.data;
+
+				c.tabs[index] = c.data.tabs[index];
+				c.tabs[index].loaded = true;
+				c.tabs[index].active = true;
+				c.loading = false;
+			});
+		}
+	}
+
+	if (c.options.load_async) {
+		$timeout(c.getData(c.data.tabIndex ? c.data.tabIndex : 0));
+	}
+
+	function setTabs() {
+		c.tabs = {}; 
+		c.data.tabs.forEach(function(tab, index) {
+			c.tabs[index] = tab;
+		})
+	}
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-tabbed-content-color: $brand-primary !default;&#13;
+&#13;
+/* Pills Template */&#13;
+.nr-tabs-pills ul.nav-tabs {&#13;
+  margin: auto;&#13;
+  text-align: center;&#13;
+  padding: 20px 0;&#13;
+  border-bottom: 0px solid transparent;&#13;
+&#13;
+  li {&#13;
+    float: none;&#13;
+    display: inline-block;&#13;
+  }&#13;
+&#13;
+  li &gt; a {&#13;
+    border: 1px solid #ddd;&#13;
+    border-radius: 44px;&#13;
+    padding: 8px 12px 6px 12px;&#13;
+    margin: auto 4px;&#13;
+  }&#13;
+&#13;
+  li.active &gt; a {&#13;
+    background-color: $nr-tabbed-content-color;&#13;
+    border: 0px solid transparent;&#13;
+    color: #fff;&#13;
+  }&#13;
+&#13;
+}&#13;
+&#13;
+&#13;
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+	"options": {
+		"tabs":[
+			{
+				"title":"Popular",
+				"widget_id":"nr-popular-items",
+				"options": {
+					"template": "nr-popular-items-cards.html",
+					"limit": 6,
+					"col_class": "col-md-3"
+				}
+			},
+			{
+				"title":"IT Services",
+				"widget_id":"nr-sc-category-buttons",
+				"options": {
+					"catalog_id": "e0d08b13c3330100c8b837659bba8fb4"
+				}
+			},
+			{
+				"title":"Cool Clocks",
+				"widgets": [
+					{
+						"widget_id":"widget-cool-clock",
+						"options": {},
+						"col_class": "col-md-6"
+					},
+					{
+						"widget_id":"widget-cool-clock",
+						"options": {},
+						"col_class": "col-md-6"
+					}
+				]
+			}
+		]
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>false</has_preview>
+        <id>nr-tabbed-content</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Tabbed Content</name>
+        <option_schema>[{"name":"config","section":"Data","label":"Configuration","type":"json"},{"hint":"Load each tab for first time only when selected","name":"load_async","section":"other","default_value":"false","label":"Load Async","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.template = options.template || options.u_template_dv || "nr-tabs-default.html";
+	options.load_async = options.load_async == 'true';
+	
+	if (input)
+		options = input.options;
+
+	if (options.load_async && input && input.action == 'getData') {
+		data.demo_data = input.data.demo_data;
+		data.tabs = input.data.tabs;
+		var tab = data.tabs[input.index];
+		getWidgetsForTab(tab);
+	} else {
+		// Use instance if demo data doesn't exists
+		data.tabs = options.tabs;
+		var instance = $sp.getInstanceRecord();
+		if (instance) {
+			var widget = instance.sp_widget.getRefRecord();
+			data.demo_data = JSON.parse(widget.getValue('demo_data'));
+			data.tabs = options.config ? JSON.parse(options.config).tabs : cloneObj(data.demo_data.options.tabs);
+		}
+
+		data.tabIndex = $sp.getParameter("tab_id");
+		if(data.tabIndex && data.tabs && data.tabs[data.tabIndex]) {
+			//if (data.instanceSysId)
+			data.tabs[data.tabIndex].active = true;
+		}
+
+		for (var j in data.tabs) {
+			var tabToUpdate = data.tabs[j];
+			tabToUpdate.title = gs.getMessage(tabToUpdate.title);
+			if (!options.load_async)
+				getWidgetsForTab(tabToUpdate);
+		}
+	}
+
+	function getWidgetsForTab(tab) {
+		if (tab.widgets) {
+			tab.widgets.forEach(function(widget) {
+				if (!widget.col_class)
+					widget.col_class = "col-md-12";
+				if (widget.instance_id)
+					widget.widget = $sp.getWidgetFromInstance(widget.instance_id);
+				else
+					widget.widget = $sp.getWidget(widget.widget_id, widget.options);		
+			});
+		} else {
+			if (tab.instance_id)
+				tab.widget = $sp.getWidgetFromInstance(tab.instance_id);
+			else
+				tab.widget = $sp.getWidget(tab.widget_id, tab.options);
+		}
+	}
+
+	function cloneObj(obj) {
+		return JSON.parse(JSON.stringify(obj));
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-04-05 01:17:07</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>679c40badbe0b700961dff78bf961982</sys_id>
+        <sys_mod_count>109</sys_mod_count>
+        <sys_name>RocketFuel Tabbed Content</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_679c40badbe0b700961dff78bf961982</sys_update_name>
+        <sys_updated_by>asten.fuller</sys_updated_by>
+        <sys_updated_on>2021-07-12 20:05:25</sys_updated_on>
+        <template><![CDATA[<div class="nr-tabbed-content" ng-include="options.template"></div>]]></template>
+    </sp_widget>
+</record_update>

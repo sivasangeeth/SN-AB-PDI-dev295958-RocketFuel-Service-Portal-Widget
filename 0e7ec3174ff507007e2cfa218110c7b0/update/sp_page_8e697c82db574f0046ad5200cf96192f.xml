@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_page">
+    <sp_page action="INSERT_OR_UPDATE">
+        <category/>
+        <css>html, body {
+  background-color: #573d82;
+  color: #fff;
+}
+
+.rocketfuel-container {
+  border: 2px solid #fff;
+  border-radius: 4px;
+  margin: auto;
+  max-width: 600px;
+  margin-top: 100px;
+  text-align: center;
+  padding: 100px;
+  h1 {
+    font-weight: 100;
+    margin-bottom: 20px;
+  }
+  img {
+    width: 200px;
+  }
+  .btn {
+    margin: 50px 10px 0;
+    border-radius: 50px;
+    background-color: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+  }
+}</css>
+        <draft>false</draft>
+        <dynamic_title_structure/>
+        <human_readable_url_structure/>
+        <id>nr_rocketfuel</id>
+        <internal>false</internal>
+        <omit_watcher>false</omit_watcher>
+        <public>false</public>
+        <roles/>
+        <seo_script/>
+        <short_description/>
+        <sys_class_name>sp_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-12-29 00:57:00</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>8e697c82db574f0046ad5200cf96192f</sys_id>
+        <sys_mod_count>12</sys_mod_count>
+        <sys_name>nr_rocketfuel</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_page_8e697c82db574f0046ad5200cf96192f</sys_update_name>
+        <sys_updated_by>eric.schroeder</sys_updated_by>
+        <sys_updated_on>2019-09-20 18:41:03</sys_updated_on>
+        <title>RocketFuel Index</title>
+        <use_seo_script>false</use_seo_script>
+    </sp_page>
+    <sys_translated_text action="delete_multiple" query="documentkey=8e697c82db574f0046ad5200cf96192f"/>
+</record_update>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-category-button-animated.html</id>
+        <sp_widget display_value="RocketFuel SC Category Buttons">970a0aafdb06870046ad5200cf9619a8</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-02-12 00:04:21</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>c1a80486db67ab0027c59c76db961943</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_name>nr-category-button-animated.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_c1a80486db67ab0027c59c76db961943</sys_update_name>
+        <sys_updated_by>ryan.wilson</sys_updated_by>
+        <sys_updated_on>2019-08-29 17:25:28</sys_updated_on>
+        <template><![CDATA[<nr-animated-card
+	data-title="{{::item.title}}" 
+	data-description="{{::item.description}}"
+	data-image="{{::item.image}}"
+	data-url="{{::item.href}}">
+</nr-animated-card>]]></template>
+    </sp_ng_template>
+</record_update>

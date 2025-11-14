@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function ($location) {
+	/* widget controller */
+	var c = this;
+	
+	c.openProfile = function(user) {
+		$location.search("id=user_profile&sys_id=" + user.sys_id); 
+	};
+
+	c.showTeamWidget = function() {
+		return (c.data.manager) ||
+			(c.data.team && c.data.team.length > 0) ||
+			(c.data.direct_reports && c.data.direct_reports.length > 0);
+	};
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-team</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel My Account - Team</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[(function() {
+
+	options.title = options.title || gs.getMessage('Team');
+
+	data.user_id = gs.getUserID();
+	data.manager = undefined;
+	data.direct_reports = [];
+	data.team = [];
+
+	var sysUserGR = new GlideRecord("sys_user");
+	sysUserGR.get(data.user_id);
+
+	//Calculate manager
+	var managerGR = new GlideRecord("sys_user");
+	if (managerGR.get(sysUserGR.getValue("manager"))) {
+		data.manager = buildUser(managerGR);
+	}
+
+	//Calculate team
+	if (data.manager) {
+		var teamGR = new GlideRecord("sys_user");
+		teamGR.addActiveQuery();
+		teamGR.addQuery("manager", data.manager.sys_id);
+		teamGR.query();
+		while(teamGR.next()) {
+			if (teamGR.getValue("sys_id").equals(data.user_id))
+				continue;
+
+			data.team.push(buildUser(teamGR));
+		}
+	}
+
+	//Calculate direct reports
+	var directReportGR = new GlideRecord("sys_user");
+	directReportGR.addActiveQuery();
+	directReportGR.addQuery("manager", data.user_id);
+	directReportGR.query();
+
+	while(directReportGR.next())
+		data.direct_reports.push(buildUser(directReportGR));
+
+	function buildUser(userGR) {
+		return {
+			email: userGR.getValue("email") || "",
+			first_name: userGR.getValue("first_name"),
+			last_name: userGR.getValue("last_name"),
+			dept: userGR.getDisplayValue("department"),
+			name: userGR.getValue("name"),
+			phone: userGR.getValue("phone") || "",
+			sys_id: userGR.getValue("sys_id")
+		}
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-30 21:45:55</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>d247180b0f8203006034943be1050ef2</sys_id>
+        <sys_mod_count>21</sys_mod_count>
+        <sys_name>RocketFuel My Account - Team</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_d247180b0f8203006034943be1050ef2</sys_update_name>
+        <sys_updated_by>andrea</sys_updated_by>
+        <sys_updated_on>2020-04-13 21:56:14</sys_updated_on>
+        <template><![CDATA[<div class="nr-my-account-team">
+
+  <div ng-if="!c.showTeamWidget()" class="panel panel-default">
+    <div class="panel-heading">
+      <h4 class="panel-title">
+        {{::options.title}}      
+      </h4>
+    </div>
+    <div class="panel-body wrapper-lg text-center">
+      <i style="color:#ccc" class="m-r-xs fa fa-exclamation-circle fa-lg"></i>
+      <span class="text-muted">${No records to display}</span>
+    </div>
+  </div>
+
+  <div ng-if="c.showTeamWidget()" class="panel panel-default">
+
+    <!-- Manager -->
+    <div class="panel-heading" ng-if="data.manager">
+      <h4 class="panel-title">
+        ${Manager}      
+      </h4>
+    </div>
+    <div id="manager" ng-if="data.manager" class="list-group">
+      <div class="list-group-item">
+        <div class="media">
+          <a class="pull-left" href="javascript:void(0)" ng-click="c.openProfile(data.manager)">
+            <sn-avatar class="media-object" primary="data.manager.sys_id" show-presence="false" />
+          </a>
+          <span class="pull-right">
+            <a ng-if="data.manager.phone" href="tel:{{data.manager.phone}}" class="m-r-xs">
+              <fa name="phone"></fa>
+            </a>
+            <a ng-if="data.manager.email" href="mailto:{{data.manager.email}}">
+              <fa name="envelope"></fa>
+            </a>
+          </span>
+          <div class="media-body">
+            <h4 class="media-heading" ng-click="c.openProfile(data.manager)">{{data.manager.name}}</h4>
+            {{data.manager.dept}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colleagues -->
+    <div class="panel-heading" ng-if="data.team.length > 0">
+      <h4 class="panel-title">
+        ${Colleagues}
+      </h4>
+    </div>
+    <div id="colleagues" ng-if="data.team.length > 0" class="list-group">
+      <div class="list-group-item" ng-repeat="member in data.team">
+        <div class="media">
+          <a class="pull-left" href="javascript:void(0)" ng-click="c.openProfile(member)">
+            <sn-avatar class="media-object" primary="member.sys_id" show-presence="false" />
+          </a>
+          <span class="pull-right">
+            <a ng-if="member.phone" href="tel:{{member.phone}}" class="m-r-xs">
+              <fa name="phone"></fa>
+            </a>
+            <a ng-if="member.email" href="mailto:{{member.email}}">
+              <fa name="envelope"></fa>
+            </a>
+          </span>
+          <div class="media-body">
+            <h4 class="media-heading" ng-click="c.openProfile(member)">{{member.name}}</h4>
+            {{member.dept}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Direct Reports -->
+    <div class="panel-heading" ng-if="data.direct_reports.length > 0">
+      <h4 class="panel-title">
+        ${Direct Reports}      
+      </h4>
+    </div>
+    <div id="direct_reports" ng-if="data.direct_reports.length > 0" class="list-group">
+      <div class="list-group-item" ng-repeat="direct_report in data.direct_reports">
+        <div class="media">
+          <a class="pull-left" href="javascript:void(0)" ng-click="c.openProfile(direct_report)">
+            <sn-avatar class="media-object" primary="direct_report.sys_id" show-presence="false" />
+          </a>
+          <span class="pull-right">
+            <a ng-if="direct_report.phone" href="tel:{{direct_report.phone}}" class="m-r-xs">
+              <fa name="phone"></fa>
+            </a>
+            <a ng-if="direct_report.email" href="mailto:{{direct_report.email}}">
+              <fa name="envelope"></fa>
+            </a>
+          </span>
+          <div class="media-body">
+            <h4 class="media-heading" ng-click="c.openProfile(direct_report)">{{direct_report.name}}</h4>
+            {{direct_report.dept}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

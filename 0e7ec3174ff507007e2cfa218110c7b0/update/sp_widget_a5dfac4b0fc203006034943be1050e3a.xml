@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($rootScope, $scope, spUtil, $timeout, spNavStateManager) {
+
+	var c = this;
+	if(!$scope.data.sys_id)
+		return;
+
+	c.filterSections = function(section) {
+		var isValid = false; 
+
+		if(section && section.columns) {
+			section.columns.forEach(function(column){
+				isValid = column.fields && column.fields.some(function(field){
+					return c.filterFields(field);
+				});
+			});	
+		}
+
+		return isValid;
+	}
+
+	c.filterFields = function(field) {
+		var isValid = false;
+		var fieldObj = c.data.form._fields[field.name];
+
+		if (fieldObj)
+			isValid = (fieldObj.type !== "journal_input" && fieldObj.displayValue);		
+
+		return isValid;
+	}
+
+	$scope.triggerUIAction = function(action) {
+		var activeElement = document.activeElement;
+		if (activeElement) {
+			activeElement.blur();
+		}
+		$scope.$evalAsync(function() {
+			if (g_form) {
+				$scope.submitting = true;
+				if (!g_form.submit(action.action_name || action.sys_id))
+					$scope.submitting = false;
+			}
+		});
+	}
+
+	$scope.getUIActions = function() {
+		return $scope.data.form._ui_actions.filter(function(action) {
+			return !action.primary && action.is_button;
+		});
+	}
+	
+	$rootScope.$on('nr.triggerUIAction', function(event,action_name) {
+		var actions = $scope.getUIActions();
+		actions.forEach(function(action){
+			if (action.action_name == action.action_name)
+				$scope.triggerUIAction(action);
+		});
+  });
+
+	var g_form;
+	function initForm(gFormInstance) {
+		if (gFormInstance.getTableName() == $scope.data.form.table){
+			g_form = gFormInstance;
+		}
+	}
+
+	$scope.$on('spModel.gForm.initialized', function(e, gFormInstance) {
+		initForm(gFormInstance);
+	});
+
+	$scope.$on('spModel.gForm.env.created', function(e, gFormInstance) {
+		initForm(gFormInstance);
+	});
+
+	$scope.$on("spModel.uiActionComplete", function(evt, response) {
+		$scope.submitting = false;
+	});
+
+	spUtil.recordWatch($scope, $scope.data.table, "sys_id=" + $scope.data.sys_id, function(name, data) {
+		c.server.update();
+	});
+
+}
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.img-container {
+  width: 100px;
+  height: 100px;
+  background-size: cover !important;
+  background-position: center !important;
+  text-align: center;
+  margin-right: 30px;
+}
+
+@media only screen and (min-width : 768px) {
+  .img-container {
+    float: left;
+  }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+  "data": {
+    "item": {
+      "number": "RITM0000001",
+      "stage": "fulfillment",
+      "sys_created_on": "2017-05-14 13:58:44",
+      "price": "$600.00",
+      "sys_updated_on": "2017-05-14 13:58:46",
+      "priority": "4 - Low",
+			"req_sys_id": "fake_sys_id"
+    },
+			"form": {
+			"display_value": "REQ0010032",
+"sys_id": "969a3effdb20730027c59c76db9619dc",
+"table": "sc_request",
+"title": "REQ0010032",
+"view": "sp",
+"label": "Request",
+	"_fields": {
+		"number": {
+			"lable": "Number",
+				"displayValue": "0000000"
+		}
+	}
+		},
+    "record": {
+      "stage": "fulfillment",
+      "stages": [
+        {
+          "active": false,
+          "label": "Request Approved",
+          "completed": true,
+          "value": "request_approved"
+        },
+        {
+          "active": false,
+          "label": "Completed",
+          "completed": true,
+          "value": "complete"        
+				}
+      ]
+		},
+			"table": "sc_req_item"
+  },
+	"options": {
+		"parent_page": "sc_requests",
+		"ritm_parent_page": "sc_request",
+		"template": "nr-ticket-details-default.html"
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>class_name,u_template</field_list>
+        <has_preview>false</has_preview>
+        <id>nr-ritm-details</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Ticket Details</name>
+        <option_schema>[{"name":"show_description","section":"Presentation","label":"Show Description","type":"boolean"},{"hint":"Shows the price field for requested items.","name":"hide_price","default_value":"false","section":"Presentation","label":"Hide Price","type":"boolean"},{"name":"ui_actions","section":"Presentation","default_value":"false","label":"Enable UI Actions","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2018-2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	var currentGR = $sp.getRecord();
+
+	options.ui_actions = (options.ui_actions == "true");
+	options.template = options.template || options.u_template_dv || "nr-ticket-details-default.html";
+
+	data.table = $sp.getParameter('table');
+	data.sys_id = $sp.getParameter('sys_id');
+
+	// Show approval record
+	var approvalGR = new GlideRecord('sysapproval_approver');
+	if (approvalGR.get(data.sys_id)) {
+		data.table = approvalGR.getDisplayValue('source_table');
+		data.sys_id = approvalGR.getValue('document_id');
+	}
+
+	var serviceCatalogUtil = new global.GlobalServiceCatalogUtil();
+
+	data.form = $sp.getForm(data.table, data.sys_id, null, "sp");
+
+	// Options
+	data.show_price = options.hide_price == "true" ? false : true;
+
+	if (data.table && data.sys_id) {
+		currentGR = new GlideRecord(data.table);
+		currentGR.get(data.sys_id);
+		data.item = {};
+		$sp.getRecordDisplayValues(data.item, currentGR, 'number,stage,state,priority,sys_created_on,sys_updated_on,price,description,short_description');
+		data.item.sys_created_on_value = currentGR.getValue('sys_created_on');
+		data.item.sys_updated_on_value = currentGR.getValue('sys_updated_on');
+		data.state_text = data.item.stage ? gs.getMessage("Stage") : gs.getMessage("State");
+		if (data.table == 'sc_req_item') {
+			data.item.name = currentGR.getDisplayValue('cat_item') || data.item.short_description;
+			var catRef = currentGR.cat_item.getRefRecord();
+			data.item.image = catRef.getDisplayValue('picture');
+			data.item.icon = catRef.getDisplayValue('icon');
+			data.item.request = currentGR.request.getRefRecord().getValue('number');
+			data.item.request_sys_id = currentGR.getValue('request');
+			data.item.request_special_instructions = currentGR.request.getRefRecord().getValue('special_instructions');
+		}
+	}
+	
+	data.variables = getVariables(currentGR);
+	
+	function getVariables(current) {
+		var variables;
+		if (serviceCatalogUtil.getVariablesForTask) {
+				variables = serviceCatalogUtil.getVariablesForTask(current, true);
+			} else {
+				variables = $sp.getVariablesArray();
+			}
+		return variables;
+	}
+	
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-30 23:32:43</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>a5dfac4b0fc203006034943be1050e3a</sys_id>
+        <sys_mod_count>196</sys_mod_count>
+        <sys_name>RocketFuel Ticket Details</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_a5dfac4b0fc203006034943be1050e3a</sys_update_name>
+        <sys_updated_by>asten.fuller</sys_updated_by>
+        <sys_updated_on>2021-07-29 22:02:58</sys_updated_on>
+        <template><![CDATA[<div class="nr-ticketdetails-container">
+  <div ng-include="::options.template"></div>
+</div>
+
+<div style="display:none">
+  <sp-model form_model="data.form" mandatory="mandatory"></sp-model>
+</div>]]></template>
+    </sp_widget>
+</record_update>

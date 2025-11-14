@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_atf_step">
+    <sys_atf_step action="INSERT_OR_UPDATE">
+        <active>false</active>
+        <callable_outputs/>
+        <copied_from/>
+        <description>Impersonate the user: Kaliyappan, Suganthi with user Id: skaliy
+
+Warning: Impersonating an existing user may cause unexpected behavior for this test. Avoid potential issues by adding a 'Create a User' step instead&#13;
+See the documentation for Test Design Considerations</description>
+        <display_name>Impersonate</display_name>
+        <inputs/>
+        <mugshots_cache_json/>
+        <notes/>
+        <order>37</order>
+        <step_config display_value="Impersonate">071ee5b253331200040729cac2dc348d</step_config>
+        <sys_class_name>sys_atf_step</sys_class_name>
+        <sys_created_by>sgunam</sys_created_by>
+        <sys_created_on>2025-07-15 12:06:02</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>84a68ff0fb3aa2d075f2fd528eefdc1d</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Impersonate</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sys_atf_step_84a68ff0fb3aa2d075f2fd528eefdc1d</sys_update_name>
+        <sys_updated_by>sgunam</sys_updated_by>
+        <sys_updated_on>2025-07-15 12:11:46</sys_updated_on>
+        <table/>
+        <test display_value="CC_REGR_TC93_Emergency_IT Tools_Application_Production Data Update_Workflow approval ">c1a08fbcfbb6a2d075f2fd528eefdc8c</test>
+        <timeout/>
+        <warning_message>Warning: Impersonating an existing user may cause unexpected behavior for this test. Avoid potential issues by adding a 'Create a User' step instead&#13;
+See the documentation for Test Design Considerations</warning_message>
+    </sys_atf_step>
+    <sys_variable_value action="delete_multiple" query="document_key=84a68ff0fb3aa2d075f2fd528eefdc1d"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_atf_step</document>
+        <document_key>84a68ff0fb3aa2d075f2fd528eefdc1d</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>sgunam</sys_created_by>
+        <sys_created_on>2025-07-15 12:06:04</sys_created_on>
+        <sys_id>26a68734fb3aa2d075f2fd528eefdc56</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>sgunam</sys_updated_by>
+        <sys_updated_on>2025-07-15 12:06:04</sys_updated_on>
+        <value>ab545e5d87c07d14345bed783cbb353e</value>
+        <variable display_value="User">586e2c4253e0220002c6435723dc3415</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_atf_input_variable_071ee5b253331200040729cac2dc348d^id=84a68ff0fb3aa2d075f2fd528eefdc1d"/>
+</record_update>

@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($rootScope, $scope, $location, spUtil) {
+	/* widget controller */
+	var c = this;
+
+	$rootScope.$on('data_table.click', function(event,obj) {
+		var link = {};
+		link.id = $scope.data.current.page;
+		link.table = obj.table;
+		link.sys_id = obj.sys_id;
+		$location.search(link);
+	});
+
+	// Async loading of widget
+	var obj = {
+		"widget_id": c.data.current.widget_id,
+		"widget_options": c.data.current.options
+	};
+
+	c.server.get(obj).then(function(response, test) {
+		c.data.widget = response.data.widget;
+	});
+
+	c.setTab = function(tab) {
+		c.data.page = tab.page;
+		var link = {};
+		link.id = $scope.page.id;
+		link.tab = tab.id;
+		$location.search(link);
+	};
+
+	/* Fix defect in form widget */
+	$rootScope.$on('sp.form.record.updated', function() {
+		c.data.widget.data.disableUIActions = "true";
+	});
+
+	// Add menu option to copy config to clipboard
+	c.widget._debugContextMenu = [
+		[ "Copy Config to Clipboard", function(){
+			var temp = document.createElement('textarea');
+			document.body.appendChild(temp);
+			temp.value = JSON.stringify(c.data.demo_data.options, null, "\t");
+			temp.select();
+			document.execCommand('copy');
+			document.body.removeChild(temp);
+			spUtil.addInfoMessage('Configuration has been copied to your clipboard!');
+		}]
+	];
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-my-account-tab-active: $brand-primary !default;
+
+.sp-loading-indicator {
+  display: block;
+  margin: auto;
+  padding: 60px 0 80px 0;
+}
+
+.nr-my-account &gt; .panel-heading {
+  background-color: $panel-bg;
+}
+
+.nr-my-account-tabs {
+  li {
+    width: 100%;
+  }
+  li &gt; a {
+    border-radius: 0;
+    margin-right: 0;
+    border: 0;
+    border-bottom: 1px solid #ddd;
+    padding: 15px;
+    cursor: pointer;
+    color: $text-color;
+  }
+  li.active &gt; a, 
+  li.active &gt; a:hover, 
+  li.active &gt; a:focus {
+    border-width: 0px;
+    background-color: $nr-my-account-tab-active;
+    color: #fff;
+    .fa {
+      color: #fff;
+    }
+  }
+  .fa-chevron-right,
+  .fa-chevron-down {
+    position: absolute;
+    right: 12px;
+    top: 17px;
+    color: #ccc;
+  }
+}
+
+.nr-my-account-tab-content {
+  position: relative;
+  left: -1px;
+  .panel {
+    border: none;
+    border-bottom: 1px solid #ddd;
+    border-radius: 0;
+    box-shadow: none;
+    margin-bottom: 0;
+  }
+}
+
+.row.no-gutters {
+  margin-right: 0;
+  margin-left: 0;
+}
+.row.no-gutters &gt; [class^="col-"],
+.row.no-gutters &gt; [class*=" col-"] {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.attachment-button {
+  display: none;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{&#13;
+	"options": {&#13;
+                "template": "nr-my-account-default.html",&#13;
+		"tabs": [&#13;
+			{&#13;
+				"id": "about",&#13;
+				"title": "About",&#13;
+				"icon": "fa-info-circle",&#13;
+				"widget_id": "widget-form",&#13;
+				"options": {&#13;
+					"table": "sys_user",&#13;
+					"view": "sp",&#13;
+					"omitHeaderOptions": "true",&#13;
+					"hideRelatedLists": true,&#13;
+					"disableUIActions": "true"&#13;
+				}&#13;
+			},&#13;
+			{&#13;
+				"id": "team",&#13;
+				"title": "Team",&#13;
+				"icon": "fa-users",&#13;
+				"widget_id": "nr-team",&#13;
+				"options": {}&#13;
+			},&#13;
+			{&#13;
+				"id": "assets",&#13;
+				"title": "Assets",&#13;
+				"icon": "fa-desktop",&#13;
+				"widget_id": "nr-my-assets",&#13;
+				"options": {}&#13;
+			},&#13;
+			{&#13;
+				"id": "delegate",&#13;
+				"title": "Delegates",&#13;
+				"icon": " fa-plane",&#13;
+				"widget_id": "nr-user-delegates",&#13;
+				"options": {}&#13;
+			}&#13;
+		]&#13;
+	}&#13;
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-my-account</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel My Account</name>
+        <option_schema>[{"name":"config","section":"Presentation","default_value":"","label":"Configuration","type":"json"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015-2016 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	//SN-2394 - Requested For Link (when viewing RITM)
+	data.user_id = $sp.getParameter("sys_id");
+  if (!data.user_id)
+  data.user_id = gs.getUser().getID();
+
+	//data.user_id = gs.getUserID();
+
+	options.template = options.template || options.u_template_dv || "nr-my-account-default.html";
+
+	// Async loading of current widget
+	if (input) {
+	//	gs.addErrorMessage(input.widget_id+" - "+JSON.stringify(input.widget_options));
+		data.widget = $sp.getWidget(input.widget_id, input.widget_options);
+		return;
+	}
+
+	/* role-permission check */
+	function canSee(roles) {
+		roles = roles.split(',');
+		for (var j = 0; j < roles.length; j++) {
+			if (gs.hasRole(roles[j])) {
+				return true;
+			}
+			return false;
+		}
+	}
+
+	// Use instance if demo data doesn't exists
+	data.tabs = options.tabs;
+	var instance = $sp.getInstanceRecord();
+	if (instance) {
+		var widget = instance.sp_widget.getRefRecord();
+		data.demo_data = JSON.parse(widget.getValue('demo_data'));
+		data.tabs = options.config ? JSON.parse(options.config).tabs : options.tabs || data.demo_data.options.tabs;
+	}
+
+	/* Add in the user sys_id */
+	for (var i in data.tabs) {
+		var tab = data.tabs[i];
+		tab.options.sys_id = data.user_id;
+		tab.title = gs.getMessage(tab.title);
+		tab.canSee = true;
+
+		//SN-2198 - Disable Assets tab
+		if(tab.title == "Assets")
+			tab.canSee = false;
+
+		if (tab.roles != undefined)
+			tab.canSee = canSee(tab.roles);
+	}
+
+	// Get tab from URL
+	data.tab = $sp.getParameter('tab');
+	var tab_not_found = true;
+	if (data.tab) {
+		data.tabs.map(function(tab) {
+			if (tab.id == data.tab) {
+				data.current = tab;
+				tab_not_found = false;
+			}
+		})
+	}
+	if (tab_not_found) {
+		data.tab = data.tabs[0].id;
+		data.current = data.tabs[0];
+	}
+
+	// User avatar widget
+	data.liveProfile = $sp.getWidget('nr-live-profile');
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-30 21:41:23</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>3686d00b0f8203006034943be1050e17</sys_id>
+        <sys_mod_count>108</sys_mod_count>
+        <sys_name>RocketFuel My Account</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_3686d00b0f8203006034943be1050e17</sys_update_name>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-03-27 07:48:11</sys_updated_on>
+        <template><![CDATA[<div class="nr-my-account-container" ng-include="options.template"></div>]]></template>
+    </sp_widget>
+</record_update>

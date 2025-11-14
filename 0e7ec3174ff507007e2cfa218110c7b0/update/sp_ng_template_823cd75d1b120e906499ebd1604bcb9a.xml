@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-ticket-list-default-change.html</id>
+        <sp_widget display_value="RocketFuel Tickets Change List">fe2bdb1d1b120e906499ebd1604bcbe7</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>ssange1</sys_created_by>
+        <sys_created_on>2024-05-20 14:03:31</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>823cd75d1b120e906499ebd1604bcb9a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>nr-ticket-list-default-change.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_823cd75d1b120e906499ebd1604bcb9a</sys_update_name>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2024-05-20 14:03:31</sys_updated_on>
+        <template><![CDATA[<div class="nr-ticket-list-item panel panel-default m-b-sm" ng-style="{'border-left-color': ticket.color}">
+  <div class="panel-heading ticket-heading text-xs">
+    <div class="row">
+      <div class="col-sm-7 col-xs-6">
+        <div class="row">
+          <div class="col-xs-12 col-sm-8">
+            <a ng-href="{{::ticket.href}}" class="ticket-number">{{::ticket.number}}</a>
+            <span class="text-muted m-r-xs m-l-xs">|</span>
+            <span class="ticket-state">{{::ticket.state_dv}}</span>  
+          </div>
+          <div class="ticket-type col-xs-12 col-sm-4 text-center">
+            <span class="text-muted ticket-label">${Type}:</span>
+            <span>{{::ticket.type_dv}}</span>
+          </div>
+        </div>   
+      </div>
+      <div class="col-sm-5 col-xs-6">
+        <div class="row">
+          <div class="ticket-date col-sm-6 col-xs-12 text-center">
+            <span class="text-muted ticket-label">${Created on}:</span>
+            <span>{{::c.formatDate(ticket.sys_created_on_dv)}}</span>
+          </div>
+          <div class="ticket-date col-sm-6 col-xs-12 text-center">
+            <span class="text-muted ticket-label">${Updated on}:</span>
+            <span>{{::c.formatDate(ticket.sys_updated_on_dv)}}</span>
+          </div>
+        </div>
+      </div>
+    </div>    
+  </div>  
+
+  <!-- Multiple Items (e.g. RITM's) -->
+  <div ng-if="ticket.items" class="list-group">      
+    <a ng-href="{{::item.href}}" ng-repeat="item in ticket.items" class="list-group-item">
+      <div class="row flex-row">
+        <div class="img-container" style="background:url({{item.picture}}) no-repeat">
+        	<span ng-if="!item.picture && item.glyph" class="v-align fa {{item.glyph}} fa-lg"></span>
+        </div>
+        <div class="col-xs-12">
+          <div class="row">
+            <div class="{{column.class}}" ng-repeat="column in ticket.columns">
+              <span class="text-muted text-xs hidden-xs">${{{::column.label}}}:</span>
+              <p class="m-t-none m-b-none">
+                {{::item[column.name]}}
+              </p>
+            </div>
+          </div>
+        </div>           
+        <div class="pull-left text-center chevron-container">
+          <span class="v-align fa fa-chevron-right"></span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Single records (e.g. Incident) -->
+  <div ng-if="!ticket.items" class="list-group">      
+    <a ng-href="{{::ticket.href}}" class="list-group-item padder-b">
+      <div class="row flex-row">
+        <div class="img-container" style="background:url({{ticket.picture}}) no-repeat">
+        	<span ng-if="!ticket.picture && ticket.glyph" class="v-align fa {{ticket.glyph}} fa-lg"></span>
+        </div>
+        <div class="col-xs-12">
+          <div class="row">
+            <div class="{{column.class}}" ng-repeat="column in ticket.columns">
+              <span class="text-muted text-xs hidden-xs">${{{::column.label}}}:</span>
+              <p class="m-t-none m-b-none">
+                {{::ticket[column.name]}}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="pull-left text-center chevron-container">
+          <span class="v-align fa fa-chevron-right"></span>
+        </div>
+      </div>        
+    </a>
+  </div>
+
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

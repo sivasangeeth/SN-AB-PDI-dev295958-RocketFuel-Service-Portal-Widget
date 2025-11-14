@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>add_delegate.html</id>
+        <sp_widget display_value="RocketFuel My Account - Delegates">8405288f0f8203006034943be1050e8c</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-02-07 21:43:00</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>83361b47db009f004833f8231f9619e9</sys_id>
+        <sys_mod_count>55</sys_mod_count>
+        <sys_name>add_delegate.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_83361b47db009f004833f8231f9619e9</sys_update_name>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-10-07 05:25:33</sys_updated_on>
+        <template><![CDATA[<form name="delegateform">
+  <div class="panel panel-default">
+    <div class="panel-heading">
+      <h4 class="panel-title">
+        ${Add Delegate}
+        <i class="fa fa-times pull-right" ng-click="c.close()"></i>
+      </h4>
+    </div>
+
+    <div class="panel-body wrapper-lg">
+      <div class="row">
+        <div class="col-md-12">
+          <div class="padder-b-sm">
+            <label>${Delegate}</label>
+            <span class="fa fa-asterisk mandatory" ng-class="{'mandatory-filled': c.delegate.value}"></span>
+
+            <!-- Delegate Input Container. -->
+            <div class="select2-container form-control delegate-input-box"
+                 style="position:relative; width:100%; padding:0; background:#fff; border:1px solid #ccc; border-radius:4px; font-family:Arial, sans-serif;">
+
+              <div style="position:relative; width:100%;">
+                <!-- Text Input -->
+                <input type="text"
+                       class="select2-input"
+                       placeholder="Search by name, username, or email"
+                       ng-model="c.delegateInput"
+                       ng-change="c.updateFiltered(c.delegateInput)"
+                        ng-focus="c.searchOnFocus()"
+                       autocomplete="off"
+                       required
+                       style="width:100%; padding:8px 60px 8px 10px; border:none; outline:none; box-sizing:border-box; background:transparent;" />
+
+                <!-- Clear X icon -->
+                <i ng-if="c.delegateInput"
+                   class="fa fa-times-circle"
+                   ng-click="c.clearDelegate()"
+                   style="position:absolute; right:30px; top:50%; transform:translateY(-50%); cursor:pointer; color:#888; font-size:16px;"></i>
+
+                <!-- Info icon -->
+                <i ng-if="c.delegateSelected"
+                   class="fa fa-info-circle"
+                   ng-click="c.showInfoPanel(c.delegate)"
+                   style="position:absolute; right:8px; top:50%; transform:translateY(-50%); cursor:pointer; color:#0072c6; font-size:18px;"></i>
+              </div>
+
+              <!-- Info Panel -->
+              <div ng-if="c.infoPanelVisible"
+                   class="info-panel"
+                   style="position:absolute; top:38px; right:0; width:300px; max-width:90vw; background:#fff; border:1px solid #ccc; border-radius:4px; padding:10px; box-shadow:0 2px 8px rgba(0,0,0,0.2); z-index:2000; word-wrap:break-word;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <strong>Delegate Info</strong>
+                  <span ng-click="c.closeInfoPanel()" style="cursor:pointer; font-weight:bold; font-size:16px;">&times;</span>
+                </div>
+                <div style="margin-bottom:6px;"><strong>Name:</strong> <span style="word-break:break-word;">{{c.infoPanelData.displayValue}}</span></div>
+                <div style="margin-bottom:6px;"><strong>NT Login:</strong> <span style="word-break:break-word;">{{c.infoPanelData.user_name}}</span></div>
+                <div style="margin-bottom:6px;"><strong>Email:</strong> <span style="word-break:break-word;">{{c.infoPanelData.email}}</span></div>
+              </div>
+
+              <!-- Dropdown list -->
+              <ul ng-show="c.showDropdown && c.filteredUsers.length"
+                  class="select2-results"
+                  style="position:absolute; top:100%; left:0; right:0; max-height:200px; overflow-y:auto; background:#fff; border:1px solid #ccc; border-top:none; border-radius:0 0 4px 4px; z-index:1000; margin:0; padding:0; list-style:none;">
+                <li ng-repeat="user in c.filteredUsers track by user.sys_id"
+                    ng-click="c.pickUser(user)"
+                    ng-mouseover="hovered = user.sys_id"
+                    ng-class="{'select2-result-hover': hovered === user.sys_id}"
+                    style="padding:6px 10px; cursor:pointer;">
+                  {{user.displayValue}}
+                </li>
+              </ul>
+
+              <!-- No Matches -->
+              <ul ng-if="c.delegateInput && !c.filteredUsers.length"
+                  style="position:absolute; top:100%; left:0; right:0; background:#fff; border:1px solid #ccc; border-top:none; border-radius:0 0 4px 4px; z-index:1000; margin:0; padding:0; list-style:none;">
+                <span style="display:block; padding:6px 10px; color:#888; cursor:default;">No matches found</span>
+              </ul>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Start & End Dates -->
+      <div class="row padder-v">
+        <div class="col-md-6">
+          <div class="padder-b-sm">
+            <label>${Starts}</label>
+            <span class="fa fa-asterisk mandatory" ng-class="{'mandatory-filled': c.delegate.startDate}"></span>
+            <input type="date" class="form-control" ng-model="c.delegate.startDate" min="{{c.today}}" ng-change="c.validateDates()">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="padder-b-sm">
+            <label>${Ends}</label>
+            <span class="fa fa-asterisk mandatory" ng-class="{'mandatory-filled': c.delegate.endDate}"></span>
+            <input type="date" class="form-control" ng-model="c.delegate.endDate" min="{{c.today}}" ng-change="c.validateDates()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Approvals & Assignments -->
+      <div class="row">
+        <div class="col-md-6">
+          <input ng-model="c.delegate.canApprove" type="checkbox">
+          <label class="m-l-xs">${Approvals}</label>
+        </div>
+        <div class="col-md-6">
+          <input ng-model="c.delegate.canAssign" type="checkbox">
+          <label class="m-l-xs">${Assignments}</label>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="row">
+        <div class="col-md-6">
+          <input ng-model="c.delegate.canCCNotify" type="checkbox">
+          <label class="m-l-xs">${All Notifications}</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-footer clearfix">
+      <a href="#" ng-click="delegateform.$valid && c.submitNewDelegate()" class="btn btn-primary pull-right">${Submit}</a>
+    </div>
+  </div>
+</form>
+
+<!-- Styling -->
+<style>
+  .delegate-input-box {
+    min-height: 38px;
+  }
+  .select2-input {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .select2-results li:hover {
+    background-color: #0072C6;
+    color: #fff;
+  }
+  .select2-input:focus {
+    border-color: #0072C6;
+    box-shadow: 0 0 2px rgba(0, 114, 198, 0.5);
+  }
+</style>
+]]></template>
+    </sp_ng_template>
+</record_update>

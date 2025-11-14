@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($rootScope, $scope, $window, $timeout, spUtil) {
+	/* widget controller */
+	var c = this;
+
+	// Create a singleton out of the sidebar menu
+	if (!c.menu)
+		c.menu = c.data.menu;
+
+	$scope.loadingIndicator = $rootScope.loadingIndicator;
+	$scope.cartItemCount = 0;
+	$scope.wishlistItemCount = 0;
+
+	$scope.$on("$sp.service_catalog.cart.count", function($evt, count) {
+		$scope.cartItemCount = count;
+	});
+
+	$scope.$on("$sp.service_catalog.wishlist.count", function($evt, count) {
+		$scope.wishlistItemCount = count;
+	});
+
+	$scope.$on('sp_loading_indicator', function(e, value) {
+		$scope.loadingIndicator = value;
+	});
+
+	$scope.avatarProfile = {
+		userID: $scope.user.sys_id,
+		name: $scope.user.name,
+		initials: $window.NOW.user_initials
+	};
+
+	if ($window.NOW.user_avatar) {
+		$scope.avatarProfile.userImage = $window.NOW.user_avatar;
+	}
+
+	$rootScope.$on('sp.avatar_changed', function() {
+		$scope.userID = "";
+		$timeout(function(){
+			$scope.userID = $scope.user.sys_id;
+		});
+	});
+
+	// Get parent header widget scope
+	c.header_scope = {};
+	if ($scope.theme && $scope.theme.header) {
+		var header_sys_id = $scope.theme.header.sys_id;
+		c.header_scope = getHeaderScope($scope);
+	}
+	function getHeaderScope(current) {
+		if (current.widget.sys_id == header_sys_id) {
+			return current;
+		} else {
+			if (current.$parent){
+				return getHeaderScope(current.$parent);
+			} else { 
+				//console.warn('Was not able to find parent widget');
+			}
+		}
+	}
+
+	// Init record watchers
+	c.data.record_watchers = [];
+	if (c.menu.items) {
+		loopItems(c.menu.items);
+	}
+	for (var y in c.data.record_watchers){
+		var watcher = c.data.record_watchers[y];
+		spUtil.recordWatch($scope, watcher.table, watcher.filter);
+	}
+
+	function loopItems(items) {
+		for(var i in items) {
+			var item = items[i];
+			if (item.type == 'scripted') {
+				if (item.scriptedItems.record_watchers)
+					c.data.record_watchers = c.data.record_watchers.concat(item.scriptedItems.record_watchers);
+			}
+			if (item.type == 'filtered') {
+				c.data.record_watchers.push({'table':item.table,'filter':item.filter});
+			}
+			if (item.items) {
+				loopItems(item.items);
+			}
+			if (item.scriptedItems && item.scriptedItems.items) {
+				loopItems(item.scriptedItems.items);
+			}
+		}
+	}
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-sidebar-menu-indent: 20px !default;
+$nr-sidebar-menu-nested-bg: rgba(0, 0, 0, 0.10) !default;
+$nr-sidebar-menu-border: 1px solid rgba(255, 255, 255, 0.15) !default;
+$nr-sidebar-menu-font-color: #fff !default;
+$nr-sidebar-menu-badge-bg: $badge-bg !default;
+
+ul.nr-sidebar-menu-ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+a.nr-sidebar-menu-item {
+  display: block;
+  color: $nr-sidebar-menu-font-color;
+  position: relative;
+  border-bottom: $nr-sidebar-menu-border;
+  padding: 10px $nr-sidebar-menu-indent;
+  &amp;[data-toggle="collapse"] {
+    padding-right: 30px;
+  }
+  .badge {
+    margin-top: -3px;
+    background-color: $nr-sidebar-menu-badge-bg;
+  }
+}
+
+.fa-caret-up {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  line-height: 6px;
+  right: 15px;
+  margin-top: -4px;
+  -webkit-transition: transform .3s ease-in-out;
+  transition: transform .3s ease-in-out;
+  opacity: 0.5
+}
+
+.collapsed &gt; .fa-caret-up {
+  -webkit-transform: rotate(180deg);
+  -ms-transform: rotate(180deg);
+  transform: rotate(180deg);
+}
+
+// Nesting
+ul.nr-sidebar-nested {
+
+  background-color: $nr-sidebar-menu-nested-bg;
+
+  // 2nd level
+  a.nr-sidebar-menu-item {
+    padding-left: #{$nr-sidebar-menu-indent * 2};
+  }
+
+  // 3rd level
+  ul a.nr-sidebar-menu-item {
+    padding-left: #{$nr-sidebar-menu-indent * 3};
+  }
+
+  // 4th level
+  ul ul a.nr-sidebar-menu-item {
+    padding-left: #{$nr-sidebar-menu-indent * 4};
+  }
+
+}
+
+.nr-sidebar-loading {
+    position: absolute;
+    bottom: 30px;
+    left: 38%;
+}
+</css>
+        <data_table>sp_instance_menu</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-sidebar-menu</id>
+        <internal>true</internal>
+        <link/>
+        <name>RocketFuel Sidebar Menu</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2018-2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+			
+	options.heading_template = options.heading_template || "nr-sidebar-heading.html";
+	options.menu_template = options.menu_template || "nr-sidebar-menu-collapsed.html";
+	options.footer_template = options.footer_template || "nr-sidebar-footer.html";
+
+	menu_id = $sp.getPortalRecord().getValue('sp_rectangle_menu');
+	if (!menu_id)
+		return;
+
+	data.menu = {};
+	data.menu.items = $sp.getMenuItems(menu_id);
+	
+	// Fix the missing images
+	var images = {};
+	var menuGR = new GlideRecord('sp_rectangle_menu_item');
+	menuGR.query();
+	if (menuGR.isValidField('u_image')) {
+		while(menuGR.next()){
+			var image = menuGR.getDisplayValue('u_image');
+			if (image)
+				images[menuGR.getUniqueValue()] = image;
+		}
+		getImages(data.menu.items);
+	}
+
+	function getImages(items) {
+		var i;
+		for(i in items) {
+			var item = items[i];
+			if (images[item.sys_id]) {
+				item.image = images[item.sys_id];	
+			}
+			if (item.items)
+				getImages(item.items);
+		}
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-12-12 01:22:11</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>92884906db522f0027c59c76db961991</sys_id>
+        <sys_mod_count>156</sys_mod_count>
+        <sys_name>RocketFuel Sidebar Menu</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_92884906db522f0027c59c76db961991</sys_update_name>
+        <sys_updated_by>anthony.rodenas</sys_updated_by>
+        <sys_updated_on>2020-04-21 00:00:01</sys_updated_on>
+        <template><![CDATA[<div class="nr-sidebar-menu">  
+
+  <div class="nr-sidebar-heading" ng-include="::options.heading_template"></div>
+
+  <ul class="nr-sidebar-menu-ul">
+    <li class="nr-sidebar-menu-li" ng-repeat="menuItem in ::c.menu.items" ng-include="::options.menu_template">&nbsp;</li>
+  </ul>
+
+  <div class="nr-sidebar-footer" ng-include="::options.footer_template"></div>
+
+</div>
+
+]]></template>
+    </sp_widget>
+</record_update>

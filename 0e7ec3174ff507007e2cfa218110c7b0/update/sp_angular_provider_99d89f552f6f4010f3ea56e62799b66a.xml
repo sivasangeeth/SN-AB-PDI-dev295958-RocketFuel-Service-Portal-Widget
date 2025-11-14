@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_angular_provider">
+    <sp_angular_provider action="INSERT_OR_UPDATE">
+        <name>fc</name>
+        <script><![CDATA[function ($timeout, $compile, CALENDAR_DEFAULTS){
+	return {
+		restrict : 'A',
+		scope : {
+			eventSource : '=ngModel',
+			options : '=fcOptions',
+			c: '=controller'
+		},
+		link:function (scope, elm) {
+			var calendar;
+			init();
+			scope.$watch('eventSource', watchDirective,true);
+			scope.$watch('options',watchDirective,true);
+			scope.$on('$destroy', function () { destroy();});
+			scope.$on('calendar-reload-events', function(event, args){
+				init();
+			});
+			function init(event, args) {
+				if(event == 'reload'){								
+					scope.eventSource = args;
+				}
+				else{ 
+					if (!calendar) {
+						calendar = $(elm).html('');
+					}
+				}
+				// when saving instance options, there is a TypeError that throws
+				//   due to something in the calendar API accessing window.addEventListener
+				// sp_admin will need to reload page manually after making changes
+				
+				calendar.fullCalendar(getOptions(scope.options));
+				
+			}
+			function destroy() {
+				if(calendar && calendar.fullCalendar){
+					calendar.fullCalendar('destroy');
+				}
+			}
+			function getOptions(options) {
+				var event_source=scope.eventSource;
+				
+				var isMultiSource=false;
+				if (event_source.length > 0) {
+					Object.keys(event_source[0]).forEach(function(key){
+						if(key === "events"){
+							isMultiSource=true;
+						}
+					});
+				}
+
+				if(isMultiSource){
+					return angular.extend(CALENDAR_DEFAULTS,{
+						eventSources:event_source
+					},options);
+				}else{
+					return angular.extend(CALENDAR_DEFAULTS,{
+						events:event_source
+					},options);
+				}            
+
+			}
+			function watchDirective(newOptions,oldOptions) {
+				if (newOptions !== oldOptions) {
+					destroy();
+					init();
+				} else if ((newOptions && angular.isUndefined(calendar))) {
+					init();
+				}
+			}
+		}
+	};
+}]]></script>
+        <sys_class_name>sp_angular_provider</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2020-03-13 23:40:11</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>99d89f552f6f4010f3ea56e62799b66a</sys_id>
+        <sys_mod_count>101</sys_mod_count>
+        <sys_name>fc</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_angular_provider_99d89f552f6f4010f3ea56e62799b66a</sys_update_name>
+        <sys_updated_by>pepper</sys_updated_by>
+        <sys_updated_on>2020-04-03 18:26:06</sys_updated_on>
+        <type>directive</type>
+    </sp_angular_provider>
+</record_update>

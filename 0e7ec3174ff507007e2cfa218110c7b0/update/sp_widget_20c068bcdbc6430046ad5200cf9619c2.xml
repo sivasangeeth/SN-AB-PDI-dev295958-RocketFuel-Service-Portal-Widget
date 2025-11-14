@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($scope, $rootScope, $location, spUtil) {
+	var c = this;
+
+	$rootScope.$on('data_table.click', function(event,obj) {
+		var link = {};
+		link.id = $scope.data.current.page;
+		link.table = obj.table;
+		link.sys_id = obj.sys_id;
+		$location.search(link);
+	})
+
+	c.setFilter = function(tab, filter) {
+		c.loading = true;
+		tab.options.filter = setActiveFilter(tab, filter);
+		spUtil.get(tab.widget_id,tab.options).then(function(response) {
+			response.options.hide_header = true;
+			c.loading = undefined;
+			$scope.data.current.widget = response;
+		});
+	}
+
+	c.setTab = function(tab) {
+		c.loading = true;
+		c.data.page = tab.page;
+		var link = {};
+		link.id = $scope.page.id;
+		link.tab = tab.id;
+		$location.search(link);
+	}
+
+	function setActiveFilter(tab, selected) {
+		var applyFilter = "";
+		for (var i in tab.filters) {
+			var filter = tab.filters[i];
+			if (filter.id == selected.id) {
+				applyFilter = filter.filter;
+				filter.active = true;
+			}
+			else {
+				filter.active = false;
+			}
+		}
+		return applyFilter;
+	}
+
+	$rootScope.$on('updateMyItemsCounts', function() {
+		c.server.get({action: 'updateCount'}).then(function(r) {
+			$scope.data = r.data
+		})
+	})
+
+	// Add menu option to copy config to clipboard
+	c.widget._debugContextMenu = [
+		[ "Copy Config to Clipboard", function(){
+			var temp = document.createElement('textarea');
+			document.body.appendChild(temp);
+			temp.value = JSON.stringify(c.data.demo_data.options, null, "\t");
+			temp.select();
+			document.execCommand('copy');
+			document.body.removeChild(temp);
+			spUtil.addInfoMessage('Configuration has been copied to your clipboard!');
+		}]
+	];
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-myitems-tab-color: $brand-primary !default;
+$nr-myitems-th-color: $brand-primary !default;
+$nr-myitems-selected-bg-color: aliceblue !default;
+
+.panel {
+  margin-bottom: 0px;
+}
+
+.nav-tabs {
+  border-bottom: 0px solid transparent;
+}
+
+.nav-tabs &gt; li &gt; a {
+  border: 0px solid transparent;
+  border-bottom-width: 4px;
+  padding: 20px 20px 16px 20px;
+  text-transform: uppercase; 
+  color: #999;
+  font-weight: bold;
+}
+
+.nav-tabs &gt; li.active &gt; a,
+.nav-tabs &gt; li.active &gt; a:hover, 
+.nav-tabs &gt; li.active &gt; a:focus {
+  color: $brand-primary;
+  border: 0px solid transparent;
+  border-bottom: 4px solid $nr-myitems-tab-color;
+  background-color: #fff;
+}
+
+.data-table {
+  margin: -1px;
+  .panel {
+    border-radius: 0 0 4px 4px;
+  }
+}
+
+.th-title {
+  display: inline-block;
+  color: $nr-myitems-th-color !important;
+}
+
+.sp-loading-indicator {
+  color: $brand-primary;
+  float: right;
+  margin-top: 8px;
+  margin-right: 10px;
+
+  &gt; div {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+a {
+  cursor: pointer;
+}
+
+@media screen and (max-width: $screen-xs-max) {
+  .tabs-div {
+    position: relative;
+    margin: 0;
+    overflow: auto;
+    height: 60px;
+  }
+
+  .tabs-div &gt; ul {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin-top: 0;
+  }
+}
+
+.table-responsive &gt; tbody &gt; tr:hover,
+.table-responsive &gt; tbody &gt; tr &gt; td.selected
+{
+  background-color: $nr-myitems-selected-bg-color;
+  color: $text-color;
+}
+
+
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{&#13;
+	"options": {&#13;
+       "template": "nr-tabbed-data-table-default.html",&#13;
+		"tabs": [&#13;
+			{&#13;
+				"table": "sc_request",&#13;
+				"id": "requests",&#13;
+				"label": "Requests",&#13;
+				"page": "sc_request",&#13;
+				"widget_id": "nr-request-list",&#13;
+				"filters": [&#13;
+					{&#13;
+						"id": "open",&#13;
+						"label": "Open",&#13;
+						"filter": "active=true^opened_byDYNAMIC90d1921e5f510100a9ad2572f2b477fe",&#13;
+						"active": true&#13;
+					},&#13;
+					{&#13;
+						"id": "closed",&#13;
+						"label": "Closed",&#13;
+						"filter": "active=false^opened_byDYNAMIC90d1921e5f510100a9ad2572f2b477fe"&#13;
+					}&#13;
+				]&#13;
+			},&#13;
+			{&#13;
+				"table": "incident",&#13;
+				"id": "incidents",&#13;
+				"label": "Incidents",&#13;
+				"page": "ticket",&#13;
+				"filters": [&#13;
+					{&#13;
+						"id": "active",&#13;
+						"label": "Active",&#13;
+						"filter": "opened_byDYNAMIC90d1921e5f510100a9ad2572f2b477fe^active=true",&#13;
+						"active": true&#13;
+					},&#13;
+					{&#13;
+						"id": "inactive",&#13;
+						"label": "Inactive",&#13;
+						"filter": "opened_byDYNAMIC90d1921e5f510100a9ad2572f2b477fe^active=false"&#13;
+					}&#13;
+				]&#13;
+			},&#13;
+			{&#13;
+				"table": "sysapproval_approver",&#13;
+				"id": "approvals",&#13;
+				"label": "Approvals",&#13;
+				"page": "approval",&#13;
+				"filter" : "state=requested^approver=javascript:getMyApprovals()"&#13;
+			}&#13;
+		]&#13;
+	}&#13;
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-tabbed-data-table</id>
+        <internal>false</internal>
+        <link><![CDATA[function(scope, element) {
+	var width = 0;
+	var scroll_offset = 0;
+	var $timeout = $injector.get('$timeout');
+	$timeout(function() {
+		var div = $(element[0]).find('.tabs-div');
+		var ul = $(element[0]).find('.tabs-div > ul');
+		var lis = $(element[0]).find('.tabs-div > ul > li');
+		$.each(lis,function(i,el){
+			var num = $(el).width();
+			width += (num+1);
+		});
+		ul.css("min-width",width);
+		var active = $(element[0]).find('.tabs-div > ul > li.active');
+		scroll_offset = $(active).position().left;
+		scroll_offset = scroll_offset - 60 > 0? scroll_offset - 60 : 0;
+		div.scrollLeft(scroll_offset);
+	});	
+}]]></link>
+        <name>RocketFuel Tabbed Data Table</name>
+        <option_schema>[{"name":"config","section":"Presentation","default_value":"","label":"Configuration","type":"json"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015-2017 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	// Used to generate original ID's
+	data.suffix = Math.floor(Math.random() * 100) + 1;
+
+	options.template = options.template || options.u_template_dv || "nr-tabbed-data-table-default.html";
+
+	// Use instance if demo data doesn't exists
+	data.tabs = options.tabs;
+	var instance = $sp.getInstanceRecord();
+	if (instance) {
+		var widget = instance.sp_widget.getRefRecord();
+		data.demo_data = JSON.parse(widget.getValue('demo_data'));
+		data.tabs = options.config ? JSON.parse(options.config).tabs : options.tabs || data.demo_data.options.tabs;
+	}
+
+
+	for (var i in data.tabs) {
+		var tab = data.tabs[i];
+		setOptions(tab);
+		setTranslations(tab);
+		getCounts(tab);
+		if(!tab.widget_id)
+			tab.widget_id = 'widget-data-table';
+	}
+
+	// Get tab from URL
+	data.tab = $sp.getParameter('tab');
+	var tab_not_found = true;
+	if (data.tab) {
+		data.tabs.map(function(tab) {
+			if (tab.id == data.tab) {
+				data.current = tab;
+				tab_not_found = false;
+			}
+		})
+	}
+
+	if (input && input.action == 'updateCount') {
+		// update the tab counts then stop running the script here
+		return;
+	}
+	
+	if (tab_not_found) {
+		data.tab = data.tabs[0].id;
+		data.current = data.tabs[0];
+	}
+
+	data.current.widget = $sp.getWidget(data.current.widget_id, data.current.options);
+	if (!data.current.page)
+		data.current.page = "ticket";
+
+	// Set the typically need options for datatable
+	function setOptions(tab) {
+
+		if (!tab.options) tab.options = {};
+		setOption(tab, 'table', tab.table);
+		setOption(tab, 'page', tab.page);
+		setOption(tab, 'view', 'sp');
+		setOption(tab, 'show_new', false);
+		setOption(tab, 'show_keywords', false);
+		setOption(tab, 'show_breadcrumbs', false);
+		setOption(tab, 'hide_header', true);
+		tab.options.filter = getActiveFilter(tab);
+	}
+
+	// If option has not been set, use value 
+	function setOption(tab,key,value) {
+		if (!tab.options[key])
+			tab.options[key] = value;
+	}
+
+	// Calls gs.getMessage on the labels
+	function setTranslations(tab) {
+		tab.label = gs.getMessage(tab.label);
+		if (tab.filters) {
+			for (var i in tab.filters) {
+				var filter = tab.filters[i];
+				filter.label = gs.getMessage(filter.label);
+			}
+		}
+	}
+
+	function getCounts(tab) {
+		if (tab.count_filter) {
+			var gr = new GlideAggregate(tab.table);
+			gr.addEncodedQuery(tab.count_filter);
+			gr.addAggregate('COUNT')
+			gr.query();
+			tab.count = 0;
+			if (gr.next()) {
+				tab.count = gr.getAggregate('COUNT');
+			}
+		}
+	}
+
+
+	// Returns the active filter
+	function getActiveFilter(obj) {
+		if (!obj.filters && obj.filter) {
+			return obj.filter;
+		}
+		for (var i in obj.filters) {
+			var filter = obj.filters[i];
+			if (filter.active)
+				return filter.filter;
+		}
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-23 22:46:17</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>20c068bcdbc6430046ad5200cf9619c2</sys_id>
+        <sys_mod_count>383</sys_mod_count>
+        <sys_name>RocketFuel Tabbed Data Table</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_20c068bcdbc6430046ad5200cf9619c2</sys_update_name>
+        <sys_updated_by>ryan.wilson</sys_updated_by>
+        <sys_updated_on>2019-07-30 00:09:52</sys_updated_on>
+        <template><![CDATA[<div class="nr-tabbed-data-table" ng-include="options.template"></div>]]></template>
+    </sp_widget>
+</record_update>

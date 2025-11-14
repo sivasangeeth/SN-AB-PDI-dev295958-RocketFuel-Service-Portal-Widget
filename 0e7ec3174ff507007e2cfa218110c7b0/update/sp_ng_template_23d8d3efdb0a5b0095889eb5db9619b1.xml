@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>slide-card.html</id>
+        <sp_widget display_value="RocketFuel SC Carousel">b97797afdb0a5b0095889eb5db96197c</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-05-19 21:17:09</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>23d8d3efdb0a5b0095889eb5db9619b1</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>slide-card.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_23d8d3efdb0a5b0095889eb5db9619b1</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2018-10-15 18:52:00</sys_updated_on>
+        <template><![CDATA[<nr-card-template 
+  data-title="{{::item.name}}" 
+  data-description="{{::item.short_description}}"
+  data-picture="{{::item.picture}}"
+  data-price="{{::item.price}}"
+  data-url="?id={{::item.page}}&sys_id={{::item.sys_id}}">
+</nr-card-template>]]></template>
+    </sp_ng_template>
+</record_update>

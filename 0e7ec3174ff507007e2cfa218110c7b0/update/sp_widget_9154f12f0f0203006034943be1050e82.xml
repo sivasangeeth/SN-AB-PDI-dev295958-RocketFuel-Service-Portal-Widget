@@ -1,0 +1,626 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($scope, $rootScope) {
+
+	var c = this;
+	
+	c.getNumber = function(num) {
+		return new Array(num);
+	};
+
+	//	Start pagination code
+	c.setPagination = function() {
+		c.curPage = 0;
+		c.pageSize = c.data.results_per_page;
+		c.datalists = c.data.items;
+		c.truncate = truncatePagination(c.options.pagination_window_size);
+	}
+	
+	c.numberOfPages = function() {
+		if (c.datalists)
+			return Math.ceil(c.datalists.length / c.pageSize);
+	};
+	
+	c.setPagination();
+	
+	var half = (c.options.pagination_window_size - 1) / 2;
+	c.lowerBound = Math.ceil(c.options.pagination_window_size / 2);
+	c.upperBound = c.numberOfPages() - c.lowerBound - 1;
+	
+	// Decide if to truncate pagination
+	function truncatePagination(paginationSize) {
+		if (c.numberOfPages() > paginationSize + 2)
+			return true;
+		else
+			return false;
+	}
+	
+	// Decide if we're in first part of truncation
+	c.isFirst = function(index) {
+		if ((c.curPage <= c.lowerBound && index <= c.lowerBound + half) || index == 0)
+			return true;
+		else
+			return false;
+	}
+	
+	// Decide if we're in the middle of two truncations
+	c.isMiddle = function(index) {
+		if (index >= c.curPage - half && index <= c.curPage + half && c.curPage > c.lowerBound && c.curPage <= c.upperBound)
+			return true;
+		else
+			return false;
+	}
+	
+	// Decide if we're in the last part of truncation
+	c.isLast = function(index) {
+		if((c.curPage > c.upperBound && index >= c.upperBound - half) || index == c.numberOfPages() - 1)
+			return true;
+		else
+			return false;
+	}
+	
+	//	End pagination code 
+
+	$rootScope.$on('categoryItemsUpdate', function() {
+		c.server.get().then(function(r) {
+			c.data = r.data;
+			c.setPagination();
+		});
+	});
+
+	$rootScope.$on('filterRecordResult', function(event, keywords) {
+		c.loading = true;
+		c.server.get({keywords: keywords}).then(function(r) {
+			c.data = r.data;
+			c.data.keywords = null;
+			c.loading = false;
+			c.setPagination();
+		});
+	});
+
+	$rootScope.$on('changeView', function(event, obj) {
+		if (obj.template)
+			c.data.templateID = obj.template;
+		if (obj.col_class)
+			c.data.col_class = obj.col_class;
+		if (obj.results_per_page)
+			c.data.results_per_page = obj.results_per_page;
+		c.data.preferences = obj
+		c.setPagination();
+	});
+	
+	$scope.$watch("c.curPage", function() {
+			$rootScope.$emit("nr.data.changed");
+	});
+	
+	c.logContentItem = function(item){
+		if(item.type == "content_item"){
+			c.data.action = "createSPLogRecord";
+			c.data.content_item_name = item.name;
+			c.data.content_item_sys_id = item.sys_id;
+			c.server.update().then(function(){
+				c.data.action = undefined;
+			});
+		}
+		else
+			return;
+
+	};
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-category-item-image-size: 50px !default;
+$nr-category-item-title-color: $brand-primary !default;
+$nr-category-item-height: false !default;
+
+.sc-cat-item,
+.nr-anicard {
+  position: relative;
+  display: block;
+  min-height: 120px;
+}
+
+// If variable exists, set the height
+@if $nr-category-item-height {
+  @media (min-width: 768px) {
+    .sc-cat-item,
+    .nr-anicard {
+      height: $nr-category-item-height;
+    }
+  }
+}
+
+// Image
+.sc-cat-item-image,
+.nr-anicard-image {
+  width: $nr-category-item-image-size;
+  height: $nr-category-item-image-size;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  display: inline-block;
+}
+
+.nr-anicard-content {
+  top: -$nr-category-item-image-size;
+  transform: translateY($nr-category-item-image-size);
+}
+
+// Title
+.sc-cat-item-title,
+.nr-anicard-title {
+  color: $nr-category-item-title-color;
+}
+
+// Template: left-icon.html
+.sc-cat-item.left-icon {
+  text-align: left;
+
+  .sc-cat-item-image {
+    position: absolute;
+    left: 15px;
+    top: 15px;
+  }
+}
+.sc-cat-item.left-icon.has-image {
+  padding-left: 80px;
+}
+
+// Loading indicator
+.nr-sc-category-items {
+  position: relative;
+}
+
+.sp-loading-indicator {
+  color: $brand-primary;
+  margin: auto;
+  height: 100%;
+  position: absolute;
+  left: 0px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.50);
+  top: 0px;
+  z-index: 10;
+  &gt; div {
+    position: relative;
+    top: 40%;
+    width: 8px;
+    height: 8px;
+  }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+	"data": {
+		"category_id": "xxx",
+		"items": [
+			{
+				"name": "Dell Inspiron 24 300 Touch",
+				"short_description": "Lorem Ipsum",
+				"href": "#",
+				"picture": "http://via.placeholder.com/200x200",
+				"hasPrice": true,
+				"price": "$1,450"
+			},
+			{
+				"name": "EVOO 11.6 Convertible Touchscreen Laptop",
+				"short_description": "Lorem Ipsum",
+				"href": "#",
+				"picture": "http://via.placeholder.com/200x200","hasPrice": true,
+				"price": "$1,450"
+			},
+			{
+				"name": "Microsoft Surface Laptop",
+				"short_description": "Lorem Ipsum",
+				"href": "#",
+				"picture": "http://via.placeholder.com/200x200",
+				"hasPrice": true,
+				"price": "$1,450"
+			},
+			{
+				"name": "Acer Inspire 3 15.6",
+				"short_description": "Lorem Ipsum",
+				"href": "#",
+				"picture": "http://via.placeholder.com/200x200",
+				"hasPrice": true,
+				"price": "$1,450"
+			},
+			{
+				"name": "Apple MacBook Pro",
+				"short_description": "Lorem Ipsum",
+				"href": "#",
+				"picture": "http://via.placeholder.com/200x200",
+				"hasPrice": true,
+				"price": "$1,450"
+			},
+			{
+				"name": "Apple MacBook Pro with Touch Bar ",
+				"short_description": "Lorem Ipsum",
+				"href": "#",
+				"picture": "http://via.placeholder.com/200x200",
+				"hasPrice": true,
+				"price": "$1,450"
+			},
+			{
+				"name": "Dell Inspiron 11 3000 11.6",
+				"short_description": "Lorem Ipsum",
+				"href": "#",
+				"picture": "http://via.placeholder.com/200x200",
+				"hasPrice": true,
+				"price": "$1,450"
+			},
+			{
+				"name": "Alienware 17 (Intel ) w/ 8th gen Intel Core",
+				"short_description": "Lorem Ipsum",
+				"href": "#",
+				"picture": "http://via.placeholder.com/200x200",
+				"hasPrice": true,
+				"price": "$1,450"
+			},
+			{
+				"name": "HP 17-by0062st 17.3″ Notebook",
+				"short_description": "Lorem Ipsum",
+				"href": "#",
+				"picture": "http://via.placeholder.com/200x200",
+				"hasPrice": true,
+				"price": "$1,450"
+			}
+		],
+		"templateID": "left-icon.html",
+		"col_class": "col-md-4",
+		"showItems": true,
+		"showPrices": true
+		
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>class_name,u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-sc-category-items</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel SC Category Items</name>
+        <option_schema>[{"name":"results_per_page","default_value":"9","section":"other","label":"Results per page","type":"integer"},{"name":"col_class","default_value":"col-md-4","section":"other","label":"Column Classes","type":"string"},{"displayValue":"Category","name":"category_id","section":"other","label":"Category","type":"reference","value":"sc_category","ed":{"reference":"sc_category"}},{"displayValue":"Page","name":"page","default_value":"","section":"other","label":"Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"hint":"If true, subcategories are also searched","name":"depth_search","default_value":"true","section":"other","label":"Show items from child categories","type":"boolean"},{"hint":"If true, items will be hidden for categories with subcategories","name":"show_only_on_end_categories","section":"other","default_value":"false","label":"Show only on end categories","type":"boolean"},{"hint":"Displays the parent category image if no image is set on the catalog item","name":"inherit_images","section":"other","default_value":"false","label":"Inherit images","type":"boolean"},{"hint":"select which image should be displayed on the card","name":"image_field","section":"Data","default_value":"picture","label":"Image field","type":"choice","choices":[{"label":"icon","value":"icon"},{"label":"picture","value":"picture"}]},{"hint":"Amount of pages shown with truncation","name":"pagination_window_size","section":"other","default_value":"5","label":"Pagination Window Size","type":"choice","choices":[{"label":"3","value":"3"},{"label":"5","value":"5"},{"label":"7","value":"7"},{"label":"9","value":"9"}]},{"name":"log_table_name","section":"other","default_value":"false","label":"Log Table Name","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015-2018 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	var categoryJS;
+	var user = gs.getUser();
+
+	// Retrieve system preferences
+	var scCatItemPage = gs.getProperty('nr.sc_cat_item_page') || "sc_cat_item";
+	var scCatItemGuidePage = gs.getProperty('nr.sc_cat_item_guide_page') || "sc_cat_item_guide";
+	var kbArticlePage = gs.getProperty('nr.kb_article_page') || "kb_article";
+	var logItemTable = options.log_table_name == 'true' ? "sc_cat_item_content" : "sc_cat_item";
+
+	// Retrieve user preferences
+	var snowAPI = new ServiceNowInstanceAPI();
+	data.pagePrefID = new NewRocketAPI().getPagePrefID();
+	var preferences = user.getPreference(data.pagePrefID);
+	data.preferences = JSON.parse(preferences) || {};
+
+	data.bc = [];
+	data.sc_catalog_page = $sp.getDisplayValue("sc_catalog_page") || "sc_home";
+	data.showPrices = $sp.showCatalogPrices();
+
+	// Set the options
+	data.col_class = data.preferences.col_class || options.col_class || 'col-md-4';
+	data.results_per_page = data.preferences.results_per_page || options.results_per_page || (input ? input.results_per_page : 9);
+	options.depth_search = (options.depth_search != "true");
+	options.show_only_on_end_categories = (options.show_only_on_end_categories == "true");
+	options.no_image = gs.getProperty('nr.no_image') || "no_image.png";
+	options.inherit_images = (options.inherit_images == "true");
+	options.image_field = options.image_field || "picture";
+	options.pagination_window_size = parseInt(options.pagination_window_size) || 5;
+	data.keywords = input ? input.keywords : false;
+
+	//Set the page
+	if (options.page) {
+		var pageGR = new GlideRecord('sp_page');
+		if (pageGR.get(options.page)) {
+			data.page = pageGR.getValue('id');
+		}
+	}
+	data.page = data.page || scCatItemPage;
+
+	// Set the template
+	var templateID = data.preferences.template || options.u_template || (input ? input.templateID : null);
+	if (templateID) {
+		var tmGR = new GlideRecord('sp_ng_template');
+		if (tmGR.get(templateID)) {
+			data.templateID = tmGR.getDisplayValue('id');
+		}
+	} else {
+		data.templateID = "left-icon.html";
+	}
+
+	// Set category id
+	data.category_id = $sp.getParameter("sys_id");
+	if (options && options.category_id)
+		data.category_id = options.category_id;
+	
+	// Get encoded query from url
+	data.q = $sp.getParameter('q');
+
+	// Set catalog if from portal record
+	var catalog = $sp.getValue('sc_catalog');
+
+	// If set, only show items on end categories
+	data.showItems = true;
+	if (options.show_only_on_end_categories) {
+		data.showItems = !hasSubCategories(data.category_id, catalog);
+	}
+
+	// Does user have permission to see this category?
+	if (!canViewCategory(data.category_id)) {
+		data.error = gs.getMessage("You do not have permission to see this category");
+		return;
+	}
+
+	// Get items
+	var items = data.items = []; 
+	var sc = new sn_sc.CatalogSearch().search(catalog, data.category_id, '', false, options.depth_search);
+	sc.addQuery('sys_class_name', 'NOT IN', 'sc_cat_item_wizard');
+	if (data.q) 
+		sc.addEncodedQuery(data.q);
+	if (data.keywords)
+		sc.addQuery('123TEXTQUERY321', data.keywords);
+	sc.orderBy('order');
+	sc.orderBy('name');
+	sc.query();
+
+	while (sc.next()) {
+		var catalogItemJS = new sn_sc.CatItem(sc.getUniqueValue());
+		if (!catalogItemJS.canView() || !catalogItemJS.isVisibleServicePortal())
+			continue;
+		var catItemDetails = catalogItemJS.getItemSummary();
+	
+		var item = {};	
+		
+		item.name = catItemDetails.name;
+		item.short_description = catItemDetails.short_description;
+		item.has_image = (!!catItemDetails.picture || !!catItemDetails.icon);
+		if (options.image_field == "icon")
+			item.image = catItemDetails.icon || getParentCategoryImage(sc.getValue('category'));
+		else
+			item.image = catItemDetails.picture || getParentCategoryImage(sc.getValue('category'));
+		if(catItemDetails.type == 'order_guide')
+			item.table = 'sc_cat_item_guide';
+		else
+			item.table = 'sc_cat_item';
+		item.picture = item.image;
+		item.sys_class_name = catItemDetails.sys_class_name;
+		item.type = catItemDetails.type;
+		item.content_type = catItemDetails.content_type;
+		item.url = catItemDetails.url;
+		item.price = sc.getDisplayValue('price');
+		item.price_value = sc.getValue('price');
+		item.sys_id = catItemDetails.sys_id;
+		item.hasPrice = catItemDetails.show_price;
+		item.page = data.page;
+		item.order = catItemDetails.order;
+
+		if (item.type == 'order_guide') {
+			item.page = scCatItemGuidePage;
+		} else if (item.type == 'content_item') {
+			var ci = new GlideRecord('sc_cat_item_content');
+			ci.get(item.sys_id);
+			var target = ci.getValue('target');
+
+			if (item.content_type == 'kb') {
+				item.kb_article = catItemDetails.kb_article || ci.getValue('kb_article');
+				item.page = kbArticlePage;
+				item.sys_id = item.kb_article;
+				item.href = '';
+				
+				var kb = new GlideRecord("kb_knowledge");
+				if (kb.get(item.sys_id)) {
+					item.attachment = getAttachmentID("kb_knowledge", item.sys_id);
+					item.displayAttachment = kb.getDisplayValue("direct") == "true";
+				}
+
+			} else if (item.content_type == 'external' && target == 'internal') {
+				item.target = '';
+			} else if (item.content_type == 'external') {
+				item.target = '_blank';
+			}
+		}
+
+		if (item.type == 'content_item' && item.content_type == 'external') {
+			item.href = item.url;
+		} else {
+			if (snowAPI.isDocumentViewerPluginActive() && item.displayAttachment) {
+				item.href = "/$viewer.do?sysparm_stack=no&sysparm_sys_id=" + item.attachment;
+				item.target = '_blank';
+			} else {
+				if (data.category_id) {
+					item.href = "?id=" + item.page + "&sys_id=" + item.sys_id + "&parent_id=" + data.category_id;
+				} else {
+					item.href = "?id=" + item.page + "&sys_id=" + item.sys_id;	
+				}
+			}
+		}
+
+		items.push(item);
+	}
+
+	function getAttachmentID(tableName, tableSysID) {
+		var attachmentGR = new GlideRecord("sys_attachment");
+		attachmentGR.addQuery("table_name", tableName);
+		attachmentGR.addQuery("table_sys_id", tableSysID);
+		attachmentGR.query();
+
+		if (attachmentGR.next())
+			return attachmentGR.getUniqueValue();
+
+		return false;
+	}
+
+	// Get parent category image recursively		
+	function getParentCategoryImage(categoryId) {
+		if (!options.inherit_images || !categoryId)
+			return options.no_image;
+		var categoryGR = new GlideRecord('sc_category');
+		if (categoryGR.get(categoryId)) {
+			if (categoryGR.getDisplayValue('homepage_image')) {
+				return categoryGR.getDisplayValue('homepage_image');
+			}
+			if (categoryGR.getValue('parent')) {
+				return getParentCategoryImage(categoryGR.getValue('parent'));
+			}
+		}
+		return options.no_image;
+	}
+
+	// Has visible sub categories
+	function hasSubCategories(category_id, catalog) {
+		var grCheck = new GlideRecord('sc_category');
+		if (category_id)
+			grCheck.addQuery('parent', category_id);
+		else
+			grCheck.addNullQuery('parent');
+		grCheck.addActiveQuery();
+		if (catalog)
+			grCheck.addQuery('sc_catalog', catalog);
+		grCheck.query();
+		while (grCheck.next()){
+			if (canViewCategory(grCheck.getUniqueValue()))
+				return true;
+		}
+		return false;
+	}
+
+	// Does user have permission to see this category?
+	function canViewCategory(category_id) {
+		if (!category_id)
+			return true;
+		categoryJS = new sn_sc.CatCategory(category_id);
+		if (categoryJS.canView())
+			return true;
+		else
+			return false;
+	}
+	
+	//Log content item clicks to sp_log table
+	if(input && input.action == 'createSPLogRecord'){
+		$sp.logStat("Cat Item Request", logItemTable, input.content_item_sys_id, input.content_item_name);
+	}
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-11-01 17:49:31</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>9154f12f0f0203006034943be1050e82</sys_id>
+        <sys_mod_count>505</sys_mod_count>
+        <sys_name>RocketFuel SC Category Items</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_9154f12f0f0203006034943be1050e82</sys_update_name>
+        <sys_updated_by>dwaine.best</sys_updated_by>
+        <sys_updated_on>2021-08-05 17:48:21</sys_updated_on>
+        <template><![CDATA[<div ng-if="data.showItems">
+  <h4 ng-if="data.error">{{data.error}}</h4>
+  <div class="nr-sc-category-items" ng-init="spSearch.targetCatalog()">
+    <div ng-if="c.loading" class="text-center sp-loading-indicator">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+
+    <div class="sc_cat">
+      <div class="row">   
+        <div class="nr-sc-category-item" ng-class="[data.col_class, options.class_name]" ng-include="data.templateID" ng-repeat="item in data.items | pagination: c.curPage * c.pageSize | limitTo: c.pageSize"></div>
+      </div>
+      <div ng-if="data.items.length == 0" class="nr-sc-category-items-no-results"></div> 
+    </div>
+
+    <!-- pagination -->
+    <div class="nr-pagination" ng-if="c.numberOfPages() > 1">
+      <div class="btn-toolbar m-r pull-left">
+        <div class="btn-group">
+          <a ng-disabled="c.curPage == 0" href="javascript:void(0)" ng-click="c.curPage=c.curPage-1" class="btn btn-default"><i class="fa fa-chevron-left"></i></a>
+        </div>
+        <div ng-if="c.numberOfPages() > 1" class="btn-group hidden-xs indiv-pag">
+          
+          <!--Small List Pagination -->
+          <a ng-repeat="i in c.getNumber(c.numberOfPages()) track by $index" 
+             ng-if="!c.truncate"
+             ng-click="c.curPage = $index" href="javascript:void(0)"
+             ng-class="{active: ($index) == c.curPage}"
+             type="button" 
+             class="btn btn-default paginated-btn">{{$index + 1}}
+          </a>
+          
+          <!--Large List Pagination Start -->
+          <a ng-repeat="i in c.getNumber(c.numberOfPages()) track by $index" 
+             ng-if="c.truncate && c.isFirst($index)" 
+             ng-click="c.curPage = $index" 
+             href="javascript:void(0)" 
+             ng-disabled="c.curPage == $index" 
+             type="button" 
+             ng-class="{active: ($index) == c.curPage}"
+             class="btn btn-default paginated-btn">{{$index + 1}}
+          </a>
+          
+          <!-- First truncate -->
+          <a ng-if="c.truncate && c.curPage > c.lowerBound" 
+             href="javascript:void(0)" 
+             type="button" 
+             class="btn btn-default paginated-btn truncate-btn">${...}
+          </a>
+
+          <!-- In between truncation -->
+          <a ng-repeat="i in c.getNumber(c.numberOfPages()) track by $index" 
+             ng-if="c.truncate && c.isMiddle($index)" 
+             ng-click="c.curPage = $index" 
+             href="javascript:void(0)" 
+             ng-disabled="c.curPage == $index" 
+             type="button" 
+             ng-class="{active: ($index) == c.curPage}"
+             class="btn btn-default paginated-btn">{{$index + 1}}
+          </a>
+          
+          <!-- Last truncate -->
+          <a ng-if="c.truncate && c.curPage < c.upperBound" 
+             href="javascript:void(0)"
+             type="button"
+             class="btn btn-default paginated-btn truncate-btn">${...}
+          </a>
+        
+          <!--Large List Pagination Finish -->
+          <a ng-repeat="i in c.getNumber(c.numberOfPages()) track by $index"
+             ng-if="c.truncate && c.isLast($index)"
+             ng-click="c.curPage = $index"
+             href="javascript:void(0)"
+             ng-disabled="c.curPage == $index"
+             type="button"
+             ng-class="{active: ($index) == c.curPage}"
+             class="btn btn-default paginated-btn">{{$index + 1}}
+          </a>
+
+        </div>
+        <div class="btn-group">
+          <a ng-disabled="c.curPage >= c.datalists.length/c.pageSize - 1" href="javascript:void(0)" ng-click="c.curPage = c.curPage+1" class="btn btn-default"><i class="fa fa-chevron-right"></i></a>
+        </div>
+      </div>
+      <div class="m-t-xs panel-title">${Page} {{c.curPage + 1}} ${of} {{ c.numberOfPages() }}</div>
+      <span class="clearfix"></span>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

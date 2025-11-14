@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, $uibModal, spUtil) {
+
+	var c = this;
+
+	var params = {
+		"table": "sp_rectangle_menu_item",
+		"image_field": "u_image",
+		"ref_field": "sp_rectangle_menu", 
+		"instance_id": c.data.instance_sys_id,
+		"filter": "sp_rectangle_menu=" + c.data.instance_sys_id
+	};
+
+	c.showListForm = function() {
+		if (!c.listFormWidget) {
+			spUtil.get("nr-modal-list-form", params).then(function(response) {
+				c.listFormWidget = response;
+				openModal();
+			});
+		} else {
+			openModal();
+		}
+	}
+
+	// Add menu option to context menu
+	c.widget._debugContextMenu = [
+		[ "List & Form Modal", function(){
+			c.showListForm();
+		}]
+	];
+
+	c.closeModal = function() {
+		if (c.listFormModal)
+			c.listFormModal.close();
+	}
+
+	spUtil.recordWatch($scope, params.table, params.filter);
+
+	function openModal() {
+		c.listFormModal = $uibModal.open({
+			backdrop: 'static',
+			size: 'lg',
+			templateUrl: 'listFormModal',
+			scope: $scope
+		});
+	}
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-menu-button-title-color: $brand-primary !default;
+$nr-menu-button-image-size: 48px !default;
+
+.menu-button-image {
+  width: $nr-menu-button-image-size;
+  height: $nr-menu-button-image-size;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  display: inline-block;
+}
+
+.menu-button-title {
+  color: $nr-menu-button-title-color;
+}</css>
+        <data_table>sp_instance_menu</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>false</has_preview>
+        <id>nr-menu-buttons</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>RocketFuel Menu Buttons</name>
+        <option_schema>[{"name":"show_panel","section":"Presentation","default_value":"true","label":"Show Panel","type":"boolean"},{"name":"col_class","section":"Presentation","default_value":"col-md-3","label":"Column Classes","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 - 2020 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.template = options.u_template_dv || "nr-menu-buttons-default.html";
+
+	var hasInstance = ($sp.getValue('sp_column'));
+	if (hasInstance) {
+		data.items = $sp.getMenuItems($sp.getValue("sys_id"));
+		data.instance_sys_id = $sp.getValue("sys_id");
+	}
+
+	data.col_class = options.col_class || 'col-md-3';
+	
+	options.show_panel = (options.show_panel == 'true');
+	if (options.show_panel) {
+		data.panel_classes = "panel panel-default panel-body";
+	}
+
+	// Fix the missing images
+	var images = {};
+	var menuGR = new GlideRecord('sp_rectangle_menu_item');
+	menuGR.query();
+	if (menuGR.isValidField('u_image')) {
+		while(menuGR.next()){
+			var image = menuGR.getDisplayValue('u_image');
+			if (image)
+				images[menuGR.getUniqueValue()] = image;
+		}
+		getImages(data.items);
+	}
+
+	function getImages(items) {
+		var i;
+		for(i in items) {
+			var item = items[i];
+			if (images[item.sys_id]) {
+				item.image = images[item.sys_id];	
+			}
+			if (item.items)
+				getImages(item.items);
+		}
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-10-10 23:35:45</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>2de98927dbd04410961dff78bf961981</sys_id>
+        <sys_mod_count>62</sys_mod_count>
+        <sys_name>RocketFuel Menu Buttons</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_2de98927dbd04410961dff78bf961981</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2020-11-13 21:33:22</sys_updated_on>
+        <template><![CDATA[<div class="nr-menu-buttons">
+  <div class="row" ng-if="data.items.length > 0">
+    <div ng-class="[data.col_class, options.class_name]" ng-repeat="item in data.items">
+      <div ng-include="::options.template"></div>
+    </div>
+  </div>
+  <div class="row" ng-if="data.items.length == 0">
+    <div ng-class="[data.col_class, options.class_name]">
+      <a ng-click="c.showListForm()" href="" class="block menu-button {{::data.panel_classes}}">
+        <span class="menu-button-image" ng-style="{'background-image': 'url(no_image.png)'}"></span>
+        <h4 class="menu-button-title m-t-none">${Click here to add a records}</h4>
+        <p class="menu-button-text m-n">Lorem Ipsum</p>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script type="text/ng-template" id="listFormModal">
+  <div class="panel-heading navbar-inverse m-n padder-v">
+      <a href="" ng-click="c.closeModal()" class="text-white pull-right fa fa-close"></a>
+      <h4 class="text-white m-n">${Content Editor}</h4>
+  </div>
+  <div class="modal-list-body">
+ 		<sp-widget widget="c.listFormWidget"></sp-widget>
+  </div>
+</script>]]></template>
+    </sp_widget>
+</record_update>

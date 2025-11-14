@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-bookmark-icon.html</id>
+        <sp_widget display_value="RocketFuel Bookmark Button">177d02a1dbadac103ecace4e13961949</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>asten.fuller</sys_created_by>
+        <sys_created_on>2021-01-06 19:05:09</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>73ad82a1dbadac103ecace4e1396195c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>nr-bookmark-icon.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_73ad82a1dbadac103ecace4e1396195c</sys_update_name>
+        <sys_updated_by>asten.fuller</sys_updated_by>
+        <sys_updated_on>2021-01-06 19:05:09</sys_updated_on>
+        <template><![CDATA[<div class="nr-favorite-button">
+  <a href="javascript:void(0)" class="btn btn-default">
+    <i class="m-r-xs {{bookmarkClass}}" ></i>
+    <span class="nr-favorite-button-label">${Favorite}</span>
+  </a>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

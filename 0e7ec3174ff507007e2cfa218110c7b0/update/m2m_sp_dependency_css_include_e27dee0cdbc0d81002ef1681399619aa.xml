@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_dependency_css_include">
+    <m2m_sp_dependency_css_include action="INSERT_OR_UPDATE">
+        <order>100</order>
+        <sp_css_include display_value="fullcalendar.min.css">2e84594d2f6f0010f3ea56e62799b6d9</sp_css_include>
+        <sp_dependency display_value="NRFullCalendar">e0590d052f6f0010f3ea56e62799b674</sp_dependency>
+        <sys_class_name>m2m_sp_dependency_css_include</sys_class_name>
+        <sys_created_by>pepper</sys_created_by>
+        <sys_created_on>2020-04-03 19:47:33</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>e27dee0cdbc0d81002ef1681399619aa</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>fullcalendar.min.css.NRFullCalendar</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>m2m_sp_dependency_css_include_e27dee0cdbc0d81002ef1681399619aa</sys_update_name>
+        <sys_updated_by>pepper</sys_updated_by>
+        <sys_updated_on>2020-04-03 19:47:33</sys_updated_on>
+    </m2m_sp_dependency_css_include>
+</record_update>

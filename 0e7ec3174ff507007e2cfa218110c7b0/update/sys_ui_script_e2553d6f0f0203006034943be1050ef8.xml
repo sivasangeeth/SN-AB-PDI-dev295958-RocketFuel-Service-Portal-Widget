@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_script">
+    <sys_ui_script action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <description/>
+        <global>false</global>
+        <ignore_in_now_experience>false</ignore_in_now_experience>
+        <name>x_nero_rocketfuel.spPagination</name>
+        <script><![CDATA[angular.module('spPagination',[]).filter('pagination',function(){
+	return function(input, start)
+	{
+		if (input) { 
+			start = +start;
+			return input.slice(start);
+		}
+	};
+});]]></script>
+        <script_name>spPagination</script_name>
+        <sys_class_name>sys_ui_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-11-01 17:51:26</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>e2553d6f0f0203006034943be1050ef8</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>x_nero_rocketfuel.spPagination</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sys_ui_script_e2553d6f0f0203006034943be1050ef8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2018-07-06 21:00:49</sys_updated_on>
+        <ui_type/>
+        <use_scoped_format>false</use_scoped_format>
+    </sys_ui_script>
+</record_update>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-my-delegates-default.html</id>
+        <sp_widget display_value="RocketFuel My Account - Delegates">8405288f0f8203006034943be1050e8c</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>dwaine.best</sys_created_by>
+        <sys_created_on>2021-08-19 15:39:21</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>844c0c861b02f810103355bf034bcb17</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>nr-my-delegates-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_844c0c861b02f810103355bf034bcb17</sys_update_name>
+        <sys_updated_by>dwaine.best</sys_updated_by>
+        <sys_updated_on>2021-08-19 15:39:21</sys_updated_on>
+        <template><![CDATA[<div class="nr-my-account-delegates panel panel-default">
+  <div class="panel-heading">
+    <button ng-click="c.addDelegate()" class="pull-right btn btn-primary btn-sm">
+      <i class="fa fa-plus m-r-xs"></i>
+      ${Add Delegate}
+    </button>
+    <h4 class="panel-title">
+      {{::options.title}}
+    </h4>
+    <div class="clearfix"></div>
+  </div>
+
+  <div ng-if="data.delegates.length == 0" class="panel-body wrapper-lg text-center">
+    <i style="color:#ccc" class="m-r-xs fa fa-exclamation-circle fa-lg"></i>
+    <span class="text-muted">${No records to display}</span>
+  </div>
+
+  <div ng-if="data.delegates.length > 0" class="list-group">
+    <span ng-repeat="delegate in data.delegates" class="list-group-item action">
+      <div>
+        <strong tabindex="0">{{delegate.delegate}}</strong>
+        <a href="#" ng-click="c.remove(delegate)" class="text-muted pull-right" aria-label="${Remove Delegate}">
+          <i class="fa fa-times-circle delete-btn" aria-hidden="true"></i>
+        </a>
+      </div>
+      <div tabindex="0">
+        <span class="text-muted text-capitalize">${Start}:</span> {{delegate.start}}
+        <span class="m-l-xs text-muted text-capitalize">${End}:</span> {{delegate.end}}
+      </div>
+      <div tabindex="0" class="text-muted comma">
+        <span ng-if="delegate.approvals == 'true'">
+          ${Approvals}
+        </span>
+        <span ng-if="delegate.assignments == 'true'">
+          ${Assignments}
+        </span>
+        <span ng-if="delegate.notifications == 'true'">
+          ${Notifications}
+        </span>
+        <span ng-if="delegate.invitations == 'true'">
+          ${Invitations}
+        </span>
+      </div>
+    </span>
+  </div>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

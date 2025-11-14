@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($scope, $rootScope, $interpolate, $sce) {
+
+	var c = this;
+
+	if (c.options.show == 'page') {
+		c.data.title = $scope.page.title;
+	}
+
+	if (c.options.show == 'title') {
+		var context = $scope.user;
+		if (c.data.title) {
+			var title = $interpolate(c.data.title);
+			var short_description = $interpolate(c.data.short_description);
+			
+			c.data.title = title(context);
+			c.data.short_description = short_description(context);
+		}
+	}
+	
+	c.data.short_description = $sce.trustAsHtml(c.data.short_description);
+
+	var deregister = $rootScope.$on("nr.update.title", function(e, title) {
+		c.data.title = title;
+	});
+
+	$scope.$on('$destroy', function(){ 
+		deregister();
+	});
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-title-margin: 10px !default;
+$nr-title-image-size: 50px !default;
+
+h1 {
+  margin: $nr-title-margin 0;
+  padding:0;
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 24px;
+  }
+}
+
+.nr-title-image {
+  width: $nr-title-image-size;
+  height: $nr-title-image-size;
+  background-size: contain;
+  float: left;
+  margin-right: 10px;
+  position: relative;
+  top: 3px;
+  background-repeat: no-repeat;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{&#13;
+	"options": {&#13;
+		"show": "title",&#13;
+		"heading_size": "h1", &#13;
+		"title": "Hi {{first_name}}, how can we help today?",&#13;
+		"short_description": "Page description"&#13;
+	}&#13;
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>title,short_description,class_name,u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-title</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Title</name>
+        <option_schema>[{"name":"show","default_value":"","section":"other","label":"Show","choices":[{"label":"title","value":"title"},{"label":"page","value":"page"},{"label":"portal","value":"portal"},{"label":"sc_category","value":"sc_category"},{"label":"sc_cat_item","value":"sc_cat_item"},{"label":"kb_category","value":"kb_category"},{"label":"kb_article","value":"kb_article"},{"label":"social_qa","value":"social_qa"},{"label":"record","value":"record"},{"label":"table","value":"table"},{"label":"orbit_content","value":"orbit_content"}],"type":"choice"},{"name":"heading_size","default_value":"h1","section":"other","label":"Heading Size","choices":[{"label":"h1","value":"h1"},{"label":"h2","value":"h2"},{"label":"h3","value":"h3"},{"label":"h4","value":"h4"},{"label":"h5","value":"h5"},{"label":"h6","value":"h6"}],"type":"choice"},{"hint":"Shows an image if available","name":"show_image","default_value":"false","section":"other","label":"Show Image","type":"boolean"},{"name":"hide_description","default_value":"false","section":"other","label":"Hide Description","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015 - 2018 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	var api = new x_nero_rocketfuel.NewRocketAPI();
+	data.sys_id = $sp.getParameter('sys_id') || $sp.getParameter('sys_kb_id') || $sp.getParameter('kb_category');
+	data.sysparm_article = $sp.getParameter('sysparm_article');
+	data.table_id = $sp.getParameter('table');
+	
+	// title, page, portal, sc_category, kb_category
+	options.show = options.show || 'title';
+	options.show_image = (options.show_image == 'true');
+	options.hide_description = (options.hide_description == 'true');
+	options.heading_size = options.heading_size || 'h1';
+	options.template = options.template || options.u_template_dv || 'nr-title-default.html';
+
+	// Instance Title
+	if (options.show == 'title') {
+		data.title = options.title || "Page Title";
+		data.short_description = options.short_description || "";
+	}
+
+	// Page Title
+	else	if (options.show == 'page') {
+		// Gets populated client side
+		data.title = "";
+		data.short_description = "";
+	}
+
+	// Portal Title
+	else	if (options.show == 'portal') {
+		var portal = $sp.getPortalRecord();
+		data.title = portal.getDisplayValue('title');
+		data.short_description = "";
+	}
+
+	// SC Category
+	else	if (options.show == 'sc_category') {
+		var scCatGR = new GlideRecord('sc_category');
+		if (scCatGR.get(data.sys_id)) {
+			data.title = scCatGR.title.getDisplayValue();
+			data.short_description = scCatGR.description.getDisplayValue();
+			if (options.show_image)
+				data.image = scCatGR.getDisplayValue('homepage_image');
+		} else {
+			data.title = gs.getMessage("Invalid Category");
+			data.short_description = "";
+		}
+	}
+
+	// SC Catalog Item
+	else	if (options.show == 'sc_cat_item') {
+		var scCatItemGR = new GlideRecord('sc_cat_item');
+		if (scCatItemGR.get(data.sys_id)  && canViewCatalogItem(data.sys_id)) {
+			data.title = scCatItemGR.name.getDisplayValue();
+			data.short_description = scCatItemGR.short_description.getDisplayValue();
+		} else {
+			var scCatItemGR = new GlideRecord('sc_cart_item');
+			if (scCatItemGR.get(data.sys_id) && canViewCatalogItem(scCatItemGR.cat_item)) {
+				data.title = scCatItemGR.getDisplayValue('cat_item.name');
+				data.short_description = scCatItemGR.getDisplayValue('cat_item.short_description');
+			} else {
+				data.title = gs.getMessage("Invalid Item");
+				data.short_description = "";
+			}
+		}
+	}
+
+	// KB Category
+	else	if (options.show == 'kb_category') {
+		var kbCatGR = new GlideRecord('kb_category');
+		if (kbCatGR.get(data.sys_id)) {
+			data.title = kbCatGR.getDisplayValue();
+			data.short_description = kbCatGR.getDisplayValue('text');
+		} else {
+			data.title = gs.getMessage("Invalid Category");
+			data.short_description = "";
+		}
+	}
+
+	// KB Article
+	else	if (options.show == 'kb_article') {
+		var article = api.getKBArticle(data.sys_id, data.sysparm_article);
+		if(article) {
+			data.title = article.short_description.getDisplayValue();
+			data.short_description = "";
+		} else {
+			data.title = gs.getMessage("Invalid Article");
+			data.short_description = "";
+		}
+	}
+
+	// Social Q&A 
+	else if (options.show == 'social_qa') {
+		var socialGR = new GlideRecord('kb_social_qa_question');
+		if (socialGR.get(data.sys_id)) {
+			data.title = socialGR.getDisplayValue();
+			data.short_description = "";
+		} else {
+			data.title = gs.getMessage("Invalid Q&A Record");
+			data.short_description = "";
+		}
+	}
+
+	// Table Name
+	else	if (options.show == 'table') {
+		var tableGR = new GlideRecord('sys_db_object');
+		if (tableGR.get('name', data.table_id)) {
+			data.title = tableGR.getDisplayValue('label');
+			data.short_description = "";
+		}
+	}
+
+	// Record
+	else	if (options.show == 'record') {
+		if (data.table_id) {
+			var recordGR = new GlideRecord(data.table_id);
+			if (recordGR.get(data.sys_id)) {
+				data.title = recordGR.getDisplayValue();
+				data.short_description = "";
+			} else {
+				data.title = gs.getMessage("Invalid Record");
+				data.short_description = "";
+			}
+		} else {
+			data.title = gs.getMessage("Invalid Table");
+			data.short_description = "";
+		}
+	}
+
+	// Orbit Content Item
+	else if (options.show == 'orbit_content') {
+		var contentOptions = {
+			content_id: $sp.getParameter("content_id"),
+			preview_id: $sp.getParameter("preview_id")
+		};
+
+		var orbit = new x_nero_orbit.OrbitAPI();
+		orbit.setOptions(contentOptions);
+		var content = orbit.getContentItem();
+
+		data.title = content ? content.title : gs.getMessage("Invalid Content Item");
+		data.short_description = content ? content.short_description : "";
+	}
+
+	function canViewCatalogItem(sys_id) {
+		var validatedItem = new sn_sc.CatItem(sys_id);
+		if (!validatedItem.canView() || !validatedItem.isVisibleServicePortal()) {
+			return false;
+		}
+		return true;
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-31 21:43:28</sys_created_on>
+        <sys_customer_update>false</sys_customer_update>
+        <sys_id>2ec0a9d30f0e03006034943be1050e00</sys_id>
+        <sys_mod_count>131</sys_mod_count>
+        <sys_name>RocketFuel Title</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_2ec0a9d30f0e03006034943be1050e00</sys_update_name>
+        <sys_updated_by>freddy.castro</sys_updated_by>
+        <sys_updated_on>2021-08-12 17:49:51</sys_updated_on>
+        <template><![CDATA[<div class="nr-title" ng-class="::options.class_name" ng-include="options.template"> 
+</div>]]></template>
+    </sp_widget>
+</record_update>
