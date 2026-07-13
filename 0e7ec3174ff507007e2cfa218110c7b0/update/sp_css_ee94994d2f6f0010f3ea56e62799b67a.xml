@@ -1417,13 +1417,11 @@ be a descendant of the grid when it is being dragged.&#13;
         <sys_class_name>sp_css</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2020-03-12 19:22:13</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>ee94994d2f6f0010f3ea56e62799b67a</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>fullcalendar.min.css</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sp_css_ee94994d2f6f0010f3ea56e62799b67a</sys_update_name>
         <sys_updated_by>pepper</sys_updated_by>

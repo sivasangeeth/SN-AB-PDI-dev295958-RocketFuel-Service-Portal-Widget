@@ -1,166 +1,214 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
-        <client_script><![CDATA[function($scope, $rootScope, $timeout) {	
+        <client_script><![CDATA[function($scope, $rootScope, $timeout) {
 
-	var c = this; 
-	c.ticketOptions = {};
-	c.loading = true;
-	c.debug = (c.options.show_debug == "true");
+    var c = this;
+    c.ticketOptions = {};
+    c.loading = true;
+    c.debug = (c.options.show_debug == "true");
 
-	c.currentPage = 0;
-	c.pageSize = parseInt(c.options.records_per_page);
-	c.numPages = 0;
+    c.currentPage = 0;
+    c.pageSize = parseInt(c.options.records_per_page);
+    c.numPages = 0;
+    //Delegate checkbox logic
+    $scope.$on("delegateFilterChanged", function(event, data) {
+        console.log("Delegate value:", data.value);
+        console.log("Delegate selected:", data.selected);
+        if (data.selected) {
+            // 3. Logged-in sys_id
+            var loggedIn = c.data.loggedIn;
+            // 4. Records array
+            var records = c.data.tickets;
+            // Declare outside IF (IMPORTANT FIX)
+            var delegateOnly = [];
+            var nondelegate = [];
+            records.forEach(function(rec) {
+                if (rec.approver !== loggedIn) {
+                    delegateOnly.push(rec);
+                } else {
+                    console.log('35 -' + JSON.stringify(rec))
+                    nondelegate.push(rec);
+                }
+            });
+            c.data.tickets = delegateOnly;
+            c.data.nondelegate = nondelegate;
+            console.log("Delegate:" + c.data.tickets);
+            console.log("Non-Delegate:" + c.data.nondelegate);
+        } else {
+            // Delegate = OFF
+            console.log("Not Delegate");
+            var combined =c.data.allTicket
 
-	// Back up widget obj in case embedded in header widget
-	c.backup_widget = $scope.widget;
+            combined.sort(function(a, b) {
+                return new Date(b.sys_created_on) - new Date(a.sys_created_on);
+            });
+            // Merge back normal
+            c.data.tickets = combined
+            // Clear non-delegate list
+            c.data.nondelegate = [];
+            console.log("Merged List:" + c.data.tickets);
+        }
+    });
+    // Back up widget obj in case embedded in header widget
+    c.backup_widget = $scope.widget;
 
-	// Support for dynamically changing templates
-	$scope.$on("nrListChangeTemplate", function(e, template) {
-		$scope.options.template = template;
-	});
+    // Support for dynamically changing templates
+    $scope.$on("nrListChangeTemplate", function(e, template) {
+        $scope.options.template = template;
+    });
 
-	// Server side load of content
-	$scope.$on("nrLoadTicketsList", function(e, ticketOptions) {
-		c.loading = true;
+    // Server side load of content
+    $scope.$on("nrLoadTicketsList", function(e, ticketOptions) {
+        c.loading = true;
 
-		// Restore widget obj if missing when embedded in header widget
-		if (!$scope.widget)
-			c.widget = $scope.widget = c.backup_widget;
+        // Restore widget obj if missing when embedded in header widget
+        if (!$scope.widget)
+            c.widget = $scope.widget = c.backup_widget;
 
-		// Used for reloading the current list without changing ticketOptions
-		if (!ticketOptions && c.ticketOptions)
-			ticketOptions = c.ticketOptions;
+        // Used for reloading the current list without changing ticketOptions
+        if (!ticketOptions && c.ticketOptions)
+            ticketOptions = c.ticketOptions;
 
-		if (!ticketOptions)
-			spUtil.addErrorMessage("Ticket filter configuration missing");
+        if (!ticketOptions)
+            spUtil.addErrorMessage("Ticket filter configuration missing");
 
-		var parms = {
-			"options": $scope.options,
-			"filters": ticketOptions.filters
-		}
+        var parms = {
+            "options": $scope.options,
+            "filters": ticketOptions.filters
+        }
 
-		// Pass filters to the server
-		c.server.get(parms).then(function(r){
-			c.data = r.data;
-			c.ticketOptions = ticketOptions;
-			c.colorPanels();
-			c.loading = false;
-		});
-	});
+        // Pass filters to the server
+        c.server.get(parms).then(function(r) {
+            c.data = r.data;
+            c.ticketOptions = ticketOptions;
+            c.colorPanels();
+            c.loading = false;
+        });
+    });
 
-	c.clickTicket = function(ticket) {
-		$rootScope.$broadcast("nrTicketClicked", ticket);	 
-	}
+    c.clickTicket = function(ticket) {
+        $rootScope.$broadcast("nrTicketClicked", ticket);
+    }
 
-	c.ticketFilter = function(ticket) {		
-		var isValid = true;	
-		var operator = {
-			"=": function(a, b) { return a === b },
-			">": function(a, b) { return a > b },
-			"<": function(a, b) { return a < b },
-			">=": function(a, b) { return a >= b },
-			"<=": function(a, b) { return a <= b }
-		}
+    c.ticketFilter = function(ticket) {
+        var isValid = true;
+        var operator = {
+            "=": function(a, b) {
+                return a === b
+            },
+            ">": function(a, b) {
+                return a > b
+            },
+            "<": function(a, b) {
+                return a < b
+            },
+            ">=": function(a, b) {
+                return a >= b
+            },
+            "<=": function(a, b) {
+                return a <= b
+            }
+        }
 
-		// Filter after the options have been set
-		if (c.ticketOptions.filters && c.ticketOptions.filters.length > 0) {
+        // Filter after the options have been set
+        if (c.ticketOptions.filters && c.ticketOptions.filters.length > 0) {
 
-			for (var i = 0; i < c.ticketOptions.filters.length; i++) {
-				var filter = c.ticketOptions.filters[i];
-				if (filter.server_side)
-					continue;
+            for (var i = 0; i < c.ticketOptions.filters.length; i++) {
+                var filter = c.ticketOptions.filters[i];
+                if (filter.server_side)
+                    continue;
 
-				var value = ticket[filter.field];
-				var op = filter.operator ||  "=";
+                var value = ticket[filter.field];
+                var op = filter.operator || "=";
 
-				if (c.options.show_all_filter) {
-					var selectedCount = filter.options.find(function(o) {
-						return o.selected === true;
-					});
+                if (c.options.show_all_filter) {
+                    var selectedCount = filter.options.find(function(o) {
+                        return o.selected === true;
+                    });
 
-					// If no options are selected in a filter section, that section should be considered valid
-					if(!selectedCount) {
-						isValid = true;
-						continue;
-					} 
-				}
+                    // If no options are selected in a filter section, that section should be considered valid
+                    if (!selectedCount) {
+                        isValid = true;
+                        continue;
+                    }
+                }
 
-				isValid = filter.options.some(function(o) {	
-					return o.selected && (operator[op](value, o.value) ||  o.value === "");
-				});
+                isValid = filter.options.some(function(o) {
+                    return o.selected && (operator[op](value, o.value) || o.value === "");
+                });
 
-				// If the ticket is not valid then break the loop.
-				if (!isValid) break;
-			}
-		}
-		return isValid;
-	}
+                // If the ticket is not valid then break the loop.
+                if (!isValid) break;
+            }
+        }
+        return isValid;
+    }
 
-	c.setPage = function(i) {
-		c.currentPage = i;
-		c.setPagination();
-	}
+    c.setPage = function(i) {
+        c.currentPage = i;
+        c.setPagination();
+    }
 
-	c.getNumber = function(num) {
-		return new Array(num);
-	};
+    c.getNumber = function(num) {
+        return new Array(num);
+    };
 
-	c.setPagination = function() {
-		if (!c.options.enable_pagination)
-			return;
-		c.numPages = Math.ceil($scope.filtered.length / c.pageSize);
-		$scope.filtered.forEach(function(ticket, idx){
-			var start = c.currentPage > 0 ? (c.currentPage * c.pageSize) : 0;
-			var end = ((c.currentPage + 1) * c.pageSize) - 1;
-			if((idx >= start) && (idx <= end)) {
-				ticket.isPaginated = true
-			} else {
-				ticket.isPaginated = false;
-			}
-		});		
-	}
+    c.setPagination = function() {
+        if (!c.options.enable_pagination)
+            return;
+        c.numPages = Math.ceil($scope.filtered.length / c.pageSize);
+        $scope.filtered.forEach(function(ticket, idx) {
+            var start = c.currentPage > 0 ? (c.currentPage * c.pageSize) : 0;
+            var end = ((c.currentPage + 1) * c.pageSize) - 1;
+            if ((idx >= start) && (idx <= end)) {
+                ticket.isPaginated = true
+            } else {
+                ticket.isPaginated = false;
+            }
+        });
+    }
 
-	// Set a watcher for the filtered items so we can trigger events
-	// Used for dislaying empty state message
-	$scope.$watch('filtered', function(val, oldVal) {
-		if (val) {
-			c.setPage(0);
-			$rootScope.$broadcast("nrTicketsListLoaded", val);
-			c.data.emptyStateDelay = false;
-			if (val.length === 0) {
-				$timeout(function () {
-					c.data.emptyStateDelay = true;
-				}, 100);
-			}
-		}
-	});
+    // Set a watcher for the filtered items so we can trigger events
+    // Used for dislaying empty state message
+    $scope.$watch('filtered', function(val, oldVal) {
+        if (val) {
+            c.setPage(0);
+            $rootScope.$broadcast("nrTicketsListLoaded", val);
+            c.data.emptyStateDelay = false;
+            if (val.length === 0) {
+                $timeout(function() {
+                    c.data.emptyStateDelay = true;
+                }, 100);
+            }
+        }
+    });
 
-	// Add coloring to panels based on filter options
-	c.colorPanels = function() {
-		if (c.ticketOptions.filters && c.data.tickets) {
-			var coloredOptions = _.find(c.ticketOptions.filters, function(filter) {
-				return filter.colorLabel;
-			});
-			if (coloredOptions) {			
-				coloredOptions.options.forEach(function(option) {
-					if (option.color) {
-						c.data.tickets.forEach(function(ticket) {
-							if (ticket[coloredOptions.field] === option.value) {
-								ticket.color = option.color;
-							}
-						});
-					}
-				});
-			}
-		}
-	}
+    // Add coloring to panels based on filter options
+    c.colorPanels = function() {
+        if (c.ticketOptions.filters && c.data.tickets) {
+            var coloredOptions = _.find(c.ticketOptions.filters, function(filter) {
+                return filter.colorLabel;
+            });
+            if (coloredOptions) {
+                coloredOptions.options.forEach(function(option) {
+                    if (option.color) {
+                        c.data.tickets.forEach(function(ticket) {
+                            if (ticket[coloredOptions.field] === option.value) {
+                                ticket.color = option.color;
+                            }
+                        });
+                    }
+                });
+            }
+        }
+    }
 
-	// Used to format the dates correctly
-	c.formatDate = function(text) {
-		if (text)
-			return text.split(' ')[0];
-	}
+    // Used to format the dates correctly
+    c.formatDate = function(text) {
+        if (text)
+            return text.split(' ')[0];
+    }
 
 }]]></client_script>
         <controller_as>c</controller_as>
@@ -447,13 +495,13 @@
 }</demo_data>
         <description/>
         <docs/>
-        <field_list>u_template</field_list>
+        <field_list/>
         <has_preview>true</has_preview>
         <id>nr-tickets-list</id>
         <internal>false</internal>
         <link/>
         <name>RocketFuel Tickets List</name>
-        <option_schema>[{"displayValue":"Script Include","hint":"Optional. For overriding the default NewRocketAPI","name":"script_include","section":"Data","label":"Script Include","type":"reference","value":"sys_script_include","ed":{"reference":"sys_script_include"}},{"name":"show_debug","section":"other","default_value":"false","label":"Show debug","type":"boolean"},{"name":"enable_pagination","section":"Presentation","default_value":"false","label":"Enable pagination","type":"boolean"},{"name":"records_per_page","section":"Presentation","default_value":"12","label":"Records per page","type":"integer"},{"name":"method_name","section":"Data","default_value":"getItems","label":"Method name","type":"string"},&#13;
+        <option_schema>[{"displayValue":"Script Include","hint":"Optional. For overriding the default NewRocketAPI","name":"script_include","section":"Data","label":"Script Include","type":"reference","value":"sys_script_include","ed":{"reference":"sys_script_include"}},{"name":"show_debug","section":"other","default_value":"false","label":"Show debug","type":"boolean"},{"name":"enable_pagination","section":"Presentation","default_value":"false","label":"Enable pagination","type":"boolean"},{"name":"records_per_page","section":"Presentation","default_value":"12","label":"Records per page","type":"integer"},{"name":"method_name","section":"Data","default_value":"getItems","label":"Method name","type":"string"},
 {"name":"show_all_filter","section":"Behavior","default_value":"false","label":"Show All When No Filter Selected","type":"boolean"}]</option_schema>
         <public>true</public>
         <roles/>
@@ -465,75 +513,96 @@
 //   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
 
 (function() {
+    data.loggedIn = gs.getUserID();
+    data.nondelegate = [];
+    data.allTicket = [];
+    options.template = options.template || options.u_template_dv || "nr-ticket-list-default.html";
+    options.enable_pagination = (options.enable_pagination == 'true');
+    options.records_per_page = options.records_per_page || 12;
+    options.method_name = options.method_name || "getItems";
+    options.empty_state_template = options.empty_state_template || "nr-ticket-list-empty-state-default.html";
+    options.show_all_filter = (options.show_all_filter == 'true');
 
-	options.template = options.template || options.u_template_dv || "nr-ticket-list-default.html";
-	options.enable_pagination = (options.enable_pagination == 'true');
-	options.records_per_page = options.records_per_page || 12;
-	options.method_name = options.method_name || "getItems";
-	options.empty_state_template = options.empty_state_template || "nr-ticket-list-empty-state-default.html";
-	options.show_all_filter  = (options.show_all_filter == 'true');
+    if (!input)
+        return;
 
-	if (!input)
-		return;
+    options = input.options;
+    data.filters = getServerSideFilters(input.filters);
+    options.filters = getServerSideFilters(input.filters);
 
-	options = input.options;
-	data.filters = getServerSideFilters(input.filters);
-	options.filters = getServerSideFilters(input.filters);
 
-	// Set the Script Include
-	var api;
-	if (options.script_include) {
-		var siGR = new GlideRecord('sys_script_include');
-		if (siGR.get(options.script_include)) {
-			var api_name = siGR.getDisplayValue('api_name').split('.');
-			var scope = api_name[0];
-			var script_include = api_name[1];
-			api = new this[scope][script_include]();
-		}
-	} else {
-		api = new x_nero_rocketfuel.NewRocketAPI();
-	}
+    // Set the Script Include
+    var api;
+    if (options.script_include) {
+        var siGR = new GlideRecord('sys_script_include');
+        if (siGR.get(options.script_include)) {
+            var api_name = siGR.getDisplayValue('api_name').split('.');
+            var scope = api_name[0];
+            var script_include = api_name[1];
+            api = new this[scope][script_include]();
+        }
+    } else {
+        api = new x_nero_rocketfuel.NewRocketAPI();
+    }
 
-	data.tickets = api[options.method_name](options);
+    data.tickets = api[options.method_name](options);
+    data.allTicket = data.tickets;
+    var stateFilter = input.filters.find(function(f) {
+        return f.field === "state_dv";
+    });
 
-	function getServerSideFilters(filters) {
-		var response = {};
-		filters.forEach(function(filter) {
-			if (filter.server_side && filter.options) {
-				if (filter.type == "dropdown") {
-					filter.options.forEach(function(option) {
-						if (option.selected) {
-							response[filter.field] = option;							
-						}
-					});
-				} else {
-					response[filter.field] = [];
-					filter.options.forEach(function(option) {
-						if (option.selected) {
-							response[filter.field].push(option);
-						}
-					});
-				}
-			}
-		});
-		return response;
-	}
+    var isDelegateSelected = false;
+    if (stateFilter && stateFilter.options) {
+        isDelegateSelected = stateFilter.options.some(function(o) {
+            return o.value === "Delegate" && o.selected === true;
+        });
+    }
+    if (isDelegateSelected) {
+        // Example: filter tickets where approver is not logged in user
+        data.tickets = data.allTicket.filter(function(ticket) {
+            return ticket.approver !== data.loggedIn;
+        });
+    } else {
+        data.tickets = data.allTicket;
+    }
 
-})();
-]]></script>
+    function getServerSideFilters(filters) {
+        var response = {};
+        filters.forEach(function(filter) {
+            if (filter.server_side && filter.options) {
+                if (filter.type == "dropdown") {
+                    filter.options.forEach(function(option) {
+                        if (option.selected) {
+                            response[filter.field] = option;
+                        }
+                    });
+                } else {
+                    response[filter.field] = [];
+                    filter.options.forEach(function(option) {
+                        if (option.selected) {
+                            response[filter.field].push(option);
+                        }
+                    });
+                }
+            }
+        });
+        return response;
+    }
+
+})();]]></script>
         <servicenow>false</servicenow>
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2018-11-28 01:03:36</sys_created_on>
         <sys_id>adccb86ddb0223009b6a56086896191d</sys_id>
-        <sys_mod_count>741</sys_mod_count>
+        <sys_mod_count>747</sys_mod_count>
         <sys_name>RocketFuel Tickets List</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sp_widget_adccb86ddb0223009b6a56086896191d</sys_update_name>
-        <sys_updated_by>tim.fischer</sys_updated_by>
-        <sys_updated_on>2021-10-28 16:34:47</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-11-17 06:58:54</sys_updated_on>
         <template><![CDATA[<div class="nr-ticket-list">
 
   <div class="header-loader" ng-show="c.loading">
@@ -624,4 +693,15 @@
 
 </div>]]></template>
     </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>adccb86ddb0223009b6a56086896191d</id>
+        <sys_created_by>ssange1</sys_created_by>
+        <sys_created_on>2025-04-28 10:57:11</sys_created_on>
+        <sys_id>c9eac5bb2b45ea50eacef1ffbe91bf96</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-04-28 10:57:11</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

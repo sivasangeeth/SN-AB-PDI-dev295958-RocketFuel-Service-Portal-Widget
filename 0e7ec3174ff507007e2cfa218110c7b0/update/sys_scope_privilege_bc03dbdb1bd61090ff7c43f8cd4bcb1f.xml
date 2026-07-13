@@ -6,13 +6,11 @@
         <sys_class_name>sys_scope_privilege</sys_class_name>
         <sys_created_by>veronica.basch</sys_created_by>
         <sys_created_on>2020-08-03 21:13:04</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>bc03dbdb1bd61090ff7c43f8cd4bcb1f</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name>m2m_sp_portal_knowledge_base</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sys_scope_privilege_bc03dbdb1bd61090ff7c43f8cd4bcb1f</sys_update_name>
         <sys_updated_by>veronica.basch</sys_updated_by>

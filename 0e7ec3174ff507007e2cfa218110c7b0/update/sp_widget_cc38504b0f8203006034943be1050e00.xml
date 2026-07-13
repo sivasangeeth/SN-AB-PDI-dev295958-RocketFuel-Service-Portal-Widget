@@ -94,13 +94,11 @@ button:hover .layover {&#13;
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2017-10-30 21:47:35</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>cc38504b0f8203006034943be1050e00</sys_id>
         <sys_mod_count>42</sys_mod_count>
         <sys_name>RocketFuel My Account - Avatar</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sp_widget_cc38504b0f8203006034943be1050e00</sys_update_name>
         <sys_updated_by>sdesai1_local</sys_updated_by>

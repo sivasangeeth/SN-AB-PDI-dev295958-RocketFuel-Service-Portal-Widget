@@ -6,13 +6,11 @@
         <sys_class_name>m2m_sp_dependency_js_include</sys_class_name>
         <sys_created_by>pepper</sys_created_by>
         <sys_created_on>2020-04-03 19:47:09</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>f06dea0cdbc0d81002ef1681399619fe</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name>NRFullCalendar.fullcalendar.min</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>m2m_sp_dependency_js_include_f06dea0cdbc0d81002ef1681399619fe</sys_update_name>
         <sys_updated_by>pepper</sys_updated_by>

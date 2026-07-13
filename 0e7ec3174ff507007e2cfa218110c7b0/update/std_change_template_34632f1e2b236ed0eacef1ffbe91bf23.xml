@@ -15,14 +15,13 @@
         <sys_class_name>std_change_template</sys_class_name>
         <sys_created_by>sgunam</sys_created_by>
         <sys_created_on>2025-08-26 12:49:32</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
         <sys_id>34632f1e2b236ed0eacef1ffbe91bf23</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name>Standard New Flow Change-826</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>std_change_template_34632f1e2b236ed0eacef1ffbe91bf23</sys_update_name>
         <sys_updated_by>sgunam</sys_updated_by>
@@ -41,7 +40,7 @@ At what point during the implementation will you take the decision to&#13;
 &#13;
 Describe the tests that will be carried out after implementation to confirm&#13;
 			that the change has been successful.^u_request_type=Application / Infrastructure Change^u_blackout_required=Yes^u_business_recovery_required=Yes^u_does_the_change_modify_any_existing_code=Yes^u_is_this_change_a_data_inquiry_query_only=Yes^u_estimated_time_for_backout=45 Min^u_was_the_change_tested=Yes^u_reason_for_not_testing=Test Breakglass Access - no production code changes^cmdb_ci=7c73855887f4de50877edac83cbb3567^u_originated_from=Author Initiated^u_affected_cis=^u_business_consent_approval=true^EQ</template>
-        <user display_value="Gunampally, Swetha">29e46db58718c1105063b8c9cebb3548</user>
+        <user display_value="">29e46db58718c1105063b8c9cebb3548</user>
         <view/>
     </std_change_template>
 </record_update>

@@ -15022,13 +15022,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
         <sys_class_name>sys_ui_script</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2020-03-12 19:15:41</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>47f2110d2f6f0010f3ea56e62799b652</sys_id>
         <sys_mod_count>3</sys_mod_count>
         <sys_name>x_nero_rocketfuel.fullcalendar_min.js</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sys_ui_script_47f2110d2f6f0010f3ea56e62799b652</sys_update_name>
         <sys_updated_by>ryan.wilson</sys_updated_by>

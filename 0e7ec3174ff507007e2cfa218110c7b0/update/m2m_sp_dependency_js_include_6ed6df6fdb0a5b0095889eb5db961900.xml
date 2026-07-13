@@ -6,13 +6,11 @@
         <sys_class_name>m2m_sp_dependency_js_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2018-05-19 21:08:02</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>6ed6df6fdb0a5b0095889eb5db961900</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name>slick.js.slick.js</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>m2m_sp_dependency_js_include_6ed6df6fdb0a5b0095889eb5db961900</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>

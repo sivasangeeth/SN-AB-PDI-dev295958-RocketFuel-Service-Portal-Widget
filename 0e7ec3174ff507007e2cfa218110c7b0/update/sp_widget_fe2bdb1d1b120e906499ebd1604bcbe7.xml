@@ -458,7 +458,7 @@
 }</demo_data>
         <description/>
         <docs/>
-        <field_list>u_template</field_list>
+        <field_list/>
         <has_preview>true</has_preview>
         <id>nr-tickets-change-list</id>
         <internal>false</internal>
@@ -490,7 +490,7 @@
 	options = input.options;
 	data.filters = getServerSideFilters(input.filters);
 	options.filters = getServerSideFilters(input.filters);
-
+gs.addErrorMessage(options.method_name+" - "+options.script_include)
 	// Set the Script Include
 	var api;
 	if (options.script_include) {
@@ -536,17 +536,15 @@
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>ssange1</sys_created_by>
         <sys_created_on>2024-05-20 13:58:55</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>fe2bdb1d1b120e906499ebd1604bcbe7</sys_id>
-        <sys_mod_count>3</sys_mod_count>
+        <sys_mod_count>4</sys_mod_count>
         <sys_name>RocketFuel Tickets Change List</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sp_widget_fe2bdb1d1b120e906499ebd1604bcbe7</sys_update_name>
-        <sys_updated_by>ssange1</sys_updated_by>
-        <sys_updated_on>2024-05-20 16:21:41</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-11-16 06:59:53</sys_updated_on>
         <template><![CDATA[<div class="nr-ticket-list">
 
   <div class="header-loader" ng-show="c.loading">

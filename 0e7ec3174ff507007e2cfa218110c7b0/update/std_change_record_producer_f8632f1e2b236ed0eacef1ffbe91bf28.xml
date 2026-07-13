@@ -12,7 +12,7 @@
         <closed_change_count>7</closed_change_count>
         <color>#cbcbcb</color>
         <cost>0</cost>
-        <current_version display_value="Standard New Flow Change-826 - 1">8d632f1e2b236ed0eacef1ffbe91bf4b</current_version>
+        <current_version display_value="">8d632f1e2b236ed0eacef1ffbe91bf4b</current_version>
         <custom_cart/>
         <delivery_plan/>
         <delivery_plan_script/>
@@ -51,7 +51,7 @@
         <omit_price>false</omit_price>
         <order>0</order>
         <ordered_item_link/>
-        <owner display_value="Gunampally, Swetha">29e46db58718c1105063b8c9cebb3548</owner>
+        <owner display_value="">29e46db58718c1105063b8c9cebb3548</owner>
         <percent_successful>100</percent_successful>
         <picture/>
         <post_insert_script/>
@@ -88,13 +88,11 @@ GlideSysAttachment.copy("std_change_record_producer", "f8632f1e2b236ed0eacef1ffb
         <sys_class_name>std_change_record_producer</sys_class_name>
         <sys_created_by>sgunam</sys_created_by>
         <sys_created_on>2025-08-26 12:49:32</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>f8632f1e2b236ed0eacef1ffbe91bf28</sys_id>
         <sys_mod_count>7</sys_mod_count>
         <sys_name>Standard New Flow Change-826</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>std_change_record_producer_f8632f1e2b236ed0eacef1ffbe91bf28</sys_update_name>
         <sys_updated_by>system</sys_updated_by>
@@ -104,14 +102,6 @@ GlideSysAttachment.copy("std_change_record_producer", "f8632f1e2b236ed0eacef1ffb
         <template display_value="Standard New Flow Change-826">34632f1e2b236ed0eacef1ffbe91bf23</template>
         <template_manager_roles/>
         <type>item</type>
-        <u_application_guid/>
-        <u_automated_catalog>false</u_automated_catalog>
-        <u_business_approval_group/>
-        <u_business_approval_user/>
-        <u_manager_approval_required>false</u_manager_approval_required>
-        <u_task_execution_in_parallel>false</u_task_execution_in_parallel>
-        <u_technical_approval_group/>
-        <u_technical_approval_user/>
         <unsuccessful_change_count>0</unsuccessful_change_count>
         <use_sc_layout>true</use_sc_layout>
         <vendor/>

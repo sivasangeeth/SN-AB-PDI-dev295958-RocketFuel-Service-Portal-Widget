@@ -2,90 +2,100 @@
     <sp_widget action="INSERT_OR_UPDATE">
         <category>custom</category>
         <client_script><![CDATA[function($rootScope, $timeout, spUtil, userPreferences) {
-	var c = this;
+    var c = this;
 
-	c.selectedOptions = {};
+    c.selectedOptions = {};
 
-	c.optionSelected = function(option, filter) {
-		option.selected = !option.selected;
-		
-		if (c.options.user_preferences) {
-			var key = filter.field + "." + option.value;
-			setUserPreference(key, option.selected);
-		}
-		
-		if (filter.server_side)
-			loadList();
-	}	
+    c.optionSelected = function(option, filter) {
+        option.selected = !option.selected;
 
-	c.selectDropdown = function(field, value) {		
-		if(field) {			
-			var filter = _.find(c.data.filterOptions, {field: field});
+        if (c.options.user_preferences) {
+            var key = filter.field + "." + option.value;
+            setUserPreference(key, option.selected);
+        }
+		//Delegate checkbox check
+        if (filter.field === "state_dv" && option.value === "Delegate") {
+            $rootScope.$broadcast("delegateFilterChanged", {
+                value: "Delegate",
+                selected: option.selected
+            });
+        }
 
-			var selected;
-			filter.options.forEach(function(o){
-				o.selected = (o.value === value);
-				if (o.selected) {
-					selected = o.id;
-				}
-			});
-			
-			if (c.options.user_preferences) {
-				setUserPreference(field, selected);
-			}
-			if (filter.server_side)
-				loadList();
-		}
-	}
+        if (filter.server_side)
+            loadList();
+    }
 
-	// Initial setup to bind the model to the corresponding dropdown 
-	c.initDropdown = function() {
-		c.data.filterOptions.forEach(function(filterOption) {
-			if(filterOption.type && filterOption.type == 'dropdown') {
-				// Initial setup for the dropdown to have a value
-				var selected = _.find(filterOption.options, {selected: true});
-				if(selected)
-					c.selectedOptions[filterOption.field] = selected.value;
-			}
-		});
-	}
-	// Activate dropdown options
-	c.initDropdown();
+    c.selectDropdown = function(field, value) {
+        if (field) {
+            var filter = _.find(c.data.filterOptions, {
+                field: field
+            });
 
-	$timeout( function(){
-		loadList();
-	});
+            var selected;
+            filter.options.forEach(function(o) {
+                o.selected = (o.value === value);
+                if (o.selected) {
+                    selected = o.id;
+                }
+            });
 
-	function loadList() {
-		var payload = {
-			"filters": c.data.filterOptions,
-			"search": c.data.search
-		};
-		$rootScope.$broadcast("nrLoadTicketsList", payload);
-	}
+            if (c.options.user_preferences) {
+                setUserPreference(field, selected);
+            }
+            if (filter.server_side)
+                loadList();
+        }
+    }
 
-	function setUserPreference(key, value){
-		var userPref = JSON.parse(c.data.optionPreference) || {};
-		userPref[key] = value;
-		userPreferences.setPreference('nr.ticket.options', JSON.stringify(userPref));
-		c.data.optionPreference = JSON.stringify(userPref);
-	}
+    // Initial setup to bind the model to the corresponding dropdown 
+    c.initDropdown = function() {
+        c.data.filterOptions.forEach(function(filterOption) {
+            if (filterOption.type && filterOption.type == 'dropdown') {
+                // Initial setup for the dropdown to have a value
+                var selected = _.find(filterOption.options, {
+                    selected: true
+                });
+                if (selected)
+                    c.selectedOptions[filterOption.field] = selected.value;
+            }
+        });
+    }
+    // Activate dropdown options
+    c.initDropdown();
 
-	// Add menu option to copy config to clipboard
-	c.widget._debugContextMenu = [
-		[ "Copy Config to Clipboard", function(){
-			var temp = document.createElement('textarea');
-			document.body.appendChild(temp);
-			temp.value = JSON.stringify(c.data.demo_data.options, null, "\t");
-			temp.select();
-			document.execCommand('copy');
-			document.body.removeChild(temp);
-			spUtil.addInfoMessage('Configuration has been copied to your clipboard!');
-		}]
-	];
+    $timeout(function() {
+        loadList();
+    });
 
-}
-]]></client_script>
+    function loadList() {
+        var payload = {
+            "filters": c.data.filterOptions,
+            "search": c.data.search
+        };
+        $rootScope.$broadcast("nrLoadTicketsList", payload);
+    }
+
+    function setUserPreference(key, value) {
+        var userPref = JSON.parse(c.data.optionPreference) || {};
+        userPref[key] = value;
+        userPreferences.setPreference('nr.ticket.options', JSON.stringify(userPref));
+        c.data.optionPreference = JSON.stringify(userPref);
+    }
+
+    // Add menu option to copy config to clipboard
+    c.widget._debugContextMenu = [
+        ["Copy Config to Clipboard", function() {
+            var temp = document.createElement('textarea');
+            document.body.appendChild(temp);
+            temp.value = JSON.stringify(c.data.demo_data.options, null, "\t");
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            spUtil.addInfoMessage('Configuration has been copied to your clipboard!');
+        }]
+    ];
+
+}]]></client_script>
         <controller_as>c</controller_as>
         <css>$nr-ticket-checkbox-unchecked: #999 !default;
 $nr-ticket-checkbox-checked: $brand-info !default;
@@ -219,11 +229,13 @@ $nr-ticket-checkbox-checked: $brand-info !default;
 	data.filterOptions = options.filterOptions;
 
 
+
 	// Fetch Filter Options if a Script Include is set
 	if (options.script_include) {
 		var siGR = new GlideRecord('sys_script_include');
 		if (siGR.get(options.script_include)) {
 			var api_name = siGR.getDisplayValue('api_name').split('.');
+			gs.addErrorMessage(api_na)
 			var scope = api_name[0];
 			var script_include = api_name[1];
 			var api = new this[scope][script_include]();
@@ -263,12 +275,14 @@ $nr-ticket-checkbox-checked: $brand-info !default;
 	try {
 		if (filter_options) {
 			var param = JSON.parse(filter_options);
+			
 			for (var i in param) {
 				if (param.hasOwnProperty(i)) {
 					var key = i.split('.');
 					var filter = key[0];
 					var option = key[1] || param[i];
 					var selected = !!param[i];
+				
 					for (var e in data.filterOptions) {
 						var fo = data.filterOptions[e];
 						if (fo.field == filter && fo.options) {
@@ -298,14 +312,14 @@ $nr-ticket-checkbox-checked: $brand-info !default;
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2018-11-28 01:06:00</sys_created_on>
         <sys_id>334ebce9db0223009b6a5608689619ec</sys_id>
-        <sys_mod_count>505</sys_mod_count>
+        <sys_mod_count>512</sys_mod_count>
         <sys_name>RocketFuel Ticket Options</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sp_widget_334ebce9db0223009b6a5608689619ec</sys_update_name>
-        <sys_updated_by>Aleksandr.Tagunov</sys_updated_by>
-        <sys_updated_on>2021-07-15 15:22:51</sys_updated_on>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-11-16 09:09:30</sys_updated_on>
         <template><![CDATA[<div class="nr-ticket-options" ng-include="options.template">{{options.template}}</div>]]></template>
     </sp_widget>
 </record_update>

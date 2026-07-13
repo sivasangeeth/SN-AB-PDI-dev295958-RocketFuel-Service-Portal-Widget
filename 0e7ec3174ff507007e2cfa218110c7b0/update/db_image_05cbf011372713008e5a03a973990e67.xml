@@ -10,13 +10,11 @@
         <sys_class_name>db_image</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2018-07-25 23:38:22</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>05cbf011372713008e5a03a973990e67</sys_id>
         <sys_mod_count>1</sys_mod_count>
         <sys_name>default_avatar.png</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>db_image_05cbf011372713008e5a03a973990e67</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
@@ -29,7 +27,6 @@
         <chunk_size_bytes>734003</chunk_size_bytes>
         <compressed>true</compressed>
         <content_type>image/png</content_type>
-        <encryption_context/>
         <file_name>image</file_name>
         <hash/>
         <image_height/>
@@ -50,24 +47,18 @@
         <data>H4sIAAAAAAAAAA==</data>
         <length>16</length>
         <position>0</position>
-        <sys_attachment display_value="Created 2018-07-25 19:38:30" sys_id="50db3411372713008e5a03a973990e97">50db3411372713008e5a03a973990e97</sys_attachment>
+        <sys_attachment display_value="image" sys_id="50db3411372713008e5a03a973990e97">50db3411372713008e5a03a973990e97</sys_attachment>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2018-07-25 23:38:30</sys_created_on>
         <sys_id>90db3411372713008e5a03a973990e97</sys_id>
-        <sys_mod_count/>
-        <sys_updated_by/>
-        <sys_updated_on/>
     </sys_attachment_doc>
     <sys_attachment_doc action="INSERT_OR_UPDATE">
         <data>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</data>
         <length>2436</length>
         <position>1</position>
-        <sys_attachment display_value="Created 2018-07-25 19:38:30" sys_id="50db3411372713008e5a03a973990e97">50db3411372713008e5a03a973990e97</sys_attachment>
+        <sys_attachment display_value="image" sys_id="50db3411372713008e5a03a973990e97">50db3411372713008e5a03a973990e97</sys_attachment>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2018-07-25 23:38:30</sys_created_on>
         <sys_id>14db3411372713008e5a03a973990e97</sys_id>
-        <sys_mod_count/>
-        <sys_updated_by/>
-        <sys_updated_on/>
     </sys_attachment_doc>
 </record_update>

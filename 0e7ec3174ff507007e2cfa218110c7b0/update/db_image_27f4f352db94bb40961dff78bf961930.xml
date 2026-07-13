@@ -10,13 +10,11 @@
         <sys_class_name>db_image</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2019-03-22 18:39:54</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>27f4f352db94bb40961dff78bf961930</sys_id>
         <sys_mod_count>10</sys_mod_count>
         <sys_name>nr-inc-icon.png</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>db_image_27f4f352db94bb40961dff78bf961930</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
@@ -29,7 +27,6 @@
         <chunk_size_bytes>734003</chunk_size_bytes>
         <compressed>true</compressed>
         <content_type>image/png</content_type>
-        <encryption_context/>
         <file_name>image</file_name>
         <hash/>
         <image_height>64</image_height>
@@ -50,24 +47,18 @@
         <data>H4sIAAAAAAAAAA==</data>
         <length>16</length>
         <position>0</position>
-        <sys_attachment display_value="Created 2019-04-13 20:14:40" sys_id="60a41a25db7c3300961dff78bf9619a8">60a41a25db7c3300961dff78bf9619a8</sys_attachment>
+        <sys_attachment display_value="image" sys_id="60a41a25db7c3300961dff78bf9619a8">60a41a25db7c3300961dff78bf9619a8</sys_attachment>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2019-04-14 00:14:40</sys_created_on>
         <sys_id>a0a41a25db7c3300961dff78bf9619a8</sys_id>
-        <sys_mod_count/>
-        <sys_updated_by/>
-        <sys_updated_on/>
     </sys_attachment_doc>
     <sys_attachment_doc action="INSERT_OR_UPDATE">
         <data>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</data>
         <length>2124</length>
         <position>1</position>
-        <sys_attachment display_value="Created 2019-04-13 20:14:40" sys_id="60a41a25db7c3300961dff78bf9619a8">60a41a25db7c3300961dff78bf9619a8</sys_attachment>
+        <sys_attachment display_value="image" sys_id="60a41a25db7c3300961dff78bf9619a8">60a41a25db7c3300961dff78bf9619a8</sys_attachment>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2019-04-14 00:14:40</sys_created_on>
         <sys_id>24a41a25db7c3300961dff78bf9619a8</sys_id>
-        <sys_mod_count/>
-        <sys_updated_by/>
-        <sys_updated_on/>
     </sys_attachment_doc>
 </record_update>

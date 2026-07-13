@@ -11,552 +11,579 @@
         <sandbox_callable>false</sandbox_callable>
         <script><![CDATA[var NewRocketAPI = Class.create();
 NewRocketAPI.prototype = {
-	initialize: function() {
-		this.user_id = gs.getUserID();
-		this.ticket_page = gs.getProperty('nr.ticket_page') || "ticket";
-		this.sc_cat_item_guide_page = gs.getProperty('nr.sc_cat_item_guide_page') || "sc_cat_item_guide";
-		this.sc_cat_item_page = gs.getProperty('nr.my_items_page') || "sc_cat_item";
-		this.sc_request_page = gs.getProperty('nr.sc_request_page') || "sc_request";
-		this.approval_page = gs.getProperty('nr.approval_page') || "approval";
-		this.inc_icon = gs.getProperty('nr.inc_icon') || "nr-inc-icon.png";
-		this.req_icon = gs.getProperty('nr.req_icon') || "nr-req-icon.png";
-		this.incident_query = gs.getProperty('nr.incident_query') || "caller_idDYNAMIC90d1921e5f510100a9ad2572f2b477fe";
-		this.request_query = gs.getProperty('nr.request_query') || "requested_forDYNAMIC90d1921e5f510100a9ad2572f2b477fe";
-	},
-
-	// Used by the reference qualifier on the Instance Template field
-	getWidgetTemplates: function(current) {
-		var sys_id = current.getValue('sp_widget');
-		var query = "sp_widget=" + sys_id;
-		return query;
-	},
-	// Used for setting page specific user preferences
-	getPagePrefID: function() {
-		var sys_id = "";
-		var id = $sp.getParameter('id');
-		if (!id) id = "index";
-		var pageGR = new GlideRecord('sp_page');
-		if (pageGR.get('id', id)) {
-			sys_id = "NR" + pageGR.getUniqueValue();
-		}
-		return sys_id;
-	},
-
-	// Returns list of columns for a given table
-	getTableColumns: function(table) {
-		var arr_fields = [];
-		var fields = new GlideRecord('sys_dictionary');
-		fields.addQuery('name', table);
-		fields.addEncodedQuery('internal_type!=collection^ORinternal_type=NULL');
-		fields.query();
-		while (fields.next()) {
-			arr_fields.push(fields.element.toString());
-		}
-		return arr_fields;
-	},
-
-	// Returns array of popular catalog items
-	getPopularItems: function(options) {
-		if (!options) {
-			options = {};
-		}
-
-		var catalog = [];
-
-		if (options.hasOwnProperty('sc_catalog')) {
-			catalog = Array.isArray(options.sc_catalog) ? options.sc_catalog : options.sc_catalog.split(',');
-		}
-
-		var limit = options.limit || 16;
-
-		var items = [];
-		var count = 0;
-		var spLogGR = new GlideAggregate('sp_log');
-		spLogGR.addAggregate('COUNT', 'id');
-		spLogGR.groupBy('id');
-		spLogGR.addQuery('type', 'Cat Item Request');
-		spLogGR.orderByAggregate('COUNT', 'id');
-		spLogGR.query();
-		while (spLogGR.next() && count < limit) {
-
-			var catalogItemJS = new sn_sc.CatItem(spLogGR.getValue('id'));
-			if (!catalogItemJS.canView() || !catalogItemJS.isVisibleServicePortal())
-				continue;
-
-			var cat_item = spLogGR.id.getRefRecord();
-			var cat_item_catalogs = cat_item.getValue('sc_catalogs') ? cat_item.getValue('sc_catalogs').split(',') : [];
-
-			// Verify that the Catalog Item still exists (Log could reference a deleted item) and that it belongs to at least one Catalog
-			if(!cat_item.isValidRecord() || cat_item_catalogs.length == 0) {
-				continue;
-			}
-
-			/*
-			** Belongs to one of the set catalogs?
-			** Some function compares the two arrays. 
-			** If there is at least one overlap of values between the two, it returns true
-			** 1) portalCatalogs: passed in array of Catalog sys_ids from options
-			** 2) itemCatalogs: Catalog sys_ids from the Catalogs field on the Cat Item
-			*/
-
-			var isInCatalog = function (portalCatalogs, itemCatalogs) {
-				return itemCatalogs.some(function (v) {
-					return portalCatalogs.indexOf(v) != -1;
-				});
-			};
-
-			// If there is no overlapping values, continue to next record
-			if (!isInCatalog(catalog, cat_item_catalogs)) {
-				continue;
-			}
-
-			// Include record producers?
-			if (!options.include_record_producers && spLogGR.getValue('table') == 'sc_cat_item_producer')
-				continue;
-
-			var item = {};
-			item.count = spLogGR.getAggregate('COUNT', 'id');
-			item.name = cat_item.getDisplayValue('name');
-			item.short_description = cat_item.getDisplayValue('short_description');
-			item.picture = cat_item.getDisplayValue('picture');
-			item.price = cat_item.getDisplayValue('price');
-			item.sys_id = cat_item.getUniqueValue();
-			item.page = this.sc_cat_item_page;
-			item.table = spLogGR.getValue('table');
-			if (spLogGR.getValue('table') == 'sc_cat_item_guide')
-				item.page = this.sc_cat_item_guide_page;
-			item.href = "?id=" + item.page + "&sys_id=" + item.sys_id;
-			items.push(item);
-			count++;
-		}
-		return items;
-	},
-
-	// Returns array of requests and incidents
-	getItems: function(options) {
-		if (!options) options = {};
-
-		var results = this._getSortedResults([
-			this._getIncidents(options),
-			this._getRequests(options)
-		]);
-
-		if (options.limit)
-			results = results.slice(0, options.limit);
-
-		return results;
-	},
-
-	// Returns count of requests and incidents
-	getItemsCount: function(options) {
-		if (!options) options = {};
-		options.limit = false;
-		options.active_only = true;
-		var items = this.getItems(options);
-		return items.length;
-	},
-
-	// Returns count of approvals, typically called from header widget
-	getApprovalsCount: function() {
-		var gr = new GlideAggregate('sysapproval_approver');
-		gr.addEncodedQuery('approver=javascript:global.getMyApprovals()^state=requested');
-		gr.addAggregate('COUNT');
-		gr.query();
-		var myApprovalsCount = 0;
-		if (gr.next()) {
-			myApprovalsCount = gr.getAggregate('COUNT');
-		}
-		return parseInt(myApprovalsCount);
-	},
-
-	getApprovals: function(options) {	
-		var esigRequiredMap = options.check_esignature ? this._getEsigs() : {};
-
-		var results = [];
-
-		var z = new GlideRecord('sysapproval_approver');
-
-		var myApprovals = global.getMyApprovals();
-		z.addQuery("approver", myApprovals);
-		if (options.encoded_query) {
-			z.addEncodedQuery(options.encoded_query);
-		}
-		if (options.filters && options.filters['state']) {
-			var query = this._getStateQuery(options);
-
-			if (query) {
-				z.addEncodedQuery(query);
-			}
-		}
-		if (options.filters && options.filters['date_updated_query']) {
-			z.addEncodedQuery(options.filters['date_updated_query'].value);
-		}
-		if (options.limit) {
-			z.setLimit(options.limit);
-		}
-		z.orderBy("sys_created_on");
-
-		z.query();
-		while (z.next()) {
-
-			var a = {};
-			a.columns = [
-				{ "name": "record_opened_by", "label": "Requested by", "class": "col-md-3" },
-				{ "name": "approver_dv", "label": "Approver", "class": "col-md-3" },
-				{ "name": "state_dv", "label": "State", "class": "col-md-6" }
-			];
-			this._setPrimaryFields(a, z);
-
-			a.type = 'approval';
-			a.type_dv = 'Approval';
-			a.href = "?id=" + this.approval_page + "&table=sysapproval_approver&sys_id=" + a.sys_id;
-			a.approver = z.getValue('approver');
-			a.approver_dv = z.getDisplayValue('approver');
-			a.delagated_approval = z.getValue("approver") != gs.getUserID();
-
-			var recordGR = this.getRecordBeingApproved(z);
-			if (!recordGR.isValidRecord())
-				continue;
-
-			a.record_number = recordGR.getDisplayValue();
-			a.record_sys_id = recordGR.getUniqueValue();
-			a.record_table = recordGR.getTableName();
-			a.record_table_label = recordGR.getLabel();
-			a.record_short_description = recordGR.getDisplayValue("short_description");
-			a.e_sig_required = esigRequiredMap[a.record_table];
-
-			if (recordGR.isValidField("opened_by") && !recordGR.opened_by.nil())
-				a.record_opened_by = recordGR.opened_by.getDisplayValue();
-
-			if (recordGR.isValidField("requested_by") && !recordGR.requested_by.nil())
-				a.record_opened_by = recordGR.requested_by.getDisplayValue();
-
-			if (a.record_table == "sc_request") {
-				var itemsGR = new GlideRecord("sc_req_item");
-				itemsGR.addQuery("request", a.record_sys_id);
-				itemsGR.query();
-				if (itemsGR.getRowCount() > 1) {
-					a.record_short_description = itemsGR.getRowCount() + " " + gs.getMessage("requested items");
-				} else {
-					itemsGR.next();
-					a.record_short_description = itemsGR.short_description.toString();
-				}
-			}
-
-			results.push(a);
-
-		}
-
-		return this._getSortedResults([results]);
-
-	},
-
-	_getEsigs: function() {
-		var esigRequiredMap = {};
-		var e_sig_required = this._isEsigActive();
-		if (e_sig_required) {
-			var esigRegistryGR = new GlideRecord("e_signature_registry");
-			esigRegistryGR.addQuery("enabled", "true");
-			esigRegistryGR.query();
-			while(esigRegistryGR.next()) {
-				esigRequiredMap[esigRegistryGR.getValue("table_name")] = true;
-			}
-		}
-		return esigRequiredMap;
-	},
-
-	_isEsigActive: function() {
-		var gr = new GlideRecord('sys_plugins');
-		gr.get('source', 'com.glide.e_signature_approvals');
-		if (gr.isValidRecord() && gr.getValue('active') == true) {
-			return true;
-		}
-		return false;
-	},
-
-	_getStateQuery: function(options) {
-		var arr = [];
-		var stateArr = options.filters['state'];
-
-		if (!Array.isArray(stateArr)) {
-			return;	
-		}
-
-		for (var i=0; i < stateArr.length; i++) {
-			if (stateArr[i].selected == true) {
-				arr.push('state=' + stateArr[i].value);
-			}
-		}
-
-		return arr.length > 1 ? arr.join('^OR') : arr[0];
-	},
-
-	getRecordBeingApproved: function(gr) {
-		if (!gr.sysapproval.nil())
-			return gr.sysapproval.getRefRecord();
-
-		return gr.document_id.getRefRecord();
-	},
-
-	// Internal. Returns incidents, called by getItems()
-	_getIncidents: function(options) {
-		var results = [];
-		var z = new GlideRecord('incident');
-		if (options.incident_query)
-			z.addEncodedQuery(options.incident_query);
-		else {
-			z.addEncodedQuery(this.incident_query);
-		}
-		if (options.active_only)
-			z.addActiveQuery();
-		if (options.filters && options.filters['active'])
-			z.addEncodedQuery(this._getActiveQuery(options));
-		if (options.filters && options.filters['date_updated_query'])
-			z.addEncodedQuery(options.filters['date_updated_query'].value);
-		z.orderByDesc('sys_updated_on');
-		if (options.limit)
-			z.setLimit(options.limit);
-		z.query();
-		while (z.next()) {
-			var a = {};
-			a.columns = [
-				{ "name": "short_description", "label": "Description", "class": "col-md-12" }
-			];
-			this._setPrimaryFields(a, z);
-			a.caller_id = z.getValue('caller_id');
-			a.caller_id_dv = z.getDisplayValue('caller_id');
-			a.rel_opened_by = (a.opened_by == this.user_id);
-			a.rel_opened_for = (a.caller_id == this.user_id);
-			a.rel_watching = (a.watch_list.indexOf(this.user_id) !== -1);
-			a.picture = this.inc_icon;
-			a.__page = this.ticket_page;
-			a.incident_state = z.getValue('incident_state');
-			a.incident_state_dv = z.getDisplayValue('incident_state');
-			a.type = 'incident';
-			a.type_dv = 'Incident';
-			a.href = "?id=" + a.__page + "&table=" + a.__table + "&sys_id=" + a.sys_id;
-			results.push(a);
-		}
-		return results;
-	},
-
-	// Internal. Returns requests, called by getItems()
-	_getRequests: function(options) {
-		var results = [];
-		var z = new GlideRecord('sc_request');
-		if (options.request_query)
-			z.addEncodedQuery(options.request_query);
-		else {
-			z.addEncodedQuery(this.request_query);
-		}
-		if (options.active_only)
-			z.addActiveQuery();
-		if (options.filters && options.filters['active'])
-			z.addEncodedQuery(this._getActiveQuery(options));
-		if (options.filters && options.filters['date_updated_query'])
-			z.addEncodedQuery(options.filters['date_updated_query'].value);
-		z.orderByDesc('sys_updated_on');
-		if (options.limit)
-			z.setLimit(options.limit);
-		z.query();
-		while (z.next()) {
-
-			var a = {};
-			a.columns = [
-				{ "name": "short_description", "label": "Description", "class": "col-sm-6 col-xs-12" },
-				{ "name": "stage", "label": "Stage", "class": "col-sm-3 col-xs-6" },
-				{ "name": "delivery_date", "label": "Delivery Date", "class": "col-sm-3 col-xs-6" }
-			];
-
-			this._setPrimaryFields(a, z);
-			a.requested_for = z.getValue('requested_for');
-			a.requested_for_dv = z.getDisplayValue('requested_for');
-			a.rel_opened_by = (a.opened_by == this.user_id);
-			a.rel_opened_for = (a.requested_for == this.user_id);
-			a.rel_watching = (a.watch_list.indexOf(this.user_id) !== -1);
-			a.__page = this.sc_request_page;
-			a.type = 'request';
-			a.type_dv = 'Request';
-			a.href = "?id=" + a.__page + "&table=" + a.__table + "&sys_id=" + a.sys_id;
-			a.items = [];
-
-			var ritm = new GlideRecord('sc_req_item');
-			ritm.addQuery('request', z.getUniqueValue());
-			ritm.query();
-
-			while (ritm.next()) {
-
-				var i = {};
-				i.sys_id = ritm.getValue("sys_id");
-				i.short_description = ritm.getDisplayValue("short_description");
-				i.stage = ritm.getDisplayValue("stage");
-				i.state = ritm.getDisplayValue("state");
-				i.__table = ritm.getTableName();
-				i.__page = this.ticket_page;
-				// TODO is delivery date same as due date?
-				i.delivery_date = ritm.getDisplayValue('due_date');
-				i.href = "?id=" + i.__page + "&table=" + i.__table + "&sys_id=" + i.sys_id;
-
-				if (ritm.getValue("cat_item")) {
-					var catItemGR = ritm.cat_item.getRefRecord();
-					i.picture = catItemGR.getDisplayValue('picture');
-				}
-
-				a.items.push(i);
-			}
-
-			if (ritm.getRowCount() > 1) {
-				a.short_description = ritm.getRowCount() + ' requested items';
-				a.picture = this.req_icon;
-			} else {
-				if (a.items.length > 0) {
-					a.short_description = a.items[0].short_description;
-				}
-				if (ritm.cat_item) {
-					a.picture = ritm.cat_item.getRefRecord().getDisplayValue('picture') || this.req_icon;
-				}
-			}
-
-			results.push(a);
-		}
-		return results;
-	},
-
-	// Used by getItems function to set common fields
-	_setPrimaryFields: function(a, z) {
-		a.sys_id = z.getUniqueValue();
-		a.short_description = z.getValue('short_description');
-		a.number = z.getValue('number');
-		a.state = z.getValue('state');
-		a.state_dv = z.getDisplayValue('state');
-		a.assigned_to = z.getValue('assigned_to');
-		a.assigned_to_dv = z.getDisplayValue('assigned_to');
-		a.opened_by = z.getValue('opened_by');
-		a.opened_by_dv = z.getDisplayValue('opened_by');
-		a.priority = z.getValue('priority');
-		a.priority_dv = z.getDisplayValue('priority');
-		a.sys_updated_on = z.getValue('sys_updated_on');
-		a.sys_updated_on_dv = z.getDisplayValue('sys_updated_on');
-		a.sys_updated_days_ago = this._getDaysAgo(a.sys_updated_on);
-		a.sys_created_on = z.getValue('sys_created_on');
-		a.sys_created_on_dv = z.getDisplayValue('sys_created_on');
-		a.sys_created_days_ago = this._getDaysAgo(a.sys_created_on);
-		a.watch_list = z.getValue('watch_list') || "";
-		a.active = z.getValue('active') === '1';
-		a.sort_order = z.getElement('sys_updated_on').dateNumericValue();
-		a.__table = z.getTableName();
-	},
-
-	// Returns combined and sorted results from array of result sets (REQ, INC)
-	_getSortedResults: function(ary) {
-		var results = [];
-		for (var i in ary) {
-			var x = ary[i];
-			results = results.concat(x);
-		}
-		results.sort(function(a, b) {
-			return b.sort_order - a.sort_order;
-		});
-		return results;
-	},
-
-	_getDaysAgo: function(date) {
-		var today = new GlideDate();
-		var compare = new GlideDate();
-		compare.setDisplayValue(date);
-		var duration = GlideDate.subtract(compare, today);
-		duration = new GlideDuration(duration);
-		return duration.getDayPart();
-	},
-
-	getBookmarks: function(options) {
-		if (!options) options = {};
-		
-		var userPrefGR = new GlideRecord('sys_user_preference');
-		userPrefGR.addEncodedQuery('name=nr.bookmarks^userDYNAMIC90d1921e5f510100a9ad2572f2b477fe');
-		userPrefGR.query();
-		var results = [];
-		var table = options.bookmarkTableName || '';
-
-		while (userPrefGR.next()) {
-			results = JSON.parse(userPrefGR.getValue('value'));	
-		} 
-
-		if (table){
-			if(table == 'sc_cat_item')
-				results = results.filter(function(bookmark){return bookmark.t == table || bookmark.t == "sc_cat_item_guide";}); // sc_cat_item_guide should be returned with sc_cat_item
-			else
-				results =  results.filter(function(bookmark){return bookmark.t == table;});
-		} 
-
-		return results;
-	},
-
-	getBookmarksCount: function(options) {
-		if (!options) options = {};
-		
-		var bookmarkCount = this.getBookmarks(options).length;
-		return bookmarkCount;
-	},
-
-	_getActiveQuery: function(options) {
-		var arr = [];
-		var query;
-		var activeArr = options.filters['active'];
-		if (!activeArr){
-			return;	
-		}
-		var str;
-		for (var i = 0; i < activeArr.length; i++) {
-			if (activeArr[i].value == true){
-				str = "true";
-			} else {
-				str = "false";
-			}
-			arr.push("active=" + str);
-		}
-		if (activeArr.length > 1){
-			query = arr.join("^OR");
-		} else {
-			query = arr[0];
-		}
-
-		return query;
-	},
-
-	getKBArticle: function(sys_id, sysparm_article) {
-		var knowledgeGR = new GlideRecord('kb_knowledge');
-
-		if(knowledgeGR.get(sys_id) && knowledgeGR.canRead(sys_id)) {
-			return knowledgeGR;
-		} else if (!gs.nil(sysparm_article)) {
-			knowledgeGR.addQuery('number', sysparm_article);
-			knowledgeGR.addQuery('workflow_state', 'published');
-			knowledgeGR.orderByDesc('sys_updated_on');
-			knowledgeGR.query();
-			if(knowledgeGR.next() && knowledgeGR.canRead()) {
-				return knowledgeGR;
-			}
-		} 
-
-		return false;
-	},
-
-	type: 'NewRocketAPI'
+    initialize: function() {
+        this.user_id = gs.getUserID();
+        this.ticket_page = gs.getProperty('nr.ticket_page') || "ticket";
+        this.sc_cat_item_guide_page = gs.getProperty('nr.sc_cat_item_guide_page') || "sc_cat_item_guide";
+        this.sc_cat_item_page = gs.getProperty('nr.my_items_page') || "sc_cat_item";
+        this.sc_request_page = gs.getProperty('nr.sc_request_page') || "sc_request";
+        this.approval_page = gs.getProperty('nr.approval_page') || "approval";
+        this.inc_icon = gs.getProperty('nr.inc_icon') || "nr-inc-icon.png";
+        this.req_icon = gs.getProperty('nr.req_icon') || "nr-req-icon.png";
+        this.incident_query = gs.getProperty('nr.incident_query') || "caller_idDYNAMIC90d1921e5f510100a9ad2572f2b477fe";
+        this.request_query = gs.getProperty('nr.request_query') || "requested_forDYNAMIC90d1921e5f510100a9ad2572f2b477fe";
+    },
+
+    // Used by the reference qualifier on the Instance Template field
+    getWidgetTemplates: function(current) {
+        var sys_id = current.getValue('sp_widget');
+        var query = "sp_widget=" + sys_id;
+        return query;
+    },
+    // Used for setting page specific user preferences
+    getPagePrefID: function() {
+        var sys_id = "";
+        var id = $sp.getParameter('id');
+        if (!id) id = "index";
+        var pageGR = new GlideRecord('sp_page');
+        if (pageGR.get('id', id)) {
+            sys_id = "NR" + pageGR.getUniqueValue();
+        }
+        return sys_id;
+    },
+
+    // Returns list of columns for a given table
+    getTableColumns: function(table) {
+        var arr_fields = [];
+        var fields = new GlideRecord('sys_dictionary');
+        fields.addQuery('name', table);
+        fields.addEncodedQuery('internal_type!=collection^ORinternal_type=NULL');
+        fields.query();
+        while (fields.next()) {
+            arr_fields.push(fields.element.toString());
+        }
+        return arr_fields;
+    },
+
+    // Returns array of popular catalog items
+    getPopularItems: function(options) {
+        if (!options) {
+            options = {};
+        }
+
+        var catalog = [];
+
+        if (options.hasOwnProperty('sc_catalog')) {
+            catalog = Array.isArray(options.sc_catalog) ? options.sc_catalog : options.sc_catalog.split(',');
+        }
+
+        var limit = options.limit || 16;
+
+        var items = [];
+        var count = 0;
+        var spLogGR = new GlideAggregate('sp_log');
+        spLogGR.addAggregate('COUNT', 'id');
+        spLogGR.groupBy('id');
+        spLogGR.addQuery('type', 'Cat Item Request');
+        spLogGR.orderByAggregate('COUNT', 'id');
+        spLogGR.query();
+        while (spLogGR.next() && count < limit) {
+
+            var catalogItemJS = new sn_sc.CatItem(spLogGR.getValue('id'));
+            if (!catalogItemJS.canView() || !catalogItemJS.isVisibleServicePortal())
+                continue;
+
+            var cat_item = spLogGR.id.getRefRecord();
+            var cat_item_catalogs = cat_item.getValue('sc_catalogs') ? cat_item.getValue('sc_catalogs').split(',') : [];
+
+            // Verify that the Catalog Item still exists (Log could reference a deleted item) and that it belongs to at least one Catalog
+            if (!cat_item.isValidRecord() || cat_item_catalogs.length == 0) {
+                continue;
+            }
+
+            /*
+             ** Belongs to one of the set catalogs?
+             ** Some function compares the two arrays. 
+             ** If there is at least one overlap of values between the two, it returns true
+             ** 1) portalCatalogs: passed in array of Catalog sys_ids from options
+             ** 2) itemCatalogs: Catalog sys_ids from the Catalogs field on the Cat Item
+             */
+
+            var isInCatalog = function(portalCatalogs, itemCatalogs) {
+                return itemCatalogs.some(function(v) {
+                    return portalCatalogs.indexOf(v) != -1;
+                });
+            };
+
+            // If there is no overlapping values, continue to next record
+            if (!isInCatalog(catalog, cat_item_catalogs)) {
+                continue;
+            }
+
+            // Include record producers?
+            if (!options.include_record_producers && spLogGR.getValue('table') == 'sc_cat_item_producer')
+                continue;
+
+            var item = {};
+            item.count = spLogGR.getAggregate('COUNT', 'id');
+            item.name = cat_item.getDisplayValue('name');
+            item.short_description = cat_item.getDisplayValue('short_description');
+            item.picture = cat_item.getDisplayValue('picture');
+            item.price = cat_item.getDisplayValue('price');
+            item.sys_id = cat_item.getUniqueValue();
+            item.page = this.sc_cat_item_page;
+            item.table = spLogGR.getValue('table');
+            if (spLogGR.getValue('table') == 'sc_cat_item_guide')
+                item.page = this.sc_cat_item_guide_page;
+            item.href = "?id=" + item.page + "&sys_id=" + item.sys_id;
+            items.push(item);
+            count++;
+        }
+        return items;
+    },
+
+    // Returns array of requests and incidents
+    getItems: function(options) {
+        if (!options) options = {};
+        // gs.addInfoMessage('GetItem Query-' + JSON.stringify(options))
+        gs.log('GetItem Query-' + JSON.stringify(options))
+        var results = this._getSortedResults([
+            this._getIncidents(options),
+           this._getRequests(options)
+        ]);
+
+        if (options.limit)
+            results = results.slice(0, options.limit);
+
+        return results;
+    },
+
+    // Returns count of requests and incidents
+    getItemsCount: function(options) {
+        if (!options) options = {};
+        options.limit = false;
+        options.active_only = true;
+        var items = this.getItems(options);
+        return items.length;
+    },
+
+    // Returns count of approvals, typically called from header widget
+    getApprovalsCount: function() {
+        var gr = new GlideAggregate('sysapproval_approver');
+        gr.addEncodedQuery('approver=javascript:global.getMyApprovals()^state=requested');
+        gr.addAggregate('COUNT');
+        gr.query();
+        var myApprovalsCount = 0;
+        if (gr.next()) {
+            myApprovalsCount = gr.getAggregate('COUNT');
+        }
+        return parseInt(myApprovalsCount);
+    },
+
+    getApprovals: function(options) {
+        var esigRequiredMap = options.check_esignature ? this._getEsigs() : {};
+
+        var results = [];
+
+        var z = new GlideRecord('sysapproval_approver');
+
+        var myApprovals = global.getMyApprovals();
+        z.addQuery("approver", myApprovals);
+        if (options.encoded_query) {
+            z.addEncodedQuery(options.encoded_query);
+        }
+        if (options.filters && options.filters['state']) {
+            var query = this._getStateQuery(options);
+
+            if (query) {
+                z.addEncodedQuery(query);
+            }
+        }
+        if (options.filters && options.filters['date_updated_query']) {
+            z.addEncodedQuery(options.filters['date_updated_query'].value);
+        }
+        if (options.limit) {
+            z.setLimit(options.limit);
+        }
+        z.orderBy("sys_created_on");
+
+        z.query();
+        while (z.next()) {
+
+            var a = {};
+            a.columns = [{
+                    "name": "record_opened_by",
+                    "label": "Requested by",
+                    "class": "col-md-3"
+                },
+                {
+                    "name": "approver_dv",
+                    "label": "Approver",
+                    "class": "col-md-3"
+                },
+                {
+                    "name": "state_dv",
+                    "label": "State",
+                    "class": "col-md-6"
+                }
+            ];
+            this._setPrimaryFields(a, z);
+
+            a.type = 'approval';
+            a.type_dv = 'Approval';
+            a.href = "?id=" + this.approval_page + "&table=sysapproval_approver&sys_id=" + a.sys_id;
+            a.approver = z.getValue('approver');
+            a.approver_dv = z.getDisplayValue('approver');
+            a.delagated_approval = z.getValue("approver") != gs.getUserID();
+
+            var recordGR = this.getRecordBeingApproved(z);
+            if (!recordGR.isValidRecord())
+                continue;
+
+            a.record_number = recordGR.getDisplayValue();
+            a.record_sys_id = recordGR.getUniqueValue();
+            a.record_table = recordGR.getTableName();
+            a.record_table_label = recordGR.getLabel();
+            a.record_short_description = recordGR.getDisplayValue("short_description");
+            a.e_sig_required = esigRequiredMap[a.record_table];
+
+            if (recordGR.isValidField("opened_by") && !recordGR.opened_by.nil())
+                a.record_opened_by = recordGR.opened_by.getDisplayValue();
+
+            if (recordGR.isValidField("requested_by") && !recordGR.requested_by.nil())
+                a.record_opened_by = recordGR.requested_by.getDisplayValue();
+
+            if (a.record_table == "sc_request") {
+                var itemsGR = new GlideRecord("sc_req_item");
+                itemsGR.addQuery("request", a.record_sys_id);
+                itemsGR.query();
+                if (itemsGR.getRowCount() > 1) {
+                    a.record_short_description = itemsGR.getRowCount() + " " + gs.getMessage("requested items");
+                } else {
+                    itemsGR.next();
+                    a.record_short_description = itemsGR.short_description.toString();
+                }
+            }
+
+            results.push(a);
+
+        }
+
+        return this._getSortedResults([results]);
+
+    },
+
+    _getEsigs: function() {
+        var esigRequiredMap = {};
+        var e_sig_required = this._isEsigActive();
+        if (e_sig_required) {
+            var esigRegistryGR = new GlideRecord("e_signature_registry");
+            esigRegistryGR.addQuery("enabled", "true");
+            esigRegistryGR.query();
+            while (esigRegistryGR.next()) {
+                esigRequiredMap[esigRegistryGR.getValue("table_name")] = true;
+            }
+        }
+        return esigRequiredMap;
+    },
+
+    _isEsigActive: function() {
+        var gr = new GlideRecord('sys_plugins');
+        gr.get('source', 'com.glide.e_signature_approvals');
+        if (gr.isValidRecord() && gr.getValue('active') == true) {
+            return true;
+        }
+        return false;
+    },
+
+    _getStateQuery: function(options) {
+        var arr = [];
+        var stateArr = options.filters['state'];
+
+        if (!Array.isArray(stateArr)) {
+            return;
+        }
+
+        for (var i = 0; i < stateArr.length; i++) {
+            if (stateArr[i].selected == true) {
+                arr.push('state=' + stateArr[i].value);
+            }
+        }
+
+        return arr.length > 1 ? arr.join('^OR') : arr[0];
+    },
+
+    getRecordBeingApproved: function(gr) {
+        if (!gr.sysapproval.nil())
+            return gr.sysapproval.getRefRecord();
+
+        return gr.document_id.getRefRecord();
+    },
+
+    // Internal. Returns incidents, called by getItems()
+    _getIncidents: function(options) {
+        var results = [];
+        var z = new GlideRecord('incident');
+        if (options.incident_query)
+            z.addEncodedQuery(options.incident_query);
+        else {
+            z.addEncodedQuery(this.incident_query);
+        }
+        if (options.active_only)
+            z.addActiveQuery();
+        if (options.filters && options.filters['active'])
+            z.addEncodedQuery(this._getActiveQuery(options));
+        if (options.filters && options.filters['date_updated_query'])
+            z.addEncodedQuery(options.filters['date_updated_query'].value);
+        z.orderByDesc('sys_updated_on');
+        if (options.limit)
+            z.setLimit(options.limit);
+        z.query();
+        while (z.next()) {
+            var a = {};
+            a.columns = [{
+                "name": "short_description",
+                "label": "Description",
+                "class": "col-md-12"
+            }];
+            this._setPrimaryFields(a, z);
+            a.caller_id = z.getValue('caller_id');
+            a.caller_id_dv = z.getDisplayValue('caller_id');
+            a.rel_opened_by = (a.opened_by == this.user_id);
+            a.rel_opened_for = (a.caller_id == this.user_id);
+            a.rel_watching = (a.watch_list.indexOf(this.user_id) !== -1);
+            a.picture = this.inc_icon;
+            a.__page = this.ticket_page;
+            a.incident_state = z.getValue('incident_state');
+            a.incident_state_dv = z.getDisplayValue('incident_state');
+            a.type = 'incident';
+            a.type_dv = 'Incident';
+            a.href = "?id=" + a.__page + "&table=" + a.__table + "&sys_id=" + a.sys_id;
+            results.push(a);
+        }
+        return results;
+    },
+
+    // Internal. Returns requests, called by getItems()
+    _getRequests: function(options) {
+        var results = [];
+        var z = new GlideRecord('sc_request');
+        if (options.request_query)
+            z.addEncodedQuery(options.request_query);
+        else {
+            z.addEncodedQuery(this.request_query);
+        }
+        if (options.active_only)
+            z.addActiveQuery();
+        if (options.filters && options.filters['active'])
+            z.addEncodedQuery(this._getActiveQuery(options));
+        if (options.filters && options.filters['date_updated_query'])
+            z.addEncodedQuery(options.filters['date_updated_query'].value);
+        z.orderByDesc('sys_updated_on');
+        if (options.limit)
+            z.setLimit(options.limit);
+        z.query();
+        while (z.next()) {
+
+            var a = {};
+            a.columns = [{
+                    "name": "short_description",
+                    "label": "Description",
+                    "class": "col-sm-6 col-xs-12"
+                },
+                {
+                    "name": "stage",
+                    "label": "Stage",
+                    "class": "col-sm-3 col-xs-6"
+                },
+                {
+                    "name": "delivery_date",
+                    "label": "Delivery Date",
+                    "class": "col-sm-3 col-xs-6"
+                }
+            ];
+
+            this._setPrimaryFields(a, z);
+            a.requested_for = z.getValue('requested_for');
+            a.requested_for_dv = z.getDisplayValue('requested_for');
+            a.rel_opened_by = (a.opened_by == this.user_id);
+            a.rel_opened_for = (a.requested_for == this.user_id);
+            a.rel_watching = (a.watch_list.indexOf(this.user_id) !== -1);
+            a.__page = this.sc_request_page;
+            a.type = 'request';
+            a.type_dv = 'Request';
+            a.href = "?id=" + a.__page + "&table=" + a.__table + "&sys_id=" + a.sys_id;
+            a.items = [];
+
+            var ritm = new GlideRecord('sc_req_item');
+            ritm.addQuery('request', z.getUniqueValue());
+            ritm.query();
+
+            while (ritm.next()) {
+
+                var i = {};
+                i.sys_id = ritm.getValue("sys_id");
+                i.short_description = ritm.getDisplayValue("short_description");
+                i.stage = ritm.getDisplayValue("stage");
+                i.state = ritm.getDisplayValue("state");
+                i.__table = ritm.getTableName();
+                i.__page = this.ticket_page;
+                // TODO is delivery date same as due date?
+                i.delivery_date = ritm.getDisplayValue('due_date');
+                i.href = "?id=" + i.__page + "&table=" + i.__table + "&sys_id=" + i.sys_id;
+
+                if (ritm.getValue("cat_item")) {
+                    var catItemGR = ritm.cat_item.getRefRecord();
+                    i.picture = catItemGR.getDisplayValue('picture');
+                }
+
+                a.items.push(i);
+            }
+
+            if (ritm.getRowCount() > 1) {
+                a.short_description = ritm.getRowCount() + ' requested items';
+                a.picture = this.req_icon;
+            } else {
+                if (a.items.length > 0) {
+                    a.short_description = a.items[0].short_description;
+                }
+                if (ritm.cat_item) {
+                    a.picture = ritm.cat_item.getRefRecord().getDisplayValue('picture') || this.req_icon;
+                }
+            }
+
+            results.push(a);
+        }
+        return results;
+    },
+
+    // Used by getItems function to set common fields
+    _setPrimaryFields: function(a, z) {
+        a.sys_id = z.getUniqueValue();
+        a.short_description = z.getValue('short_description');
+        a.number = z.getValue('number');
+        a.state = z.getValue('state');
+        a.state_dv = z.getDisplayValue('state');
+        a.assigned_to = z.getValue('assigned_to');
+        a.assigned_to_dv = z.getDisplayValue('assigned_to');
+        a.opened_by = z.getValue('opened_by');
+        a.opened_by_dv = z.getDisplayValue('opened_by');
+        a.priority = z.getValue('priority');
+        a.priority_dv = z.getDisplayValue('priority');
+        a.sys_updated_on = z.getValue('sys_updated_on');
+        a.sys_updated_on_dv = z.getDisplayValue('sys_updated_on');
+        a.sys_updated_days_ago = this._getDaysAgo(a.sys_updated_on);
+        a.sys_created_on = z.getValue('sys_created_on');
+        a.sys_created_on_dv = z.getDisplayValue('sys_created_on');
+        a.sys_created_days_ago = this._getDaysAgo(a.sys_created_on);
+        a.watch_list = z.getValue('watch_list') || "";
+        a.active = z.getValue('active') === '1';
+        a.sort_order = z.getElement('sys_updated_on').dateNumericValue();
+        a.__table = z.getTableName();
+    },
+
+    // Returns combined and sorted results from array of result sets (REQ, INC)
+    _getSortedResults: function(ary) {
+        var results = [];
+        for (var i in ary) {
+            var x = ary[i];
+            results = results.concat(x);
+        }
+        results.sort(function(a, b) {
+            return b.sort_order - a.sort_order;
+        });
+        return results;
+    },
+
+    _getDaysAgo: function(date) {
+        var today = new GlideDate();
+        var compare = new GlideDate();
+        compare.setDisplayValue(date);
+        var duration = GlideDate.subtract(compare, today);
+        duration = new GlideDuration(duration);
+        return duration.getDayPart();
+    },
+
+    getBookmarks: function(options) {
+        if (!options) options = {};
+
+        var userPrefGR = new GlideRecord('sys_user_preference');
+        userPrefGR.addEncodedQuery('name=nr.bookmarks^userDYNAMIC90d1921e5f510100a9ad2572f2b477fe');
+        userPrefGR.query();
+        var results = [];
+        var table = options.bookmarkTableName || '';
+
+        while (userPrefGR.next()) {
+            results = JSON.parse(userPrefGR.getValue('value'));
+        }
+
+        if (table) {
+            if (table == 'sc_cat_item')
+                results = results.filter(function(bookmark) {
+                    return bookmark.t == table || bookmark.t == "sc_cat_item_guide";
+                }); // sc_cat_item_guide should be returned with sc_cat_item
+            else
+                results = results.filter(function(bookmark) {
+                    return bookmark.t == table;
+                });
+        }
+
+        return results;
+    },
+
+    getBookmarksCount: function(options) {
+        if (!options) options = {};
+
+        var bookmarkCount = this.getBookmarks(options).length;
+        return bookmarkCount;
+    },
+
+    _getActiveQuery: function(options) {
+        var arr = [];
+        var query;
+        var activeArr = options.filters['active'];
+        if (!activeArr) {
+            return;
+        }
+        var str;
+        for (var i = 0; i < activeArr.length; i++) {
+            if (activeArr[i].value == true) {
+                str = "true";
+            } else {
+                str = "false";
+            }
+            arr.push("active=" + str);
+        }
+        if (activeArr.length > 1) {
+            query = arr.join("^OR");
+        } else {
+            query = arr[0];
+        }
+
+        return query;
+    },
+
+    getKBArticle: function(sys_id, sysparm_article) {
+        var knowledgeGR = new GlideRecord('kb_knowledge');
+
+        if (knowledgeGR.get(sys_id) && knowledgeGR.canRead(sys_id)) {
+            return knowledgeGR;
+        } else if (!gs.nil(sysparm_article)) {
+            knowledgeGR.addQuery('number', sysparm_article);
+            knowledgeGR.addQuery('workflow_state', 'published');
+            knowledgeGR.orderByDesc('sys_updated_on');
+            knowledgeGR.query();
+            if (knowledgeGR.next() && knowledgeGR.canRead()) {
+                return knowledgeGR;
+            }
+        }
+
+        return false;
+    },
+
+    type: 'NewRocketAPI'
 };]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2017-10-19 23:10:54</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>7cd1c8ab4f310300760fbe218110c7f2</sys_id>
-        <sys_mod_count>265</sys_mod_count>
+        <sys_mod_count>270</sys_mod_count>
         <sys_name>NewRocketAPI</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy>protected</sys_policy>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sys_script_include_7cd1c8ab4f310300760fbe218110c7f2</sys_update_name>
-        <sys_updated_by>andrea.spaska</sys_updated_by>
-        <sys_updated_on>2021-08-06 15:53:00</sys_updated_on>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-11-16 06:04:19</sys_updated_on>
     </sys_script_include>
 </record_update>

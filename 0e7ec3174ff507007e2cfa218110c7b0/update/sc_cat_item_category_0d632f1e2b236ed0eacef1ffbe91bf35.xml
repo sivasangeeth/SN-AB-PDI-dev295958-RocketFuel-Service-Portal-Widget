@@ -5,13 +5,11 @@
         <sys_class_name>sc_cat_item_category</sys_class_name>
         <sys_created_by>sgunam</sys_created_by>
         <sys_created_on>2025-08-26 12:49:33</sys_created_on>
-        <sys_customer_update>false</sys_customer_update>
         <sys_id>0d632f1e2b236ed0eacef1ffbe91bf35</sys_id>
         <sys_mod_count>0</sys_mod_count>
-        <sys_name/>
+        <sys_name>Standard Changes.</sys_name>
         <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
         <sys_policy/>
-        <sys_replace_on_upgrade>false</sys_replace_on_upgrade>
         <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
         <sys_update_name>sc_cat_item_category_0d632f1e2b236ed0eacef1ffbe91bf35</sys_update_name>
         <sys_updated_by>sgunam</sys_updated_by>
