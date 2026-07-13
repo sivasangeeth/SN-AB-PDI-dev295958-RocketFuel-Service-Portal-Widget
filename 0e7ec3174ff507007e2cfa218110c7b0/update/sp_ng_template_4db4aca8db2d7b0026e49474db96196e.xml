@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-rotator-default.html</id>
+        <sp_widget display_value="RocketFuel Announcement Rotator">3d264094dba17b0026e49474db961956</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-05-17 20:19:57</sys_created_on>
+        <sys_id>4db4aca8db2d7b0026e49474db96196e</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>nr-rotator-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_4db4aca8db2d7b0026e49474db96196e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-06-13 23:33:47</sys_updated_on>
+        <template><![CDATA[<div class="wrapper" ng-init="c.linkSetup(slide)">
+  <div class="title" data-aid="{{::slide.id}}"><strong>
+    <div ng-if="slide.linkType !== 'title'" ng-bind="::slide.title" data-ellipsis></div>
+    <a ng-if="slide.linkType === 'title'" ng-bind="::slide.title" ng-href="{{::slide.targetLink}}" target="{{::slide.linkTarget}}" aria-label="{{::slide.title}}" tabindex="0" data-ellipsis></a>
+    </strong>
+  </div>
+  <p ng-bind="::slide.summary"></p>
+  <a class="info-link" ng-if="slide.linkType === 'normal'" ng-bind="::slide.targetLinkText" ng-href="{{::slide.targetLink}}" target="{{slide.linkTarget}}" aria-label="{{slide.targetLinkText}}"></a>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

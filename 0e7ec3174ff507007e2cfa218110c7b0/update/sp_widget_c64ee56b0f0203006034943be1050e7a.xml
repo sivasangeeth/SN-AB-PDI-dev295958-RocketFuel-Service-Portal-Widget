@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($scope, $rootScope, spUtil) {
+
+	var c = this;
+	
+	c.isCategoryOpen = function(cat) {
+		return (c.data.openCategories.indexOf(cat.sys_id) >= 0)
+	}
+
+	c.hasChildren = function(cat) {
+		return (c.data.categories.hasOwnProperty(cat.sys_id));
+	}
+
+	c.data.bc.unshift({label: $scope.page.title, url: '?id=' + $scope.data.sc_home});
+	$rootScope.$broadcast('sp.update.breadcrumbs', c.data.bc);
+	spUtil.setSearchPage('sc');
+	
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.list-group {
+  margin: 0px;
+}
+
+.has-image {
+  padding-left: 40px;
+}
+
+.category-item-image {
+  display: block;
+  height: 20px;
+  width:20px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center center;
+  position: absolute;
+  left: 10px;
+  top:10px;
+}
+
+.open, .current {
+  font-weight: bold;
+}
+
+// Level 2
+.indent &gt; a {
+  background-color: rgba(0, 0, 0, 0.05);
+  padding-left: 20px;
+  border-top-width: 1px;
+}
+.indent &gt; a.has-image {
+  padding-left: 60px;
+  .category-item-image {
+    left: 30px;
+  }
+}
+
+// Level 3
+.indent .indent &gt; a {
+  background-color: rgba(0, 0, 0, 0.10);
+  padding-left: 40px;
+}
+.indent .indent &gt; a.has-image {
+  padding-left: 80px;
+  .category-item-image {
+    left: 50px;
+  }
+}
+
+// Level 4
+.indent .indent .indent &gt; a {
+  background-color: rgba(0, 0, 0, 0.15);
+  padding-left: 60px;
+}
+.indent .indent .indent &gt; a.has-image {
+  padding-left: 100px;
+  .category-item-image {
+    left: 70px;
+  }
+}</css>
+        <data_table>sp_instance_link</data_table>
+        <demo_data/>
+        <description>An accordian style menu for service catalog categories with dropdown arrows for expanding sub categories. Includes options to set the panel color, additional panel classes, and an option to keep expanded categories open after clicking on another category.</description>
+        <docs/>
+        <field_list>class_name,color,title,sp_page,glyph,u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-sc-categories</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel SC Categories</name>
+        <option_schema>[{"name":"image_field","section":"other","label":"Image Field","type":"choice","choices":[{"label":"none","value":"none"},{"label":"icon","value":"icon"},{"label":"header_icon","value":"header_icon"},{"label":"mobile_picture","value":"mobile_picture"},{"label":"homepage_image","value":"homepage_image"}]},{"name":"inherit_images","section":"other","label":"Image inheritance","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.title = options.title || gs.getMessage('Categories');
+
+	options.color = options.color || "default";
+	if (options.image_field == "none"){
+		options.image_field = "";
+	}
+	options.sp_page = options.sp_page || "sc_category";
+
+	options.template = options.template || options.u_template_dv || 'category-item.html';
+
+	data.sys_id = $sp.getParameter('sys_id') || options.sys_id;
+	data.catalog = $sp.getPortalRecord().getValue('sc_catalog') || $sp.getParameter('catalog_id');
+	data.categories = {};
+	data.openCategories = [];
+	data.bc = [];
+	data.sc_home = $sp.getDisplayValue('sc_catalog_page');// || 'sc_home';
+
+	if (data.sys_id) {
+		var ct = new GlideRecord('sc_category');
+		ct.get(data.sys_id);
+		// If there is no catalog, let's get the catalog from the category
+		if (!data.catalog)
+			data.catalog = ct.getValue('sc_catalog');
+		getOpenCategories(ct);
+	}	
+
+	var catGR = new GlideRecord('sc_category');
+	catGR.addActiveQuery();
+	if (data.catalog)
+		catGR.addQuery('sc_catalog', data.catalog);
+	catGR.orderBy('order');
+	catGR.query();
+
+	while(catGR.next()) {
+
+		if (!canViewCategory(catGR.getUniqueValue()))
+			continue;
+
+		var cat = {};
+		cat.title = catGR.getDisplayValue();
+		cat.sys_id = catGR.getUniqueValue();
+		if (options.image_field) {
+			cat.image = catGR.getDisplayValue(options.image_field) || getParentImage(cat.sys_id, options.image_field);
+		}
+		cat.order = parseInt(catGR.getValue('order'));
+		if (catGR.getValue('parent')) {
+			cat.parent = catGR.getValue('parent');
+		}
+		else {
+			cat.parent = "top";
+		}
+
+		if (!data.categories[cat.parent])
+			data.categories[cat.parent] = [];
+
+		data.categories[cat.parent].push(cat);
+	}
+
+	function getOpenCategories(catGR) {
+		data.openCategories.push(catGR.getUniqueValue());
+		data.bc.unshift({
+			label:catGR.getDisplayValue(),
+			url:'?id=sc_category&sys_id='+catGR.getUniqueValue()
+		});
+		if (catGR.getValue('parent')){
+			getOpenCategories(catGR.parent.getRefRecord());
+		}
+	}
+
+	// Does user have permission to see this category?
+	function canViewCategory(category_id) {
+		categoryJS = new sn_sc.CatCategory(category_id);
+		if (categoryJS.canView())
+			return true;
+		else
+			return false;
+	}
+
+	// Get parent image recursively
+	function getParentImage(categoryId, imageField) {
+		// if this feature is turned off send default image
+		if (options.inherit_images == 'false') 
+			return;
+		
+		var categoryGR = new GlideRecord('sc_category');
+		categoryGR.get(categoryId);
+		if (categoryGR.getDisplayValue(imageField)) {
+			return categoryGR.getDisplayValue(imageField);
+		} 
+		if (categoryGR.getDisplayValue('parent')) {
+			return getParentImage(categoryGR.getDisplayValue('parent'), imageField);
+		} 
+		return;
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-11-01 17:22:35</sys_created_on>
+        <sys_id>c64ee56b0f0203006034943be1050e7a</sys_id>
+        <sys_mod_count>201</sys_mod_count>
+        <sys_name>RocketFuel SC Categories</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_c64ee56b0f0203006034943be1050e7a</sys_update_name>
+        <sys_updated_by>ryan.wilson</sys_updated_by>
+        <sys_updated_on>2019-07-30 22:11:15</sys_updated_on>
+        <template><![CDATA[<nr-panel class="sc-categories {{::options.class_name}}"
+          data="data"
+          options="options"
+          color="{{::options.color}}"
+          title="{{::options.title}}"
+          glyph="{{::options.glyph}}"
+          controller="c">
+  <div class="sc-categories-list list-group" ng-include="::options.template"></div>
+</nr-panel>
+]]></template>
+    </sp_widget>
+</record_update>

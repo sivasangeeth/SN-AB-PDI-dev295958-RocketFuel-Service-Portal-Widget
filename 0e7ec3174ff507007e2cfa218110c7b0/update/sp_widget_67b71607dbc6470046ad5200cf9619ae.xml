@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script/>
+        <controller_as>c</controller_as>
+        <css>$nr-faq-color: $text-color !default;&#13;
+$nr-faq-chevron-color: #999 !default;&#13;
+$nr-faq-col-gutter: 15px !default;&#13;
+&#13;
+.row.faq-gutter {&#13;
+  margin-right: -$nr-faq-col-gutter;&#13;
+  margin-left: -$nr-faq-col-gutter;&#13;
+}&#13;
+.row.faq-gutter &gt; [class^="col-"],&#13;
+.row.faq-gutter &gt; [class*=" col-"] {&#13;
+  padding-right: $nr-faq-col-gutter;&#13;
+  padding-left: $nr-faq-col-gutter;&#13;
+}&#13;
+&#13;
+.faq-article {&#13;
+&#13;
+  .faq-title {&#13;
+    width:100%;&#13;
+    color: $nr-faq-color;&#13;
+  }&#13;
+&#13;
+  .img-container {&#13;
+    width: 40px;&#13;
+    background-size: 20px auto !important;&#13;
+    background-position: center right !important;&#13;
+    min-height: 20px;&#13;
+    text-align: center;&#13;
+  }&#13;
+&#13;
+  .chevron-container {&#13;
+    width: 30px;&#13;
+    line-height: 14px;&#13;
+    .fa {&#13;
+      color: $nr-faq-chevron-color;&#13;
+    }&#13;
+  }&#13;
+&#13;
+  .v-align {&#13;
+    position: relative;&#13;
+    top: 50%;&#13;
+    transform: translateY(-50%);&#13;
+  }&#13;
+}&#13;
+&#13;
+.ellipses-1 {&#13;
+    overflow: hidden;&#13;
+    display: -webkit-box;&#13;
+    -webkit-line-clamp: 1;&#13;
+    -webkit-box-orient: vertical;&#13;
+}&#13;
+.push-right {&#13;
+	margin-left: auto;&#13;
+}&#13;
+&#13;
+@media (max-width: 767px) {&#13;
+  .faq-article {&#13;
+    margin-bottom: -1px;&#13;
+  }&#13;
+  .faq-column:first-child .faq-article {&#13;
+    border-bottom-right-radius: 0px;&#13;
+    border-bottom-left-radius: 0px;&#13;
+  }&#13;
+  .faq-column:last-child .faq-article {&#13;
+    border-top-right-radius: 0px;&#13;
+    border-top-left-radius: 0px;&#13;
+  }&#13;
+  .faq-column:not(:first-child):not(:last-child) .faq-article {&#13;
+    border-radius: 0px;&#13;
+  }&#13;
+}</css>
+        <data_table>sp_instance_link</data_table>
+        <demo_data>{
+	"data": {
+		"articles": [
+			{
+				"author": "Wayne Webb",
+				"published": "2018-09-11",
+				"short_description": "Email Interruption Tonight at 11:00 PM Eastern",
+				"sys_id": "f27d7f79c0a8011b0018f9d700d2b9aa",
+				"text": "If the site is UP but you cant access the page, try one of the below solutions: Browser Related Problems Force a full refresh for the site. This can be achieved by pressing CTRL + F5 keys at the same ",
+				"topic": "News"
+			},
+				{
+				"author": "Wayne Webb",
+				"published": "2018-09-11",
+				"short_description": "Managing Settings in Internet Explorer 10",
+				"sys_id": "f27d7f79c0a8011b0018f9d700d2b9aa",
+				"text": "If the site is UP but you cant access the page, try one of the below solutions: Browser Related Problems Force a full refresh for the site. This can be achieved by pressing CTRL + F5 keys at the same ",
+				"topic": "News"
+			},
+				{
+				"author": "Wayne Webb",
+				"published": "2018-09-11",
+				"short_description": "Sales Force Automation is DOWN",
+				"sys_id": "f27d7f79c0a8011b0018f9d700d2b9aa",
+				"text": "If the site is UP but you cant access the page, try one of the below solutions: Browser Related Problems Force a full refresh for the site. This can be achieved by pressing CTRL + F5 keys at the same ",
+				"topic": "News"
+			},
+			{
+				"author": "Wayne Webb",
+				"published": "2018-09-11",
+				"short_description": "Getting Around in Windows",
+				"sys_id": "f27d7f79c0a8011b0018f9d700d2b9aa",
+				"text": "If the site is UP but you cant access the page, try one of the below solutions: Browser Related Problems Force a full refresh for the site. This can be achieved by pressing CTRL + F5 keys at the same ",
+				"topic": "News"
+			}
+		],
+		"col_class": "col-md-6"
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>u_template,sp_page,color,class_name</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-faq</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel FAQ</name>
+        <option_schema>[{"displayValue":"Knowledge Category","name":"category","section":"Data","label":"Category","type":"reference","value":"kb_category","ed":{"reference":"kb_category"}},{"name":"limit","section":"Presentation","label":"Limit","type":"integer"},{"name":"col_class","default_value":"col-md-6","section":"Presentation","label":"Column Classes","type":"string"},{"name":"encoded_query","section":"Data","label":"Encoded Query","type":"string"},{"hint":"","name":"order_by","section":"Data","default_value":"","label":"Order By","type":"choice","choices":[{"label":"sys_created_on","value":"sys_created_on"},{"label":"sys_updated_on","value":"sys_updated_on"},{"label":"sys_view_count","value":"sys_view_count"},{"label":"rating","value":"rating"}]},{"hint":"If the category is set, fetches children articles as well.","name":"include_child_articles","section":"Data","label":"Include children categories","type":"boolean"},{"name":"show_panel","section":"Presentation","default_value":"false","label":"Show panel","type":"boolean"},{"Hint":"comma separated list of fields to query","hint":"Comma separated list of fields to get from the kb article record","name":"fields","section":"Data","default_value":"sys_id,text,published,short_description,topic","label":"Data fields","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	// Define articles array 
+	data.articles = [];
+	options.limit = options.limit || 10;
+	options.color = options.color || "primary";
+	options.show_panel = (options.show_panel == "true");
+	options.sp_page = options.sp_page || "kb_article";
+	options.order_by = options.order_by || "sys_created_on";
+	options.col_class = options.col_class || 'col-md-6';
+	options.include_child_articles = options.include_child_articles === "true";	
+	options.template = options.template || options.u_template_dv || "nr-faq-default.html";
+	options.image = gs.getProperty('nr.kb-icon') || "nr-kb-icon.png";
+	options.fields = options.fields || 'sys_id,text,published,short_description,topic';
+
+
+	if (options.show_panel) {
+		data.panel_class = "panel panel-default panel-body";
+	}
+
+	var kb;
+	if ($sp.getParameter('kb_id')) {
+		kb = $sp.getParameter('kb_id');
+	}
+	else {
+		var kb_array = [];
+		var knowledgeGR = new GlideRecord('m2m_sp_portal_knowledge_base');
+		knowledgeGR.addQuery('sp_portal', $sp.getPortalRecord().getUniqueValue());
+		knowledgeGR.query();
+		while (knowledgeGR.next()) {
+			kb_array.push(knowledgeGR.getValue('kb_knowledge_base'));
+		}
+
+		if (kb_array.length) {
+			kb = kb_array.toString();
+		}
+		else if ($sp.getPortalRecord().getValue('kb_knowledge_base')) {
+			kb = $sp.getPortalRecord().getValue('kb_knowledge_base');
+		}
+	}
+
+	function getArticles(category) {
+
+		// Create GlideRecord and set limit
+		var knowledgeGR = new GlideRecord('kb_knowledge');
+
+		if (category) {
+			knowledgeGR.addQuery('kb_category', category);
+		} 
+		else {
+			knowledgeGR.addEncodedQuery('kb_knowledge_baseIN' + kb);
+		}	
+
+		if (options.encoded_query) {
+			knowledgeGR.addEncodedQuery(options.encoded_query);
+		}
+
+		knowledgeGR.addQuery('workflow_state', '=', 'published');		
+		knowledgeGR.orderByDesc(options.order_by);
+		knowledgeGR.query();
+
+		while (knowledgeGR.next()) {
+			if (!$sp.canReadRecord(knowledgeGR)) {
+				continue;			
+			}
+
+			if(data.articles.length >= options.limit) {
+				break;
+			}
+
+			// Define article object
+			var article = {};
+
+			// Get value and filter text
+			$sp.getRecordDisplayValues(article, knowledgeGR, options.fields);
+			article.sys_view_count = knowledgeGR.getDisplayValue('sys_view_count');
+			article.author = knowledgeGR.getDisplayValue('author');
+			article.text_full = article.text;
+			if (!article.text)
+				article.text = "";
+			article.text = $sp.stripHTML(article.text) + "";
+			article.text = article.text.substring(0, 200);
+
+			// Push to "Article" array
+			data.articles.push(article);
+		}	
+	}
+
+	function addChildren(id) {
+		var kbCatGR = new GlideRecord("kb_category");
+		kbCatGR.addActiveQuery();
+		kbCatGR.addQuery("parent_id", id);
+		kbCatGR.query();
+
+		while (kbCatGR.next()) {
+			if (!$sp.canReadRecord(kbCatGR)) {
+				continue;
+			}
+			if (data.articles.length >= options.limit) {
+				break;
+			}
+
+			var child_id = kbCatGR.getUniqueValue();
+			getArticles(child_id);
+			addChildren(child_id);									
+		}
+	}
+
+	getArticles(options.category);
+
+	if (options.category && options.include_child_articles) {
+		addChildren(options.category);
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-31 07:05:03</sys_created_on>
+        <sys_id>67b71607dbc6470046ad5200cf9619ae</sys_id>
+        <sys_mod_count>196</sys_mod_count>
+        <sys_name>RocketFuel FAQ</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_67b71607dbc6470046ad5200cf9619ae</sys_update_name>
+        <sys_updated_by>asten.fuller</sys_updated_by>
+        <sys_updated_on>2021-11-04 18:22:38</sys_updated_on>
+        <template><![CDATA[<div class="faq-widget" ng-class="data.panel_class" ng-if="::data.articles.length">
+  <div class="row faq-gutter">
+    <div ng-repeat="article in data.articles" class="faq-column {{::options.col_class}}">      
+      <div ng-include="options.template"></div>
+    </div>
+  </div>
+</div>
+<div class="well text-center" ng-if="::!data.articles.length">
+  ${No FAQs available.}
+</div>]]></template>
+    </sp_widget>
+</record_update>

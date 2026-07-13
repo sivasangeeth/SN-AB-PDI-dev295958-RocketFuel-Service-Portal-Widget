@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>catalog-filter.html</id>
+        <sp_widget display_value="RocketFuel Filter Record Results">9cfd14c90ff203003da0c09ce1050e3f</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-03-24 06:38:27</sys_created_on>
+        <sys_id>c586fbd9db895f00aadef00ebf9619ba</sys_id>
+        <sys_mod_count>79</sys_mod_count>
+        <sys_name>catalog-filter.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_c586fbd9db895f00aadef00ebf9619ba</sys_update_name>
+        <sys_updated_by>ryan.wilson</sys_updated_by>
+        <sys_updated_on>2020-10-09 19:27:29</sys_updated_on>
+        <template><![CDATA[<div class="nr-catalog-filters">
+  <div class="text-right">
+    <div class="form-inline">
+      <div class="form-group">
+        <input type="text" placeholder="{{::options.placeholder_text}}" aria-label="{{::options.placeholder_text}}" class="form-control m-r" ng-change="c.setFilter()" ng-model-options="{debounce: 500}" ng-minlength="3" ng-model="c.keywords">
+      </div>
+      <div class="form-group">
+        <div class="pull-right nr-filter-buttons">
+          <a ng-class="{'active':!data.preferences.id || data.preferences.id==100}" ng-click="c.changeView({id:100, template:'left-icon.html', col_class:'col-xs-6 col-md-4'})" class="btn btn-default" href="javascript:void(0)" role="link"><i class="fa fa-th fa-lg"></i></a> 
+          <a ng-class="{'active':data.preferences.id==200}" ng-click="c.changeView({id:200, template:'left-icon.html', col_class:'col-md-12'})" class="btn btn-default" href="javascript:void(0)" role="link"><i class="fa fa-list fa-lg"></i></a> 
+        </div>
+        <label>${Show}:</label>
+        <select class="form-control m-r" style="display:inline-block; max-width:60px;" ng-model="c.data.preferences.results_per_page" ng-change="c.changeView({results_per_page: c.data.preferences.results_per_page})">
+          <option ng-selected="!c.data.preferences.results_per_page">12</option>
+          <option>24</option>
+          <option>36</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="clearfix"></div>
+</div>
+]]></template>
+    </sp_ng_template>
+</record_update>

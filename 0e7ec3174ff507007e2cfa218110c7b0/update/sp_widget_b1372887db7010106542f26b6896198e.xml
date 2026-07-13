@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>other</category>
+        <client_script><![CDATA[function($rootScope, $scope, spUtil, $timeout, spNavStateManager) {
+
+	var c = this;
+
+	if(!$scope.data.sys_id)
+		return;
+
+	var table;
+	var query;
+
+	if ($scope.data.table == 'sc_request') {
+		table = 'sc_request';
+		query = 'request=' + $scope.data.sys_id
+	} else {
+		table = $scope.data.table;
+		query = 'sys_id=' + $scope.data._sys_id
+	}
+
+	spUtil.recordWatch($scope, table, query, function() { spUtil.update(); });
+
+	c.setItemApproval = function(item, state) {
+
+		if (state=='accept')
+			item.approval = 'requested';
+
+		else if (state=='veto')
+			item.approval = 'rejected';
+
+
+		var payload = {
+			action: state,
+			item: item.sys_id
+		};
+
+		c.server.get(payload);
+	};
+
+	c.showQuantity = function(qty) {
+		return (qty && qty != "0");
+	};
+
+	c.showPrice = function(price) {
+		return (price && price != "0");
+	};
+
+	c.showRecurringPrice = function(price) {
+		return (price && price != "0");
+	};
+
+	c.showItemActions = function() {
+		return ($scope.options.enable_item_actions && $scope.data.items && $scope.data.items.length > 1);
+	};
+}
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>label {&#13;
+  margin: 0;&#13;
+}&#13;
+&#13;
+.btn-rounded {&#13;
+  border-radius: 50px;&#13;
+  width: 34px;&#13;
+  margin: 0px;&#13;
+}&#13;
+&#13;
+.approval-item-actions {&#13;
+  width: 100px;&#13;
+  text-align: right;&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+  "data": {
+    "fields": [
+      {
+        "type": "glide_date_time",
+        "value": "2016-01-31T17:33:54+00:00",
+        "label": "Approval Example Label"
+      }
+    ],
+    "state": "requested",
+    "label": "incident"
+  },
+  "options": {
+    "color": "default"
+  }
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>nr-approval-record</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>RocketFuel Approval Record</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2020 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	// Update RITMs
+	if (input && input.action) {
+		var itemGR = new GlideRecord("sc_req_item");
+		if (input.item && itemGR.get(input.item)) {
+
+			var itemActions = {
+				veto: function(gr) {
+					gr.setValue("stage", "Request Cancelled");
+					gr.setValue("approval", 'rejected');
+					gr.setValue("state", 4);
+					gr.update();
+				},
+				accept: function(gr) {
+					gr.setValue("stage", "waiting_for_approval");
+					gr.setValue("approval", "requested");
+					gr.update();
+				}
+			};
+
+			itemActions[input.action](itemGR);
+		}
+		return;
+	}
+	
+	// Copy Input & Options to Data
+	optCopy(['table', 'template', 'sys_id', 'view']);
+	
+	// Options
+	options.template = options.template || data.template || "nr-approval-record-default.html";
+	options.show_price = options.hide_price == "true" ? false : true;
+	options.show_variables = options.show_variables || true;
+	options.enable_item_actions = options.enable_item_actions || true;
+
+
+	if (!data.sys_id || !data.table)
+		return;
+
+	if (!data.view)
+		data.view = "approval";
+
+	var recordGR = new GlideRecord(data.table);
+	if (!recordGR.get(data.sys_id)) {
+		gs.addErrorMessage("Approval record not found!");
+		return;
+	}
+
+	data.title = recordGR.getDisplayValue();
+	data.label = recordGR.getLabel();
+	data.table_dv = recordGR.getDisplayValue('sys_class_name');
+	data.sys_id = recordGR.getUniqueValue();
+	data.form = $sp.getForm(data.table, data.sys_id, null, data.view);
+
+	// If REQ get RITMS
+	if (data.table == "sc_request") {
+		data.price = recordGR.getValue('price');
+		data.price_dv = recordGR.getDisplayValue('price');
+		data.items = [];
+		var itemsGR = new GlideRecord("sc_req_item");
+		itemsGR.addQuery("request", data.sys_id);
+		itemsGR.query();
+		while (itemsGR.next()) {
+			var item = {};
+			$sp.getRecordValues(item, itemsGR, 'price,recurring_price,approval');
+			$sp.getRecordDisplayValues(item, itemsGR, 'sys_id,number,short_description,stage,quantity,recurring_frequency');
+			item.price_dv = itemsGR.getDisplayValue('price');
+			item.recurring_price_dv = itemsGR.getDisplayValue('recurring_price');
+			item.picture = itemsGR.getDisplayValue('cat_item.picture') || "/no_image.png";
+			item.variables = $sp.getRecordVariablesArray(itemsGR);
+			data.items.push(item);
+		}
+	}
+
+	// copy to data from input or options
+	function optCopy(names) {
+		names.forEach(function(name) {
+			if (input)
+				data[name] = input[name];
+			else
+				data[name] = options[name];
+		})
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2020-05-20 00:29:48</sys_created_on>
+        <sys_id>b1372887db7010106542f26b6896198e</sys_id>
+        <sys_mod_count>20</sys_mod_count>
+        <sys_name>RocketFuel Approval Record</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_b1372887db7010106542f26b6896198e</sys_update_name>
+        <sys_updated_by>veronica.basch</sys_updated_by>
+        <sys_updated_on>2021-07-07 21:33:01</sys_updated_on>
+        <template><![CDATA[<div class="nr-approvals-record">
+  <div ng-include="options.template"></div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($rootScope, $interpolate) { 
+	var c = this;
+
+	c.setBroadcast = function() {
+		if (c.options.eventname)
+			$rootScope.$broadcast(c.options.eventname);
+	}
+
+	c.setCount = function(count) {
+		c.setCountText(count);
+		c.data.count = count;
+	}
+
+	c.setCountText = function(count) {
+		var context = {count: count};
+		if (c.options.title) {
+			var title = $interpolate(c.options.title);
+			c.options.title = title(context);
+		}
+		if (c.options.short_description) {
+			var description = $interpolate(c.options.short_description);
+			c.options.short_description = description(context);
+		}
+	};
+
+	if (c.options.count_table) {
+		c.setCountText(c.data.count);
+	}
+
+	if (c.options.subscribe_event) {
+		$rootScope.$on(c.options.subscribe_event, function(evt, count) {
+			c.setCount(count);
+		});
+	}
+
+	if (c.options.rootscope_property) {
+		$rootScope.$watch(c.options.rootscope_property, function (newCount, oldCount) {
+			if (!isNaN(newCount)) {
+				c.setCount(newCount);
+			}
+		})
+	}
+
+}
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-buttonlink-image-size: 60px !default;
+$nr-buttonlink-title-size: $font-size-h4 !default;
+$nr-buttonlink-title-color: $brand-primary !default;
+$nr-buttonlink-text-color: $text-color !default;
+$nr-buttonlink-background-size: cover !default;
+
+.buttonlink {
+  position: relative;
+  display: block;
+}
+
+.buttonlink-image {
+  height: $nr-buttonlink-image-size;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: $nr-buttonlink-background-size;
+}
+
+.buttonlink-icon {
+  width: $nr-buttonlink-image-size;
+  height: $nr-buttonlink-image-size;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  display: inline-block;
+}
+
+.buttonlink-text {
+  color: $nr-buttonlink-text-color;
+}
+
+.buttonlink-title {
+  font-size: $nr-buttonlink-title-size;
+  margin-top: 0px;
+}
+
+.bg-primary {
+  background-color: $brand-primary !important;
+}
+.bg-success {
+  background-color: $brand-success !important;
+}
+.bg-info {
+  background-color: $brand-info !important;
+}
+.bg-warning {
+  background-color: $brand-warning !important;
+}
+.bg-danger {
+  background-color: $brand-danger !important;
+}
+.bg {
+  .buttonlink-text {
+    color: #fff;
+  }
+  .buttonlink-title {
+    color: #fff;
+  }
+}
+
+.sp-navbar-badge-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+// Animated Card
+.nr-anicard {
+  position: relative;
+  display: block;
+  min-height: 120px;
+}
+// Image
+.nr-anicard-image {
+  width: $nr-buttonlink-image-size;
+  height: $nr-buttonlink-image-size;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  display: inline-block;
+}
+.nr-anicard-content {
+  top: -$nr-buttonlink-image-size;
+  transform: translateY($nr-buttonlink-image-size);
+}
+// Title
+.nr-anicard-title {
+  color: $nr-buttonlink-title-color;
+}</css>
+        <data_table>sp_instance_link</data_table>
+        <demo_data>{&#13;
+	"options": {&#13;
+		"show_panel": "true",&#13;
+		"image": "https://via.placeholder.com/200/EEEEEE/000000",&#13;
+		"u_template": "348114eb4f3d03007e2cfa218110c71c",&#13;
+               "template": "icon-top.html",&#13;
+               "u_template_dv": "icon-top.html",&#13;
+		"color": "default",&#13;
+		"count_table": "incident",&#13;
+		"count_encoded_query": "",&#13;
+		"title": "Button Link",&#13;
+		"height":  "160px",&#13;
+			"col_class": "col-md-3",&#13;
+		"short_description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit."&#13;
+	}&#13;
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>title,short_description,u_image,u_template,type,sp_page,kb_article,kb_topic,class_name,url,kb_category,sc_cat_item,sc_category,color</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-button-link</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Button Link</name>
+        <option_schema>[{"name":"show_panel","default_value":"true","section":"Presentation","label":"Show Panel","type":"boolean"},{"name":"background_color","default_value":"false","section":"Presentation","label":"Background Color","type":"boolean"},{"name":"count_table","section":"other","label":"Count Table","type":"string"},{"name":"count_encoded_query","section":"other","label":"Count Encoded Query","type":"string"},{"hint":"","name":"height","default_value":"160px","section":"Presentation","label":"Height","type":"string"},{"hint":"Set the target on the href tag","name":"target","section":"Presentation","label":"Target","type":"string"},{"name":"eventname","section":"other","label":"Broadcast Event","type":"string"},{"name":"subscribe_event","section":"other","label":"Subscribe Event","type":"string"},{"name":"rootscope_property","section":"other","label":"RootScope Property","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	// Template
+	options.template = options.template || options.u_template_dv;
+
+	options.height = options.height || '150px';
+
+	// Generate Count - optional
+	if (options.count_table) {
+		var count = new GlideAggregate(options.count_table);
+		if (options.count_encoded_query)
+		count.addEncodedQuery(options.count_encoded_query)
+		count.addAggregate('COUNT');
+		count.query();
+		data.count = 0;
+		if(count.next()) 
+			data.count = count.getAggregate('COUNT');
+	}
+
+	data.show_panel = (options.show_panel == "true");
+	data.show_bg_color = (options.background_color == "true");
+	if (!options.color)
+		options.color = "default";
+
+	data.panel_class = "";
+	if (data.show_panel){
+		data.panel_class = "panel panel-default";
+	}
+
+	data.background_class = "";
+	if (data.show_bg_color) {
+		data.background_class = "bg bg-"+options.color;
+	}
+
+	data.image = options.u_image || options.image;
+
+	data.hasInstance = ($sp.getValue('sp_column'));
+	if (data.hasInstance) {
+		var gr = $sp.getInstanceRecord();
+		if (gr) {
+			data.href = $sp.getMenuHREF(gr);
+			data.target = options.target || "";
+		}
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-20 00:17:42</sys_created_on>
+        <sys_id>0ca098ab4f3d03007e2cfa218110c7ee</sys_id>
+        <sys_mod_count>116</sys_mod_count>
+        <sys_name>RocketFuel Button Link</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_0ca098ab4f3d03007e2cfa218110c7ee</sys_update_name>
+        <sys_updated_by>ryan.wilson</sys_updated_by>
+        <sys_updated_on>2019-07-26 19:23:45</sys_updated_on>
+        <template><![CDATA[<div class="buttonlink-container {{::options.class_name}}">
+  <div ng-if="options.template" ng-include="::options.template"></div>
+  <nr-panel ng-if="!options.template">
+    ${No Panel Template Selected}
+  </nr-panel>
+</div>]]></template>
+    </sp_widget>
+</record_update>

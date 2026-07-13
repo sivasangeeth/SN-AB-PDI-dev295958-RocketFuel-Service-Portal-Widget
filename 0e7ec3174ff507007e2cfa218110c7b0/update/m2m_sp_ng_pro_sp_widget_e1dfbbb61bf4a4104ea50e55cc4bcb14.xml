@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_ng_pro_sp_widget">
+    <m2m_sp_ng_pro_sp_widget action="INSERT_OR_UPDATE">
+        <sp_angular_provider display_value="nrBookmark">787985141b9450100e04877ddc4bcb10</sp_angular_provider>
+        <sp_widget display_value="RocketFuel Scripted List">8a1f38bcdb9fdb40961dff78bf961983</sp_widget>
+        <sys_class_name>m2m_sp_ng_pro_sp_widget</sys_class_name>
+        <sys_created_by>asten.fuller</sys_created_by>
+        <sys_created_on>2020-12-04 17:48:54</sys_created_on>
+        <sys_id>e1dfbbb61bf4a4104ea50e55cc4bcb14</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>nrBookmark.RocketFuel Scripted List</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>m2m_sp_ng_pro_sp_widget_e1dfbbb61bf4a4104ea50e55cc4bcb14</sys_update_name>
+        <sys_updated_by>asten.fuller</sys_updated_by>
+        <sys_updated_on>2020-12-04 17:48:54</sys_updated_on>
+    </m2m_sp_ng_pro_sp_widget>
+</record_update>

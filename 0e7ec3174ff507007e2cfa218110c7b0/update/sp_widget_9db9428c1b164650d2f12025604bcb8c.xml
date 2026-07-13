@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($rootScope, $scope, $timeout) {
+	var c = this;
+	var deregisterListeners = [];
+	var listeners = c.options.listeners.split(",").map(function(el){return el.trim()});
+
+	setListeners(listeners);
+	
+	function setListeners(listeners) {
+		if(listeners.length <= 0)
+			return; 
+		
+		deregisterListeners.push($rootScope.$on(listeners[listeners.length - 1], function(name, data) {
+			$timeout(function(){
+					c.server.get({"options": $scope.options}).then(function(r) {
+						c.data = r.data;
+					});
+			}, 500)
+		}));
+		
+		setListeners(listeners.slice(0, listeners.length - 1)); 
+	}	
+	
+	$scope.$on('$destroy', function () {
+		deregisterListeners.forEach(function(deregisterListener) {
+			deregisterListener();
+		})
+	});
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-scripted-list-title-color: $brand-primary !default;&#13;
+&#13;
+.item-title {&#13;
+  color: $nr-scripted-list-title-color;&#13;
+}&#13;
+&#13;
+/* nr-scripted-list-with-icons.html */&#13;
+.with-icons {&#13;
+  &#13;
+  .item-icon {&#13;
+    height: 36px;&#13;
+    width: 36px;&#13;
+    background-size: contain;&#13;
+    background-repeat: no-repeat;&#13;
+    background-position: center center;&#13;
+    display: block;&#13;
+    float: left;&#13;
+    margin-right: 10px;&#13;
+    background-color: #fff;&#13;
+    border-radius: 50px;&#13;
+    position: absolute;&#13;
+    left: 15px;&#13;
+    top: 15px;&#13;
+  }&#13;
+&#13;
+  a.list-group-item {&#13;
+    position: relative;&#13;
+    padding-left: 60px !important;&#13;
+  }&#13;
+  &#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+	"data": {
+		"items": [
+			{
+				"short_description": "Demo Incident",
+				"sys_id": "#",
+				"number": "INC00000",
+				"__table": "incident",
+				"__page": "ticket",
+				"sys_updated_on": "2018-01-10 23:53:45",
+				"type": "record"
+			},
+			{
+				"short_description": "Demo Request",
+				"sys_id": "#",
+				"number": "REQ00000",
+				"__table": "sc_request",
+				"__page": "sc_rquest",
+				"sys_updated_on": "2018-01-10 23:53:45",
+				"type": "record"
+			}
+		]
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>title,color,glyph,u_template,class_name</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-cc-mini-myitems</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>CC RocketFuel Scripted List</name>
+        <option_schema>[{"displayValue":"Script Include","hint":"Optional. For overriding the default NewRocketAPI","name":"script_include","section":"Data","label":"Script Include","type":"reference","value":"sys_script_include","ed":{"reference":"sys_script_include"}},{"hint":"The name of the method called in the Script Include","name":"method_name","section":"Data","default_value":"getItems","label":"Method name","type":"string"},{"name":"limit","section":"Data","default_value":"","label":"Limit","type":"integer"},{"hint":"Return only active records","name":"active_only","section":"Data","default_value":"true","label":"Active only","type":"boolean"},{"hint":"","name":"show_footer","section":"Presentation","default_value":"false","label":"Show footer","type":"boolean"},{"name":"show_counts","section":"Presentation","default_value":"true","label":"Show counts","type":"boolean"},{"displayValue":"Page","name":"list_page","section":"Presentation","label":"List page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"hint":"nr.updateCounts, nr.updateFavorites, nr.updateX","name":"listeners","section":"Behavior","default_value":"nr.updateCounts","label":"Listeners","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2018 - 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	if (input) {
+		options = input.options;
+	}
+
+	options.title = options.title || gs.getMessage("My Items");
+	options.template = options.template || options.u_template_dv || "nr-scripted-list-my-changes.html";
+	options.show_footer = (options.show_footer == "true");
+	options.show_counts = (options.show_counts == "true");
+	options.method_name = options.method_name || "getItems";
+
+	options.url_params = getAllUrlParams();
+
+	if (options.list_page) {
+		var pageGR = new GlideRecord('sp_page')
+		pageGR.get(options.list_page);
+		options.list_page = pageGR.getDisplayValue();
+	}
+
+	// We need all results for displaying counts
+	if (options.limit && !options.limit_num) {
+		options.limit_num = parseInt(options.limit);
+		options.limit = undefined;
+	}
+
+	// Set the Script Include
+	var api;
+	if (options.script_include) {
+		var siGR = new GlideRecord('sys_script_include');
+		if (siGR.get(options.script_include)) {
+			var api_name = siGR.getDisplayValue('api_name').split('.');
+			//gs.info('api_name: '+api_name);
+			var scope = api_name[0];
+			//gs.info('scope: '+scope);
+			var script_include = api_name[1];
+			//gs.addErrorMessage('script_include: '+script_include);
+			api = new this[scope][script_include]();
+		}
+	} else{
+		api = new x_nero_rocketfuel.NewRocketAPI();
+	}
+//gs.info('api: '+api);
+	data.items = api[options.method_name](options);
+//gs.info('data.items: '+data.items);
+gs.info('data.items.length: '+data.items.length);
+	var counts = {};
+	counts.total = data.items.length;
+
+	// limit results
+	if (options.limit_num)
+		data.items = data.items.slice(0, options.limit_num);
+
+	counts.showing = data.items.length;
+
+	counts.message = "";
+	var count_array = [String(counts.showing), String(counts.total)];
+	if (counts.showing > 0)
+		counts.message = gs.getMessage('First {0} of {1}', count_array);
+
+	data.counts = counts;
+	
+	function getAllUrlParams() {
+		var glideURI = gs.action.getGlideURI().toString();
+		var baseNParams = glideURI.split("?");
+
+		var paramsString = baseNParams[baseNParams.length - 1];
+		var paramsArray = paramsString.split("&");
+
+		var paramsObj = {}; 
+		for(var i = 0; i < paramsArray.length; i++) {
+			var propValPair = paramsArray[i].split("=");
+			var prop = propValPair[0];
+			var val = propValPair[1];
+			paramsObj[prop] = val; 
+		}
+		return paramsObj; 
+	}
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>ahanga</sys_created_by>
+        <sys_created_on>2024-05-16 10:50:37</sys_created_on>
+        <sys_id>9db9428c1b164650d2f12025604bcb8c</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_name>CC RocketFuel Scripted List</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_9db9428c1b164650d2f12025604bcb8c</sys_update_name>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-04-24 17:10:44</sys_updated_on>
+        <template><![CDATA[<div class="nr-mini-myitems">
+  <div ng-include="::options.template"></div>
+</div>
+]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>9db9428c1b164650d2f12025604bcb8c</id>
+        <sys_created_by>ssange1</sys_created_by>
+        <sys_created_on>2025-04-24 17:09:05</sys_created_on>
+        <sys_id>75a971ae3b09eed08aceedfa16e45a07</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-04-24 17:09:05</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

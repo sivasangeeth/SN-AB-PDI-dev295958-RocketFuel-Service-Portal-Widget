@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope) {
+
+  var c = this;
+	
+	$rootScope.$broadcast('nr.update.breadcrumbs', $scope.data.bc);
+	
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-trigger-breadcrumbs</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Trigger Breadcrumbs</name>
+        <option_schema>[{"name":"debug","section":"Data","default_value":"false","label":"Debug","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	var portal = $sp.getPortalRecord();
+	var api = new x_nero_rocketfuel.NewRocketAPI();
+
+	var page = {};
+	page.sc_category = gs.getProperty('nr.sc_category_page') || "sc_category";
+	page.kb_category = gs.getProperty('nr.kb_category_page') || "kb_category";
+	page.my_items = gs.getProperty('nr.my_items_page') || "my_items";
+	page.sc_request = gs.getProperty('nr.sc_request_page') || "sc_request";
+	page.approvals = gs.getProperty('nr.sc_approvals_page') || "approvals";
+	page.sqa_tagged_questions = gs.getProperty('nr.sqa_tagged_questions_page') || "sqa_tagged_questions"; 
+	page.services_status = gs.getProperty('nr.services_status_page') || "services_status"; 
+	page.sc_cat_item = gs.getProperty('nr.sc_cat_item') || "sc_cat_item";
+	page.cart = gs.getProperty('nr.cart_page') || "sc_cart";
+	
+
+	page.sc_home = portal.getDisplayValue('sc_catalog_page');
+	page.kb_home = portal.getDisplayValue('kb_knowledge_page');
+
+	var bc_include_my_items = gs.getProperty('nr.bc_include_my_items');
+	options.include_my_items = bc_include_my_items ? (bc_include_my_items=='true') : true;
+	options.debug = (options.debug == "true");
+	
+	var itemGR, categoryJS, parent;
+	data.bc = [];
+	data.sys_id = $sp.getParameter('sys_id') || $sp.getParameter('kb_category') || $sp.getParameter('sys_kb_id');
+	data.sysparm_article = $sp.getParameter('sysparm_article');
+	data.page_id = $sp.getParameter('id');
+	data.parent_id = $sp.getParameter('parent_id');
+	data.hide_request_page = gs.getProperty('nr.hide_request_page', "false") == "true";
+
+	// kb_category
+	itemGR = new GlideRecord('kb_category');
+	if (itemGR.get(data.sys_id)) {
+		setLabel(itemGR.getDisplayValue());
+		if (!itemGR.parent_id.nil()) {
+			parent = itemGR.parent_id.getRefRecord();
+			setKBCategoryParents(parent);
+		}
+		if (page.kb_home) {
+			setLabel(getPageTitleByID(page.kb_home), '?id=' + page.kb_home);
+		}
+		return;
+	}
+
+	// kb_knowledge
+	itemGR = new GlideRecord('kb_knowledge');
+	var article = api.getKBArticle(data.sys_id, data.sysparm_article);
+	if (article) {
+		setLabel(article.getDisplayValue('short_description'));
+		if (!article.kb_category.nil()) {
+			parent = article.kb_category.getRefRecord();
+			setKBCategoryParents(parent); 
+		}
+		if (page.kb_home) {
+			setLabel(getPageTitleByID(page.kb_home), '?id=' + page.kb_home);
+		}
+		return;
+	}
+	
+	// sc_category
+	itemGR = new GlideRecord('sc_category');
+	if (itemGR.get(data.sys_id)) {
+		categoryJS = new sn_sc.CatCategory(data.sys_id);
+		setLabel(categoryJS.getTitle());
+		setSCCategoryParents(categoryJS);
+		setCatalogHome(itemGR.getValue('sc_catalog'));
+		return;
+	}
+
+	// sc_cat_item
+	itemGR = new GlideRecord('sc_cat_item');
+	if (itemGR.get(data.sys_id) && canViewCatalogItem(data.sys_id)) {
+		setLabel(itemGR.getDisplayValue());
+		var catID = itemGR.getValue('category');
+	//if the item does not have a category or parent id do not continue 
+		if (!catID && !data.parent_id) {
+			return;
+		}
+
+		if (data.parent_id) {
+			setLabelAndCategoryParents(data.parent_id);
+		} else {
+			setLabelAndCategoryParents(catID);	
+		}
+
+		var catProperty = categoryJS.read({
+			'sc_catalog': 'This value is irrelevant, this will return sys_id of sc_catalog field' 
+		});
+
+		if (catProperty && catProperty.sc_catalog) {
+			setCatalogHome(catProperty.sc_catalog);
+		}
+
+		return;
+	}
+
+	function setLabelAndCategoryParents(id) {
+		categoryJS = new sn_sc.CatCategory(id);
+		setLabel(categoryJS.getTitle(), '?id=' + page.sc_category + '&sys_id=' + id);
+		setSCCategoryParents(categoryJS);
+	}
+
+	// sc_cart_item
+	itemGR = new GlideRecord('sc_cart_item');
+	if (itemGR.get(data.sys_id)) {
+		setLabel(getPageTitleByID(page.cart), '?id=' + page.cart);
+	}
+
+	// sc_request, sc_req_item, ticket
+	itemGR = new GlideRecord('task');
+	if (itemGR.get(data.sys_id) && itemGR.canRead()) {
+		var sys_class_name = itemGR.getValue('sys_class_name');
+		itemGR = new GlideRecord(sys_class_name);
+		itemGR.get(data.sys_id);
+
+		setLabel(itemGR.getDisplayValue());
+
+		if (sys_class_name == "sc_req_item" && !data.hide_request_page)
+			setLabel(getPageTitleByID(page.sc_request),'?id=' + page.sc_request + '&sys_id=' + itemGR.getValue('request'));
+
+		if (options.include_my_items)
+			setLabel(getPageTitleByID(page.my_items),'?id=' + page.my_items);
+
+		return;
+	}
+	
+	// sysapproval_approver
+	itemGR = new GlideRecord('sysapproval_approver');
+	if (itemGR.get(data.sys_id)) {
+		setLabel(getPageTitleByID(data.page_id));
+		setLabel(getPageTitleByID(page.approvals),'?id=' + page.approvals);
+		return;
+	}
+
+	// Social Q&A
+	itemGR = new GlideRecord('kb_social_qa_question');
+	if (itemGR.get(data.sys_id)) {
+		setLabel(itemGR.getDisplayValue());
+		setLabel(getPageTitleByID(page.sqa_tagged_questions), '?id=' + page.sqa_tagged_questions);
+		return;
+	}
+	
+	// Service Status
+	itemGR = new GlideRecord('cmdb_ci_service');
+	if (itemGR.get($sp.getParameter('service'))) {
+		setLabel(itemGR.getDisplayValue());
+		setLabel(getPageTitleByID(page.services_status), '?id=' + page.services_status);
+		return;
+	}
+	
+	function setKBCategoryParents(parentGR) {
+		while (parentGR.getRecordClassName() == "kb_category") {
+			setLabel(parentGR.getDisplayValue(),'?id=' + page.kb_category + '&kb_category=' + parentGR.getUniqueValue());
+			if (!parentGR.parent_id || !parentGR.get(parentGR.parent_id)) {
+				return;
+			}
+		}
+	}
+
+	function setSCCategoryParents(categoryJS) {
+		while(categoryJS && categoryJS.getParent()) {
+			var parentId =  categoryJS.getParent();
+			categoryJS = new sn_sc.CatCategory(parentId);
+			setLabel(categoryJS.getTitle(), categoryJS.canView() ? '?id=' + page.sc_category + '&sys_id=' + parentId : '#');
+		}
+	}
+
+	function setCatalogHome(catalog_id) {
+		var sc = new GlideRecord('sc_catalog');
+		if (sc.get(catalog_id)) {
+			var catalog_home = sc.getDisplayValue('desktop_home_page');
+			if (catalog_home) {
+				setLabel(getPageTitleByID(catalog_home), '?id=' + catalog_home + '&catalog_id=' + catalog_id);
+				return;
+			}
+		}
+		if (page.sc_home) {
+			setLabel(getPageTitleByID(page.sc_home), '?id=' + page.sc_home);
+			return;
+		}
+	}
+
+	function getPageTitleByID(id) {
+		id = getRouteMapPageID(id);
+		var itemGR = new GlideRecord('sp_page');
+		itemGR.get('id',id);
+		return itemGR.getDisplayValue('title');
+	}
+
+	function getPageSysID(id) {
+		var itemGR = new GlideRecord('sp_page');
+		itemGR.get('id',id);
+		return itemGR.getUniqueValue();
+	}
+
+	function getRouteMapPageID(page_id) {
+		if (gs.tableExists('sp_page_route_map')) {
+			var rm = new GlideRecord('sp_page_route_map');
+			rm.addQuery('portals','CONTAINS',portal.getUniqueValue());
+			rm.addQuery('route_from_page', getPageSysID(page_id));
+			rm.addActiveQuery();
+			rm.query()
+			if (rm.next())
+				return rm.getDisplayValue('route_to_page');
+		}
+		return page_id;
+	}
+
+	function setLabel(label, url) {
+		if (!label) label = "Undefined";
+		var obj = {
+			label: label,
+			url: url
+		};
+		data.bc.unshift(obj);
+	}
+
+	function canViewCatalogItem(sys_id) {
+		var validatedItem = new sn_sc.CatItem(sys_id);
+		if (!validatedItem.canView() || !validatedItem.isVisibleServicePortal()) {
+			return false;
+		}
+		return true;
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-07-07 00:35:23</sys_created_on>
+        <sys_id>84a29f07db4f1b40961dff78bf9619e2</sys_id>
+        <sys_mod_count>131</sys_mod_count>
+        <sys_name>RocketFuel Trigger Breadcrumbs</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_84a29f07db4f1b40961dff78bf9619e2</sys_update_name>
+        <sys_updated_by>diego.flores</sys_updated_by>
+        <sys_updated_on>2021-10-07 17:39:14</sys_updated_on>
+        <template><![CDATA[<div>
+  <pre ng-if="::options.debug">{{data.bc | json}}</pre>  
+</div>]]></template>
+    </sp_widget>
+</record_update>

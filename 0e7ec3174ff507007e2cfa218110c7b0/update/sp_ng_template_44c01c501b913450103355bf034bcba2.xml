@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-card-with-image-bookmark.html</id>
+        <sp_widget display_value="RocketFuel SC Category Items">9154f12f0f0203006034943be1050e82</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>Aleksandr.Tagunov</sys_created_by>
+        <sys_created_on>2021-07-07 22:44:31</sys_created_on>
+        <sys_id>44c01c501b913450103355bf034bcba2</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>nr-card-with-image-bookmark.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_44c01c501b913450103355bf034bcba2</sys_update_name>
+        <sys_updated_by>Aleksandr.Tagunov</sys_updated_by>
+        <sys_updated_on>2021-07-07 22:53:52</sys_updated_on>
+        <template><![CDATA[<a ng-click="c.logContentItem(item)" href="{{::item.href}}" target="{{::item.target}}"
+  class="card-view sc-cat-item panel panel-default panel-body" ng-class="::{'has-image': item.has_image}">
+  <div class="flex-row justify-between">
+    <div class="sc-cat-item-image-container ">
+      <div class="sc-cat-item-image text-center" style="background-image: url({{::item.image}});"></div>
+    </div>
+    <div class="bookmark-container">
+      <nr-bookmark-btn record-id="{{::item.sys_id}}" active-state="fa fa-heart" empty-state="fa fa-heart-o"
+        template-url="heart.html" record-table="{{::item.table}}" record-title="{{::item.name}}" controller="c">>
+      </nr-bookmark-btn>
+    </div>
+  </div>
+  <h4 class="text-left panel-title m-t m-b-none ">{{::item.name}}</h4>
+</a>
+<script type="text/ng-template" id="heart.html">
+  <i class="pointer {{bookmarkClass}} "></i>
+</script>]]></template>
+    </sp_ng_template>
+</record_update>

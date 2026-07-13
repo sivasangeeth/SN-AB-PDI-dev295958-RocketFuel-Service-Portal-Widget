@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nestedCategories.html</id>
+        <sp_widget display_value="RocketFuel KB Categories">4d4dad9b0f0e03006034943be1050eac</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-12-04 21:02:51</sys_created_on>
+        <sys_id>15bd9c960fb203003da0c09ce1050e42</sys_id>
+        <sys_mod_count>27</sys_mod_count>
+        <sys_name>nestedCategories.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_15bd9c960fb203003da0c09ce1050e42</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-03-06 19:08:16</sys_updated_on>
+        <template><![CDATA[<a href="?id=kb_category&kb_category={{cat.sys_id}}" 
+   class="list-group-item" 
+   ng-class="{'current': data.current==cat.sys_id, 'open': c.isCategoryOpen(cat) && c.hasSubCats(cat)}" 
+   ng-if="cat.hasRecursiveArticles"
+   ng-repeat-start="cat in data.categories[cat.sys_id || 'top'] | orderBy: 'title'">
+  <span>{{cat.title}}</span>
+</a>
+<div ng-if="c.isCategoryOpen(cat) && c.hasSubCats(cat)" class="indent list-group" ng-repeat-end ng-include="options.template"></div>]]></template>
+    </sp_ng_template>
+</record_update>

@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($rootScope, $scope, spUtil, spUIActionsExecuter, $uibModal,$sce) {
+    var c = this;
+
+    //set value from a rootScope property in the header; i.e. $rootScope.ticket_count = 17;
+    //in instance option config, set the badge_prop to the string property; i.e. "badge_prop": "ticket_count".
+    $scope.getRootProp = function(prop) {
+        return $rootScope[prop];
+    }
+	// Here after display value with append teh html value in list 
+	  $scope.trustAsHtml = function(html) {
+            return $sce.trustAsHtml(html);
+        };
+
+    var ESIGNATURE = {
+        "approved": "cbfe291147220100ba13a5554ee4904d",
+        "rejected": "580f711147220100ba13a5554ee4904b"
+    };
+
+    function extractTableAndSysId(url) {
+        //console.log(url)
+        var urlParts = url.split('?');
+        var params = new URLSearchParams(urlParts[1]);
+        var table = params.get('table');
+        var sys_id = params.get('sys_id');
+        return {
+            table: params.get('table'),
+            sys_id: params.get('sys_id')
+        };
+    }
+    c.action = function(state, approval) {
+        console.log('Approve Btn - ' + state + " - " + approval.record_number + " - " + approval.record_sys_id);
+        c.comment = undefined;
+        var promises = [];
+        var promise = '';
+        var ritm = approval.record_sys_id.toString();
+        if (state == 'approved') {
+            var query = 'sys_id=' + ritm + '^cat_item=77b0d6bdfb379690e40ef3b67befdc5d';
+            c.server.get({
+                action: "getList",
+                parentParams: query,
+                table: 'sc_req_item'
+            }).then(function(response) {
+                var terminated_list = response.data.list;
+                console.log('terminated_list = ' + JSON.stringify(terminated_list.length));
+                c.data.list = terminated_list;
+                if (terminated_list.length > 0) {
+                    //alert(ritm)
+                    var promise = c.server.get({
+                        action: "verifyRecord",
+                        parm: ritm
+                    }).then(function(response) {
+                        //	alert(response.data.returnResult)
+                        return response.data.returnResult;
+                    });
+
+                    promise.then(function(result) {
+                        if (result.allRecordsValid) {
+                            // All records are valid, proceed with the action
+                            if (c.options.show_confirmation && !approval.e_sig_required) {
+                                $scope.state = state;
+                                $scope.approval = approval;
+                                c.modalInstance = $uibModal.open({
+                                    templateUrl: 'nr-approval-list-modal.html',
+                                    windowClass: 'notif-pref-modal',
+                                    scope: $scope
+                                });
+                            } else {
+                                // No confirmation needed
+                                $scope.setApproval(state, approval);
+                            }
+                        } else {
+                            // At least one record is invalid, show alert and abort action
+                            var invalidRoles = result.invalidRoles;
+                            var alertMessage = 'Please update the missing information for the applications listed in the request:\n• ' + invalidRoles.join('\n• ');
+                            alert(alertMessage);
+                        }
+                    });
+
+                } else {
+                    if (c.options.show_confirmation && !approval.e_sig_required) {
+                        $scope.state = state;
+                        $scope.approval = approval;
+                        c.modalInstance = $uibModal.open({
+                            templateUrl: 'nr-approval-list-modal.html',
+                            windowClass: 'notif-pref-modal',
+                            scope: $scope
+                        });
+                    } else {
+                        // No confirmation needed
+                        $scope.setApproval(state, approval);
+                    }
+                }
+            });
+
+            // Change Exception Appproval
+            c.server.get({
+                action: "setAcknowledgment",
+                ritm: ritm,
+                btn: 'Approve'
+
+            }).then(function(response) {
+
+                c.data.acknowledgement = response.data.acknowledgement;
+                c.data.exception_catalog = response.data.exception_catalog
+            });
+        } else {
+            // Change Exception Appproval
+            c.server.get({
+                action: "setAcknowledgment",
+                ritm: ritm,
+                btn: 'Reject'
+
+            }).then(function(response) {
+                c.data.acknowledgement = response.data.acknowledgement;
+                c.data.exception_catalog = response.data.exception_catalog
+            })
+            if (c.options.show_confirmation && !approval.e_sig_required) {
+                $scope.state = state;
+                $scope.approval = approval;
+                c.modalInstance = $uibModal.open({
+                    templateUrl: 'nr-approval-list-modal.html',
+                    windowClass: 'notif-pref-modal',
+                    scope: $scope
+                });
+            } else {
+                // No confirmation needed
+                $scope.setApproval(state, approval);
+            }
+        }
+    };
+    $scope.setApproval = function(state, approval) {
+        // Passing options on data object because options get lost in embedded widgets
+        c.data.options = c.options;
+        if (approval.e_sig_required) {
+            var requestParams = {
+                username: c.data.username,
+                userSysId: c.data.userSysId
+            };
+            spUIActionsExecuter.executeFormAction(ESIGNATURE[state], "sysapproval_approver", approval.sys_id, [], "", requestParams).then(function(response) {
+                c.server.update();
+            });
+        } else {
+            c.data.op = state;
+            c.data.id = approval.sys_id;
+
+            if (c.modalInstance)
+                c.close();
+
+            if (c.comment)
+                c.data.comment = c.comment;
+
+            c.server.update().then(function(response) {
+                c.data.id = undefined;
+                c.data.op = undefined;
+                c.data.comment = undefined;
+            })
+        }
+    }
+
+    c.close = function() {
+        c.modalInstance.close();
+    }
+};]]></client_script>
+        <controller_as>c</controller_as>
+        <css/>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list>title,u_template</field_list>
+        <has_preview>false</has_preview>
+        <id>nr-approvals-list</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>RocketFuel Approvals List</name>
+        <option_schema>[{"name":"require_reject_comment","section":"other","default_value":"true","label":"Require rejection comments","type":"boolean"},{"hint":"Maximum number of elements that are shown in the list of approvals","name":"limit","default_value":"3","section":"Presentation","label":"Limit","type":"integer"},{"displayValue":"Script Include","name":"script_include","section":"Data","label":"Script Include","type":"reference","value":"sys_script_include","ed":{"reference":"sys_script_include"}},{"name":"method_name","section":"Data","default_value":"getApprovals","label":"Method Name","type":"string"},{"hint":"","name":"enable_approval_comment","section":"other","default_value":"true","label":"Enable approval comments","type":"boolean"},{"name":"show_confirmation","section":"other","default_value":"true","label":"Show Confirmation","type":"boolean"},{"hint":"","name":"enable_esignature_verification","section":"other","default_value":"false","label":"Enable Esignature Verification","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[(function() {
+
+    options.title = options.title || gs.getMessage("Approvals");
+    options.template = options.template || options.u_template_dv || 'nr-approvals-with-panel-default.html';
+    options.method_name = options.method_name || 'getApprovals';
+    options.limit = options.limit || 3;
+    options.show_confirmation = options.show_confirmation == 'true';
+    options.enable_approval_comment = options.enable_approval_comment == 'true';
+    options.require_reject_comment = options.require_reject_comment == 'true';
+    options.enable_esignature_verification = options.enable_esignature_verification == 'true';
+    data.change_number = '';
+    data.due_date = '';
+    if (options.enable_esignature_verification) {
+        data.username = gs.getUserName();
+        data.userSysId = gs.getUserID();
+    }
+
+    data.returnResult = {};
+    if (input && input.action == "verifyRecord") {
+        var ritm = input.parm;
+        var allRecordsValid = new global.validateContactApproval().approvals(ritm);
+        //  gs.addErrorMessage(JSON.stringify(allRecordsValid));
+
+        if (!allRecordsValid.allRecordsValid) {
+            var invalidRoles = allRecordsValid.data.split(','); // Split the string into an array
+            data.returnResult = {
+                allRecordsValid: false,
+                invalidRoles: invalidRoles
+            };
+        } else {
+            data.returnResult = {
+                allRecordsValid: true,
+                invalidRoles: []
+            };
+        }
+    }
+
+    if (input && input.op) {
+        options = input.options;
+
+        var approvalGR = new GlideRecord('sysapproval_approver');
+        if (approvalGR.get(input.id)) {
+            data.ritm = approvalGR.document_id;
+            approvalGR.setValue('state', input.op);
+            if (input.comment) {
+                approvalGR.comments = input.comment;
+            }
+            data.updateID = approvalGR.update();
+            if (data.updateID) {
+                gs.addInfoMessage(gs.getMessage('Updated Successfully'));
+            } else {
+                gs.addErrorMessage(gs.getMessage('Update Failed'));
+            }
+            data.op = '';
+        }
+    }
+
+    data.list = '';
+    if (input && input.action == "getList") {
+        var table = input.table;
+        var parm = input.parentParams;
+
+        var gr = new GlideRecord(table);
+        gr.addEncodedQuery(parm)
+        gr.query();
+        if (gr.next()) {
+            //	console.log('Terminated Lisr - '+gr.variables.terminated_user_application_list_mrvs);
+            data.list = JSON.parse(gr.variables.business_application_and_application_services_list);
+        } else {
+            data.list = [];
+        }
+    }
+
+    function getFifthBussinessDay(startDate) {
+
+        var endDate = new GlideDateTime();
+        var businessDays = 0;
+        var date = new GlideDateTime(startDate);
+
+        while (businessDays < 7) {
+            var dayOfWeek = date.getDayOfWeekLocalTime(); // 1 = Monday, 7 = Sunday
+            if (dayOfWeek >= 1 && dayOfWeek <= 5) { // Monday to Friday
+                businessDays++;
+            }
+            if (businessDays == 6) {
+                return date;
+            }
+            date.addDaysLocalTime(1);
+        }
+    }
+
+    //Change Exception Approval
+    data.exception_catalog = false;
+    data.acknowledgement = '';
+    if (input && input.action == "setAcknowledgment") {
+        var ritm = input.ritm;
+        var state = input.btn;
+
+        var grReqItem = new GlideRecord('sc_req_item');
+        grReqItem.addQuery('sys_id', ritm);
+        grReqItem.addEncodedQuery('u_changeISNOTEMPTY');
+        grReqItem.query();
+        if (grReqItem.next()) {
+            var change_number = grReqItem.u_change.number.toString();
+
+            // Exception catalog Check
+            if (grReqItem.cat_item == '2dc85e38fbe0aa106cb9f1786eefdcdf') // change Exception Approval Catalog
+            {
+                var approval_type = grReqItem.variables.approval_type.toString();
+                if (approval_type == 'Delayed approvals (Business, Group manager)') {
+                    data.exception_catalog = true;
+                }
+                data.change_number = grReqItem.u_change.number.toString();
+                var chg = new GlideRecord('change_request');
+                chg.addQuery('number', data.change_number);
+                chg.query();
+                if (chg.next()) {
+                    var endDate = chg.getValue('end_date');
+
+                    var due_date = getFifthBussinessDay(endDate);
+
+                    var date1 = new GlideDateTime(due_date.toString());
+                    var converteddueDate = new GlideScheduleDateTime(date1).convertTimeZone('UTC', 'US/Eastern');
+                    var split = converteddueDate.split(' ');
+                    data.due_date = split[0];
+                }
+            }
+            if (state == 'Approve') {
+                data.acknowledgement = change_number + " was flagged for a Delayed Approval exception. By approving, you are confirming you were aware of the change on before " + data.due_date + '.';
+            }
+            if (state == 'Reject') {
+                data.acknowledgement = change_number + " was flagged for a Delayed Approval exception. By rejecting, you are confirming you weren't aware of the change on/before " + data.due_date + ". This change will be considered non-compliant.";
+            }
+
+        }
+        var obj = {};
+        obj.acknowledgement = data.acknowledgement;
+        obj.exception_catalog = data.exception_catalog
+        return obj;
+    }
+    var api;
+    if (options.script_include) {
+        var siGR = new GlideRecord('sys_script_include');
+        if (siGR.get(options.script_include)) {
+            var api_name = siGR.getDisplayValue('api_name').split('.');
+            var scope = api_name[0];
+            var script_include = api_name[1];
+            api = new this[scope][script_include]();
+        }
+    } else {
+        api = new x_nero_rocketfuel.NewRocketAPI();
+    }
+
+    var approvalOptions = {
+        encoded_query: 'state=requested',
+        limit: options.limit,
+        check_esignature: options.enable_esignature_verification
+    };
+
+    data.approvals = api[options.method_name](approvalOptions);
+
+    var approvals = JSON.stringify(data.approvals);
+    // gs.info('data.approvals: ' + approvals);
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>asten.fuller</sys_created_by>
+        <sys_created_on>2021-03-01 22:06:02</sys_created_on>
+        <sys_id>ce2cb0c71b62a8104ea50e55cc4bcb94</sys_id>
+        <sys_mod_count>120</sys_mod_count>
+        <sys_name>RocketFuel Approvals List</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_ce2cb0c71b62a8104ea50e55cc4bcb94</sys_update_name>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-09-21 17:41:48</sys_updated_on>
+        <template><![CDATA[<div ng-include="::options.template">
+  
+</div>]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>ce2cb0c71b62a8104ea50e55cc4bcb94</id>
+        <sys_created_by>ssange1</sys_created_by>
+        <sys_created_on>2025-06-26 18:11:55</sys_created_on>
+        <sys_id>8834aaba3b5a22147c754e8c24e45ae1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-06-26 18:11:55</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

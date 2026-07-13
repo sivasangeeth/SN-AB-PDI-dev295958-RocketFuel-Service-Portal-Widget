@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-tickets-list-without-panel-default.html</id>
+        <sp_widget display_value="RocketFuel Scripted List">8a1f38bcdb9fdb40961dff78bf961983</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>ana.borba</sys_created_by>
+        <sys_created_on>2021-03-12 17:47:41</sys_created_on>
+        <sys_id>ddcaacea1bb2e010103355bf034bcb97</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_name>nr-tickets-list-without-panel-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_ddcaacea1bb2e010103355bf034bcb97</sys_update_name>
+        <sys_updated_by>andrea.spaska</sys_updated_by>
+        <sys_updated_on>2021-11-10 19:10:56</sys_updated_on>
+        <template><![CDATA[<div class="nr-my-items">
+  <div class="with-icons">
+    <div class="m-t-md" ng-if="data.items.length == 0">
+      ${No items to display}
+    </div>
+
+    <a ng-href="{{::item.href}}" class="list-group-item padder-l-none m-b-md" ng-repeat="item in data.items" style="border: none;">
+      <span class="item-icon" style="background-image: url('{{::item.picture}}')"></span>
+      <span class="item-title" ng-bind="::item.short_description"></span>
+      <span class="block text-muted">
+        <span class="pull-right"><sn-time-ago timestamp="item.sys_updated_on" /></span>
+        {{::item.number}}
+        <p class="ticket-badge m-l-sm m-b-xs badge ng-binding">{{::item.state_dv}}</p>
+      </span>
+    </a>
+    <a ng-if="data.items.length > 1" ng-href="?id=my_items" class="pull-right nr-see-all-link padder-md" href="?id=my_items">
+      ${See all}<i class="fa fa-caret-right m-l-sm"></i>
+    </a>
+  </div>
+
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

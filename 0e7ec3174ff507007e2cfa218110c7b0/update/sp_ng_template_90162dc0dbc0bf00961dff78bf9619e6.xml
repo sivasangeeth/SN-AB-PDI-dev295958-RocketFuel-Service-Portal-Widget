@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-popular-items-cards.html</id>
+        <sp_widget display_value="RocketFuel Popular Items">b1c6fc67db120300a719793ebf9619d5</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-03-02 22:14:09</sys_created_on>
+        <sys_id>90162dc0dbc0bf00961dff78bf9619e6</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_name>nr-popular-items-cards.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_90162dc0dbc0bf00961dff78bf9619e6</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-03-15 00:56:27</sys_updated_on>
+        <template><![CDATA[<div class="nr-popular-items-cards">
+  <div class="row">   
+    <div ng-class="[options.col_class, options.class_name]" ng-repeat="item in ::data.items | orderBy: '-count' | limitTo: data.limit">
+
+      <a ng-href="{{::item.href}}" class="card-view nr-popular-item panel panel-default" ng-class="::{'has-image': item.has_image}">
+        <div class="nr-popular-items-image-container wrapper-sm b-b">
+          <div class="nr-popular-items-image text-center" style="background-image: url({{::item.picture || options.no_image}});"></div>
+        </div>
+        <div class="wrapper">
+          <div class="overflow">
+            <h4 class="nr-popular-items-title m-t-none m-b-xs">{{::item.name}}</h4>
+            <p class="text-muted nr-popular-items-text m-n">{{::item.short_description}}</p>
+          </div>
+          <div>
+            <span ng-if="data.showPrices && item.hasPrice" class="nr-popular-items-price font-bold">{{::item.price}}</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+  <div ng-if="data.items.length == 0" class="nr-popular-items-no-results"></div> 
+</div>
+
+
+]]></template>
+    </sp_ng_template>
+</record_update>

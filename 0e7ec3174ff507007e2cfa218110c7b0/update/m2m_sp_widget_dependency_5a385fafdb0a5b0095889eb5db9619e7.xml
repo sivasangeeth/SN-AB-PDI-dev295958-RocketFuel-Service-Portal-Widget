@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_widget_dependency">
+    <m2m_sp_widget_dependency action="INSERT_OR_UPDATE">
+        <sp_dependency display_value="slick.js">f2a65f6fdb0a5b0095889eb5db9619ef</sp_dependency>
+        <sp_widget display_value="RocketFuel SC Carousel">b97797afdb0a5b0095889eb5db96197c</sp_widget>
+        <sys_class_name>m2m_sp_widget_dependency</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-05-19 21:14:00</sys_created_on>
+        <sys_id>5a385fafdb0a5b0095889eb5db9619e7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>slick.js.RocketFuel SC Carousel</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>m2m_sp_widget_dependency_5a385fafdb0a5b0095889eb5db9619e7</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2018-05-19 21:14:00</sys_updated_on>
+    </m2m_sp_widget_dependency>
+</record_update>

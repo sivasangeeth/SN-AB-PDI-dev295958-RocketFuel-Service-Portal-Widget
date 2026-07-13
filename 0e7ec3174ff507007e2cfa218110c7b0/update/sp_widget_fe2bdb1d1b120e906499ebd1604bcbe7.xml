@@ -1,0 +1,638 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, $rootScope, $timeout) {	
+
+	var c = this; 
+	c.ticketOptions = {};
+	c.loading = true;
+	c.debug = (c.options.show_debug == "true");
+
+	c.currentPage = 0;
+	c.pageSize = parseInt(c.options.records_per_page);
+	c.numPages = 0;
+
+	// Back up widget obj in case embedded in header widget
+	c.backup_widget = $scope.widget;
+
+	// Support for dynamically changing templates
+	$scope.$on("nrListChangeTemplate", function(e, template) {
+		$scope.options.template = template;
+	});
+
+	// Server side load of content
+	$scope.$on("nrLoadTicketsList", function(e, ticketOptions) {
+		c.loading = true;
+
+		// Restore widget obj if missing when embedded in header widget
+		if (!$scope.widget)
+			c.widget = $scope.widget = c.backup_widget;
+
+		// Used for reloading the current list without changing ticketOptions
+		if (!ticketOptions && c.ticketOptions)
+			ticketOptions = c.ticketOptions;
+
+		if (!ticketOptions)
+			spUtil.addErrorMessage("Ticket filter configuration missing");
+
+		var parms = {
+			"options": $scope.options,
+			"filters": ticketOptions.filters
+		}
+
+		// Pass filters to the server
+		c.server.get(parms).then(function(r){
+			c.data = r.data;
+			c.ticketOptions = ticketOptions;
+			c.colorPanels();
+			c.loading = false;
+		});
+	});
+
+	c.clickTicket = function(ticket) {
+		$rootScope.$broadcast("nrTicketClicked", ticket);	 
+	}
+
+	c.ticketFilter = function(ticket) {		
+		var isValid = true;	
+		var operator = {
+			"=": function(a, b) { return a === b },
+			">": function(a, b) { return a > b },
+			"<": function(a, b) { return a < b },
+			">=": function(a, b) { return a >= b },
+			"<=": function(a, b) { return a <= b }
+		}
+
+		// Filter after the options have been set
+		if (c.ticketOptions.filters && c.ticketOptions.filters.length > 0) {
+
+			for (var i = 0; i < c.ticketOptions.filters.length; i++) {
+				var filter = c.ticketOptions.filters[i];
+				if(ticket[filter.field]=='change_request' ){
+					 filter.options.find(function(o) {
+						// alert(o.selected)
+						if(o.selected ===true){
+							filter.server_side=true;
+						}else{
+							filter.server_side=false;
+						}
+					});
+					
+				}
+				if (filter.server_side)
+					continue;
+
+				var value = ticket[filter.field];
+				var op = filter.operator ||  "=";
+
+				if (c.options.show_all_filter) {
+					var selectedCount = filter.options.find(function(o) {
+						return o.selected === true;
+					});
+
+					// If no options are selected in a filter section, that section should be considered valid
+					if(!selectedCount) {
+						isValid = true;
+						continue;
+					} 
+				}
+
+				isValid = filter.options.some(function(o) {	
+					return o.selected && (operator[op](value, o.value) ||  o.value === "");
+				});
+
+				// If the ticket is not valid then break the loop.
+				if (!isValid) break;
+			}
+		}
+		return isValid;
+	}
+
+	c.setPage = function(i) {
+		c.currentPage = i;
+		c.setPagination();
+	}
+
+	c.getNumber = function(num) {
+		return new Array(num);
+	};
+
+	c.setPagination = function() {
+		if (!c.options.enable_pagination)
+			return;
+		c.numPages = Math.ceil($scope.filtered.length / c.pageSize);
+		$scope.filtered.forEach(function(ticket, idx){
+			var start = c.currentPage > 0 ? (c.currentPage * c.pageSize) : 0;
+			var end = ((c.currentPage + 1) * c.pageSize) - 1;
+			if((idx >= start) && (idx <= end)) {
+				ticket.isPaginated = true
+			} else {
+				ticket.isPaginated = false;
+			}
+		});		
+	}
+
+	// Set a watcher for the filtered items so we can trigger events
+	// Used for dislaying empty state message
+	$scope.$watch('filtered', function(val, oldVal) {
+		if (val) {
+			c.setPage(0);
+			$rootScope.$broadcast("nrTicketsListLoaded", val);
+			c.data.emptyStateDelay = false;
+			if (val.length === 0) {
+				$timeout(function () {
+					c.data.emptyStateDelay = true;
+				}, 100);
+			}
+		}
+	});
+
+	// Add coloring to panels based on filter options
+	c.colorPanels = function() {
+		if (c.ticketOptions.filters && c.data.tickets) {
+			var coloredOptions = _.find(c.ticketOptions.filters, function(filter) {
+				return filter.colorLabel;
+			});
+			if (coloredOptions) {			
+				coloredOptions.options.forEach(function(option) {
+					if (option.color) {
+						c.data.tickets.forEach(function(ticket) {
+							if (ticket[coloredOptions.field] === option.value) {
+								ticket.color = option.color;
+							}
+						});
+					}
+				});
+			}
+		}
+	}
+
+	// Used to format the dates correctly
+	c.formatDate = function(text) {
+		if (text)
+			return text.split(' ')[0];
+	}
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$theme-default-color: #3A3F51 !default;
+
+.debug {
+  max-height: 500px;
+  overflow: scroll;
+}
+
+.nr-ticket-list {
+  position: relative;
+}
+
+.panel {
+  border-left-width: 3px;
+}
+
+.img-container {
+  width: 40px;
+  background-size: contain !important;
+  background-position: center !important;
+  text-align: center;
+  color: $theme-default-color;
+}
+
+.chevron-container {
+  width: 40px;
+  .fa {
+    color: #999;
+  }
+}
+
+.list-group-item {
+  padding: 15px 30px;
+}
+
+.sp-loading-indicator div {
+  background-color: $brand-primary;
+}
+
+// align ticket header date to the right on mobile phones 
+@media (max-width: 767px) { 
+  .ticket-date {
+    text-align: right !important;
+  }
+  .ticket-type {
+    text-align: left !important; 
+  }
+}
+
+.ticket-value {
+  display: block;
+}
+
+.v-align {
+  position: relative;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* animations */
+
+.nr-ticket-empty-state {
+  position: absolute;
+  width: 100%;
+  animation: fadeIn .3s;
+  animation-delay: .3s;
+  animation-fill-mode: both;
+  .ng-hide {
+    border: 3px solid blue; 
+    animation: fadeOut 0.3s;
+  }
+}
+
+.nr-ticket-empty-state-image {
+  width: 64px;
+  height: 64px;
+}
+
+.ng-enter {
+  animation: fadeIn .3s;
+  transition: max-height 0.3s ease-in;
+  -webkit-transition: max-height 0.3s ease-in;
+  max-height: 0;
+}
+
+.ng-enter-active {
+  max-height: 500px;
+}
+
+.ng-leave {
+  animation: fadeOut .3s;
+  transition: max-height 0.3s ease-out;
+  -webkit-transition: max-height 0.3s ease-out;
+  max-height: 500px;
+}
+
+.ng-leave-active {
+  max-height: 0;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+	"data": {
+		"loading": false,
+			"tickets": [
+				{
+					"short_description":"It's raining on the hosting server",
+					"sys_created_on_dv":"2019-03-26 15:43:17",
+					"sys_created_days_ago":3,
+					"__page":"ticket",
+					"columns":[
+						{
+							"name":"short_description",
+							"label":"Description",
+							"class":"col-md-12"
+						}
+					],
+					"active":true,
+					"sys_updated_on":"2019-03-26 22:43:17",
+					"sys_updated_on_dv":"2019-03-26 15:43:17",
+					"type":"incident",
+					"sys_updated_days_ago":3,
+					"picture":"no_image.pngx",
+					"sys_id":"#",
+					"number":"INC0010006",
+					"type_dv":"Incident",
+					"__table":"incident",
+					"state_dv":"New",
+					"incident_state":"1",
+					"sys_created_on":"2019-03-26 22:43:17",
+					"sortOrder":1553640197000,
+					"state":"1",
+					"href":"#",
+					"incident_state_dv":"New",
+					"color":"#ee3b2a"
+				},
+				{
+					"short_description":"Direct Deposit Setup for Matthew Robinson",
+					"sys_created_on_dv":"2019-02-19 16:00:00",
+					"assignment_group":"HR Tier 3",
+					"sys_created_days_ago":37,
+					"__page":"ticket",
+					"columns":[
+						{
+							"name":"short_description",
+							"label":"Description",
+							"class":"col-md-6"
+						},
+						{
+							"name":"assignment_group",
+							"label":"Assignment Group",
+							"class":"col-md-3"
+						},
+						{
+							"name":"priority",
+							"label":"Priority",
+							"class":"col-md-3"
+						}
+					],
+					"active":false,
+					"sys_updated_on":"2019-03-26 21:43:41",
+					"sys_updated_on_dv":"2019-03-26 14:43:41",
+					"priority":"2 - High",
+					"type":"hr_case",
+					"sys_updated_days_ago":3,
+					"picture":"no_image.pngx",
+					"sys_id":"58ae83320b30220097432da0d5673a52",
+					"number":"HRC0000272",
+					"type_dv":"HR Case",
+					"__table":"sn_hr_core_case",
+					"state_dv":"Closed Complete",
+					"sys_created_on":"2019-02-20 00:00:00",
+					"sortOrder":1553636621000,
+					"state":"3",
+					"href":"#",
+					"color":"#76c043"
+				},
+				{
+					"sys_created_on_dv":"2019-03-22 21:52:05",
+					"short_description":"2 requested items",
+					"sys_created_days_ago":6,
+					"__page":"sc_request",
+					"columns":[
+						{
+							"name":"short_description",
+							"label":"Description",
+							"class":"col-sm-6 col-xs-12"
+						},
+						{
+							"name":"stage",
+							"label":"Stage",
+							"class":"col-sm-3 col-xs-6"
+						},
+						{
+							"name":"delivery_date",
+							"label":"Delivery Date",
+							"class":"col-sm-3 col-xs-6"
+						}
+					],
+					"active":true,
+					"sys_updated_on":"2019-03-23 04:52:05",
+					"sys_updated_on_dv":"2019-03-22 21:52:05",
+					"type":"request",
+					"sys_updated_days_ago":6,
+					"sys_id":"",
+					"number":"REQ0010030",
+					"type_dv":"Request",
+					"__table":"sc_request",
+					"state_dv":"Open",
+					"sys_created_on":"2019-03-23 04:52:05",
+					"sortOrder":1553316725000,
+					"state":"1",
+					"href":"#",
+					"items":[
+						{
+							"sys_id":"968495f3db943300961dff78bf961914",
+							"short_description":"Microsoft Wired Keyboard",
+							"__table":"sc_req_item",
+							"delivery_date":"2019-03-27 15:49:52",
+							"stage":"Waiting for Approval",
+							"__page":"ticket",
+							"state":"Open",
+							"href":"?id=ticket&amp;table=sc_req_item&amp;sys_id=968495f3db943300961dff78bf961914",
+							"picture":"no_image.pngx"
+						},
+						{
+							"sys_id":"e9210aeedb58bb40961dff78bf9619d3",
+							"short_description":"Dell Precision 690",
+							"__table":"sc_req_item",
+							"delivery_date":"2019-03-24 21:52:05",
+							"stage":"Waiting for Approval",
+							"__page":"ticket",
+							"state":"Open",
+							"href":"?id=ticket&amp;table=sc_req_item&amp;sys_id=e9210aeedb58bb40961dff78bf9619d3",
+							"picture":"no_image.pngx"
+						}
+					],
+					"color":"#0071ce"
+				},
+				{
+					"short_description":"door won't close",
+					"sys_created_on_dv":"2019-03-16 16:42:33",
+					"sys_created_days_ago":13,
+					"__page":"ticket",
+					"columns":[
+						{
+							"name":"short_description",
+							"label":"Description",
+							"class":"col-md-6"
+						},
+						{
+							"name":"category",
+							"label":"Category",
+							"class":"col-md-3"
+						},
+						{
+							"name":"priority",
+							"label":"Priority",
+							"class":"col-md-3"
+						}
+					],
+					"active":false,
+					"sys_updated_on":"2019-03-19 21:00:05",
+					"sys_updated_on_dv":"2019-03-19 14:00:05",
+					"priority":"4 - Low",
+					"type":"facilities",
+					"sys_updated_days_ago":10,
+					"picture":"no_image.pngx",
+					"sys_id":"",
+					"number":"FCR0003004",
+					"type_dv":"Facilities Request",
+					"__table":"facilities_request",
+					"state_dv":"Closed Complete",
+					"sys_created_on":"2019-03-16 23:42:33",
+					"sortOrder":1553029205000,
+					"state":"3",
+					"href":"#",
+					"category":"Security",
+					"color":"#ffc220"
+				}
+			]
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>nr-tickets-change-list</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>RocketFuel Tickets Change List</name>
+        <option_schema>[{"displayValue":"Script Include","hint":"Optional. For overriding the default NewRocketAPI","name":"script_include","section":"Data","label":"Script Include","type":"reference","value":"sys_script_include","ed":{"reference":"sys_script_include"}},{"name":"show_debug","section":"other","default_value":"false","label":"Show debug","type":"boolean"},{"name":"enable_pagination","section":"Presentation","default_value":"false","label":"Enable pagination","type":"boolean"},{"name":"records_per_page","section":"Presentation","default_value":"12","label":"Records per page","type":"integer"},{"name":"method_name","section":"Data","default_value":"getItems","label":"Method name","type":"string"},&#13;
+{"name":"show_all_filter","section":"Behavior","default_value":"false","label":"Show All When No Filter Selected","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2018 - 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.template = options.template || options.u_template_dv || "nr-ticket-list-default-change.html";
+	options.enable_pagination = (options.enable_pagination == 'true');
+	options.records_per_page = options.records_per_page || 12;
+	options.method_name = options.method_name || "getItems";
+	options.empty_state_template = options.empty_state_template || "nr-ticket-list-empty-state-default-change.html";
+	options.show_all_filter  = (options.show_all_filter == 'true');
+
+	if (!input)
+		return;
+
+	options = input.options;
+	data.filters = getServerSideFilters(input.filters);
+	options.filters = getServerSideFilters(input.filters);
+gs.addErrorMessage(options.method_name+" - "+options.script_include)
+	// Set the Script Include
+	var api;
+	if (options.script_include) {
+		var siGR = new GlideRecord('sys_script_include');
+		if (siGR.get(options.script_include)) {
+			var api_name = siGR.getDisplayValue('api_name').split('.');
+			var scope = api_name[0];
+			var script_include = api_name[1];
+			api = new this[scope][script_include]();
+		}
+	} else {
+		api = new x_nero_rocketfuel.NewRocketAPI();
+	}
+
+	data.tickets = api[options.method_name](options);
+
+	function getServerSideFilters(filters) {
+		var response = {};
+		filters.forEach(function(filter) {
+			if (filter.server_side && filter.options) {
+				if (filter.type == "dropdown") {
+					filter.options.forEach(function(option) {
+						if (option.selected) {
+							response[filter.field] = option;							
+						}
+					});
+				} else {
+					response[filter.field] = [];
+					filter.options.forEach(function(option) {
+						if (option.selected) {
+							response[filter.field].push(option);
+						}
+					});
+				}
+			}
+		});
+		return response;
+	}
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>ssange1</sys_created_by>
+        <sys_created_on>2024-05-20 13:58:55</sys_created_on>
+        <sys_id>fe2bdb1d1b120e906499ebd1604bcbe7</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>RocketFuel Tickets Change List</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_fe2bdb1d1b120e906499ebd1604bcbe7</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-11-16 06:59:53</sys_updated_on>
+        <template><![CDATA[<div class="nr-ticket-list">
+
+  <div class="header-loader" ng-show="c.loading">
+    <div class="sp-loading-indicator">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+  </div>
+
+  <div ng-show="!c.loading">
+
+    <pre class="debug" ng-if="c.debug">{{c.data.tickets | json}}</pre>
+
+    <!-- empty state -->
+    <div ng-show="c.data.emptyStateDelay || c.data.tickets.length === 0 || filtered.length === 0" >
+      <div  ng-include="options.empty_state_template"></div>
+        
+    </div>
+
+    <div ng-repeat="ticket in c.data.tickets | filter: c.ticketFilter | filter:c.ticketOptions.search.q as filtered">
+      <div ng-if="ticket.isPaginated || !options.enable_pagination">
+        <div ng-include="options.template"></div>
+      </div>
+    </div>
+
+    <div ng-if="options.enable_pagination && filtered.length > 0">
+      <div class="m-t m-b nr-pagination" ng-if="c.numPages > 1">
+        <div class="btn-toolbar m-r pull-left">
+          <div class="btn-group">
+            <a ng-disabled="c.currentPage == 0" href="javascript:void(0)" ng-click="c.setPage(c.currentPage-1)" class="btn btn-default"><i class="fa fa-chevron-left"></i></a>
+          </div>
+          <div ng-if="c.numPages >= 2" class="btn-group hidden-xs">
+            <a ng-repeat="i in c.getNumber(c.numPages) track by $index" ng-click="c.setPage($index)" href="javascript:void(0)" ng-class="{active: ($index) == c.currentPage}" type="button" class="btn btn-default">{{$index + 1}}</a>
+          </div>
+          <div class="btn-group">
+            <a ng-disabled="c.currentPage >= filtered.length/c.pageSize - 1" href="javascript:void(0)" ng-click="c.setPage(c.currentPage+1)" class="btn btn-default"><i class="fa fa-chevron-right"></i></a>
+          </div>
+        </div>
+        <div class="m-t-xs panel-title">${Page} {{c.currentPage + 1}} ${of} {{ c.numPages }}</div>
+        <span class="clearfix"></span>
+      </div>
+    </div>
+
+  </div>
+
+  <style>
+    @-webkit-keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @-webkit-keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+  </style>
+
+</div>]]></template>
+    </sp_widget>
+</record_update>

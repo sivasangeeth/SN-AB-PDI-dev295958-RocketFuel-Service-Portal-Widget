@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_widget_dependency">
+    <m2m_sp_widget_dependency action="INSERT_OR_UPDATE">
+        <sp_dependency display_value="nrAnimatedCard">5550f3b9db27ab0027c59c76db961955</sp_dependency>
+        <sp_widget display_value="RocketFuel Popular Items">b1c6fc67db120300a719793ebf9619d5</sp_widget>
+        <sys_class_name>m2m_sp_widget_dependency</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-03-13 01:32:15</sys_created_on>
+        <sys_id>4d8371d7db803740961dff78bf96198e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>nrAnimatedCard.RocketFuel Popular Items</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>m2m_sp_widget_dependency_4d8371d7db803740961dff78bf96198e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-03-13 01:32:15</sys_updated_on>
+    </m2m_sp_widget_dependency>
+</record_update>

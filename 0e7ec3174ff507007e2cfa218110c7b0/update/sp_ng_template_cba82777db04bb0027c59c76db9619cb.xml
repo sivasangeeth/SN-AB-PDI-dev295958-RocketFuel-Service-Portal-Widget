@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-scripted-list-with-icons.html</id>
+        <sp_widget display_value="RocketFuel Scripted List">8a1f38bcdb9fdb40961dff78bf961983</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-03-14 23:22:21</sys_created_on>
+        <sys_id>cba82777db04bb0027c59c76db9619cb</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_name>nr-scripted-list-with-icons.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_cba82777db04bb0027c59c76db9619cb</sys_update_name>
+        <sys_updated_by>andrea.spaska</sys_updated_by>
+        <sys_updated_on>2021-11-10 19:10:44</sys_updated_on>
+        <template><![CDATA[<nr-panel class="nr-my-items {{::options.class_name}}"
+          data="data"
+          options="options"
+          color="{{::options.color}}"
+          title="{{::options.title}}"
+          glyph="{{::options.glyph}}"
+          controller="c">
+  
+  <div class="list-group with-icons">
+    <div class="list-group-item" ng-if="data.items.length == 0">
+      ${No items to display}
+    </div>
+    <a ng-href="{{::item.href}}" ng-repeat="item in data.items" class="list-group-item">
+      <span class="item-icon b" style="background-image: url('{{::item.picture}}')"></span>
+      <span class="item-title" ng-bind="::item.short_description"></span>
+      <span class="block text-muted">
+        <span class="pull-right"><sn-time-ago timestamp="item.sys_updated_on" /></span>
+        {{::item.number}}
+      </span>
+    </a>
+  </div>
+  
+  <div ng-if="::options.show_footer" class="panel-footer">
+    <a ng-if="::options.list_page" ng-href="?id={{::options.list_page}}" class="pull-right nr-see-all-link item-view-all">${See all}</a>
+    <span ng-if="::options.show_counts" class="item-message">{{data.counts.message}}</span>
+    &nbsp;
+  </div>
+      
+</nr-panel>
+]]></template>
+    </sp_ng_template>
+</record_update>

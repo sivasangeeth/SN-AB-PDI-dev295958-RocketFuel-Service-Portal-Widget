@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script/>
+        <controller_as>c</controller_as>
+        <css>$nr-stage-active-bg: #f7f7f7 !default;
+$nr-stage-active-text: $brand-primary !default;
+
+.wizard {
+
+  &amp;:before,
+  &amp;:after {
+    display: table;
+    line-height: 0;
+    content: "";
+    clear: both;
+  }
+
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none outside none;
+
+    li {
+      position: relative;
+      float: left;
+      height: 50px;
+      padding-left: 48px;
+      padding-right: 5px;
+      margin: 0;
+      cursor: default;
+      line-height: 1.2em;
+
+      .icon {
+        width: 20px;
+        height: 20px;
+        position: absolute;
+        left:22px;
+        top:15px;
+        background: transparent url("/images/heisenberg_icons/stage_icons/icon-empty-circle.png") no-repeat right top;
+      }
+
+      &amp;:first-child {
+        padding-left: 38px;
+        .icon {
+          left:13px;
+        }
+      }
+
+      &amp;.active {
+        background-color: $nr-stage-active-bg;
+        color: $nr-stage-active-text;
+        .chevron:before {
+          border-left: 15px solid $nr-stage-active-bg;
+        }
+      }
+
+      .step-title {
+        padding-top: 8px;
+        display: block;
+      }
+
+      .step-state {
+        display: block;
+      }
+
+      .chevron {
+        position: absolute;
+        top: 0;
+        right: -16px;
+        display: block;
+        border: 25px solid transparent;
+        border-right: 0;
+        border-left: 15px solid #ddd;
+        z-index: 1;
+        &amp;:before {
+          position: absolute;
+          top: -25px;
+          right: 1px;
+          display: block;
+          border: 25px solid transparent;
+          border-right: 0;
+          border-left: 15px solid #fff;
+          content: "";
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 767px) { 
+  .wizard {
+    ul {
+      li {
+        padding-left: 40px;
+        width: 100%;
+        border-top: 1px solid #ddd;
+        .icon {
+          left:10px;
+        }
+        .chevron {
+          display:none;
+        }
+      }
+      li:nth-child(1) {
+        border-top: none;
+      }
+    }
+  }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+	"data": {
+		"sys_id": "00e0ef563dbb9a71c2",
+		"stages": [{
+			"displayValue": "Waiting for Approval (Request Approved (Approved))",
+			"id": "null",
+			"image": "icon-check-circle.png",
+			"label": "Request Approved (Approved)",
+			"selected": true,
+			"title": "Waiting for Approval",
+			"value": "request_approved"
+		  },
+			{
+			"displayValue": "Completed (Completed (Pending - has not started))",
+			 "id": null,
+			 "image": "icon-empty-circle.png",
+			 "label": "Completed (Pending - has not started)",
+			  "selected": false,
+			  "title": "Completed",
+				"value": "complete"
+			}]
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>nr-ritm-stages</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel RITM Stages</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//
+//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2017 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+//
+
+(function() {
+
+	var gr = $sp.getRecord();
+	if (gr == null || !gr.isValid())
+		return;
+
+	data.sys_id = gr.getUniqueValue();
+
+	data.stages = [];
+	
+	stageWidget = $sp.getWidget("request_item_workflow_stages", {req_item_id: data.sys_id, onload_expand_request_item_stages: "true"});
+	data.stages = stageWidget.data.choiceList;
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>fred.luddy</sys_created_by>
+        <sys_created_on>2018-11-16 22:56:53</sys_created_on>
+        <sys_id>8687b331db35ab00961dff78bf96194b</sys_id>
+        <sys_mod_count>11</sys_mod_count>
+        <sys_name>RocketFuel RITM Stages</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_8687b331db35ab00961dff78bf96194b</sys_update_name>
+        <sys_updated_by>nick.wright</sys_updated_by>
+        <sys_updated_on>2020-10-08 22:26:57</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-default wizard" ng-if="data.stages.length > 1">
+  <div class="wizard">
+    <ul class="steps">
+      <li ng-repeat="step in data.stages" ng-class="{active: step.selected}">
+        <span class="icon" style="background-image: url(/images/heisenberg_icons/stage_icons/{{step.image}})"></span>
+        <span class="step-title">{{step.title}}</span>
+        <span class="step-state text-xs text-muted">{{step.displayValue.substring(step.displayValue.lastIndexOf('(') + 1, step.displayValue.lastIndexOf(')'))}}</span>
+        <span class="chevron"></span>
+      </li>
+    </ul>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

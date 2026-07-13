@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_angular_provider">
+    <sp_angular_provider action="INSERT_OR_UPDATE">
+        <name>nrLoadTemplate</name>
+        <script><![CDATA[function ($templateCache, $compile) {
+	return {
+		link: function (scope, el, attrs) {
+			var html = $templateCache.get(attrs.nrLoadTemplate);
+			if (!!html) {
+				var content = $compile(html)(scope);
+				el.replaceWith(content);
+			}
+		}
+	};
+}
+]]></script>
+        <sys_class_name>sp_angular_provider</sys_class_name>
+        <sys_created_by>cb</sys_created_by>
+        <sys_created_on>2018-04-09 20:45:41</sys_created_on>
+        <sys_id>500fc53adb511300f50771efbf961944</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>nrLoadTemplate</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_angular_provider_500fc53adb511300f50771efbf961944</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2018-07-27 19:21:50</sys_updated_on>
+        <type>directive</type>
+    </sp_angular_provider>
+</record_update>

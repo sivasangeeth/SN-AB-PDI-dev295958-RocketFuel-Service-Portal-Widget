@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($scope, $location, spUtil) {
+	var c = this;
+
+	c.viewReq = function(req){
+		$location.url(req);
+	};
+
+	c.getNumber = function(num) {
+		return new Array(num);
+	};
+
+	c.mathMin = function(v1,v2) {
+		return Math.min(v1,v2);
+	};
+
+	function getData(updateUrl) {
+		var f = $scope.data;
+		spUtil.update($scope).then(function(data) {
+			f.view = data.view;
+		});
+	}
+	
+	c.setPageNum = function(num) {
+		$scope.data.p = num;
+		getData(true);
+	};
+
+	// Makes Widget Async
+	$scope.data = $scope.options;
+	$scope.loadingData = true;
+	$scope.server.get({action: ''}).then(function(r) {
+		$scope.data = r.data;
+		$scope.loadingData = false;
+	});
+		
+	spUtil.recordWatch($scope, $scope.data.table, 'opened_by=' + c.data.user);
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.panel-body {
+  overflow: auto;
+  padding: 0px;
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.my-items-heading, .my-items-total {
+  padding: 8px;
+}
+
+.text-normal {
+  font-weight: normal;
+}
+
+th {
+  vertical-align: top;
+}
+
+table.items-table.items-col-header {
+
+  th {
+    border-right: 1px solid #ddd;
+  }
+}
+
+table.items-table {
+  width: 100%;
+  border: 0px solid transparent;
+
+  th {
+    padding: 8px;
+  }
+
+  td, th {
+    vertical-align: top;
+    text-align: center;
+  }
+
+  td:first-child,
+  th:first-child {
+    text-align: left;
+  }
+
+}
+
+.sc-cat-item {
+  position: relative;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 56px;
+
+  img {
+    position: absolute;
+    left: 8px;
+    width:20px;
+  }
+}
+
+.th-title {
+  display: table-cell;
+}
+
+tr &gt; th.th-title:last-child {
+	border: 0 !important;
+}
+
+.b-n {
+	border: none !important;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-request-list</id>
+        <internal>false</internal>
+        <link/>
+        <name>[Deprecated] RocketFuel My Items Request</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[(function() {
+	data.user = gs.getUserID();
+	
+	if (!input) // asynch load list
+		return;
+
+	data.filter = options.filter || input.filter;
+	optCopy(['page','table','p','filter','fields', 'keywords', 'view']);
+	optCopy(['relationship_id', 'apply_to', 'apply_to_sys_id', 'window_size']);
+
+	data.view = data.view || 'mobile';
+	data.p = data.p || $sp.getValue('p') || 1;
+	data.p = parseInt(data.p);
+	data.page_index = data.p - 1;
+	data.show_new = data.show_new || options.show_new;
+	var windowSize = data.window_size || $sp.getValue('maximum_entries') || 20;
+	windowSize = parseInt(windowSize);
+	if (isNaN(windowSize) || windowSize < 1)
+		windowSize = 20;
+	data.window_size = windowSize;
+
+	var requestGR = new GlideRecordSecure('sc_request'); // does ACL checking for us
+	requestGR.addEncodedQuery(data.filter);
+	requestGR.orderByDesc('sys_created_on');
+
+	data.window_start = data.page_index * data.window_size;
+	data.window_end = (data.page_index + 1) * data.window_size;
+
+	requestGR.chooseWindow(data.window_start, data.window_end);
+	requestGR.query();
+
+	data.row_count = requestGR.getRowCount();
+	data.num_pages = Math.ceil(data.row_count / data.window_size);
+	data.column_labels = {};
+	data.list = [];
+ 
+	while (requestGR.next()) {
+		var record = {};
+		$sp.getRecordValues(record,requestGR,'sys_id,number,sys_created_on');
+		record.url = '?id=' + data.page + '&table=' + data.table + '&sys_id=' + requestGR.getUniqueValue() + '&view=' + data.view;
+		var reqItems = [];
+		var ritm = new GlideRecord("sc_req_item");
+		ritm.addQuery("request", requestGR.getUniqueValue());
+		ritm.query();
+
+		var ritmCount = ritm.getRowCount();
+		while(ritm.next()){
+			var reqItem = {};
+			reqItem.fields = [];
+			$sp.getRecordValues(reqItem,ritm,'cat_item,short_description,quantity,sys_id,number,stage');
+			reqItem.price = ritm.cat_item.price.getDisplayValue();
+			reqItem.image = ritm.cat_item.picture.getDisplayValue();
+			reqItem.stage_dv = ritm.stage.getDisplayValue();
+			if(!ritm.due_date.nil())
+				reqItem.due_date = new GlideDateTime(ritm.due_date).getDate().toString();
+			
+			reqItems.push(reqItem);
+			record.items = reqItems;
+		}
+
+		data.list.push(record);
+
+	}
+
+	// copy to data from input or options
+	function optCopy(names) {
+		names.forEach(function(name) {
+			data[name] = input[name] || options[name];
+		});
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-24 00:44:40</sys_created_on>
+        <sys_id>18b33434db0a430046ad5200cf961973</sys_id>
+        <sys_mod_count>92</sys_mod_count>
+        <sys_name>[Deprecated] RocketFuel My Items Request</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_18b33434db0a430046ad5200cf961973</sys_update_name>
+        <sys_updated_by>david.hadwin</sys_updated_by>
+        <sys_updated_on>2021-08-04 18:57:15</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-default">
+
+  <div class="panel-body">
+
+    <div class="m-l m-r m-t alert alert-info" ng-if="loadingData">
+      <fa name="spinner" spin="true"></fa> ${Loading data}...
+    </div>
+
+    <div class="alert alert-info" ng-if="!data.row_count && !loadingData">
+      ${No records in <span ng-if="data.filter">using that filter</span>}
+    </div>
+
+    <table ng-if="!loadingData && data.row_count" class="table m-n table-striped table-responsive b-n">
+      <thead>
+        <tr>
+          <th style="padding: 0" class="b-n">
+            <table class="items-table items-col-header">
+              <tr>
+                <th width="40%" class="th-title">${Request}</th>
+                <th width="30%" class="th-title">${Stage}</th>
+                <th width="5%" class="th-title">${QTY}</th>
+                <th width="25%" class="th-title">${Delivery Date}</th>
+              </tr>
+            </table>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="request in data.list" class="pointer" ng-click="c.viewReq(request.url)">
+          <td>
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th colspan="4">
+                    <span class="req-number">{{request.number}}</span>
+                    <span class="req-created text-normal m-l-xs"> - <sn-day-ago class="m-l-xs" date="request.sys_created_on"></sn-day-ago></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-if="!request.items">
+                  <td colspan="4"><span class="col-md-12">${There are no items to list for this request.}</span></td>
+                </tr>
+                <tr ng-repeat="ritm in request.items">
+                  <td width="40%"> 
+                    <div class="sc-cat-item">
+                      <img ng-src="{{ritm.image}}" width="20">
+                      <span class="item-description">{{ritm.short_description}}</span>
+                    </div>
+                  </td>
+                  <td width="30%"><span ng-class="ritm.stage == 'completed' ? 'label-success' : 'label-primary'" class="label">{{ritm.stage_dv}}</span></td>
+                  <td width="5%">{{ritm.quantity}}</td>
+                  <td width="25%">{{ritm.due_date}}</td>
+                </tr>
+              </tbody>
+            </table>
+
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <div class="panel-footer" ng-hide="::options.hide_footer" ng-if="data.row_count">
+    <div class="btn-toolbar m-r pull-left">
+      <div class="btn-group">
+        <a ng-disabled="data.p == 1" href="javascript:void(0)" ng-click="c.setPageNum(data.p - 1)" class="btn btn-default"  aria-label="${Previous page}"><i class="fa fa-chevron-left"></i></a>
+      </div>
+      <div ng-if="data.num_pages > 1 && data.num_pages < 20" class="btn-group">
+        <a ng-repeat="i in c.getNumber(data.num_pages) track by $index" ng-click="c.setPageNum($index + 1)" href="javascript:void(0)" ng-class="{active: ($index + 1) == data.p}" type="button" class="btn btn-default" aria-label="${Page} {{$index + 1}}">{{$index + 1}}</a>
+      </div>
+      <div class="btn-group">
+        <a ng-disabled="data.p == data.num_pages" href="javascript:void(0)" ng-click="c.setPageNum(data.p + 1)" class="btn btn-default" aria-label="${Next page}"><i class="fa fa-chevron-right"></i></a>
+      </div>
+    </div>
+    <div class="m-t-xs panel-title">${Rows {{data.window_start + 1}} - {{ c.mathMin(data.window_end,data.row_count) }} of {{data.row_count}}}</div>
+
+    <span class="clearfix"></span>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-scripted-list-bookmark-default.html</id>
+        <sp_widget display_value="RocketFuel Scripted List">8a1f38bcdb9fdb40961dff78bf961983</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>aliff.macapinlac</sys_created_by>
+        <sys_created_on>2021-05-13 20:55:52</sys_created_on>
+        <sys_id>87d8e0e21b4cb0104ea50e55cc4bcb25</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>nr-scripted-list-bookmark-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_87d8e0e21b4cb0104ea50e55cc4bcb25</sys_update_name>
+        <sys_updated_by>andrea.spaska</sys_updated_by>
+        <sys_updated_on>2021-11-10 19:09:48</sys_updated_on>
+        <template><![CDATA[<nr-panel class="nr-my-items favorites-list {{::options.class_name}}"
+          data="data"
+          options="options"
+          color="{{::options.color}}"
+          title="{{::options.title}}"
+          glyph="{{::options.glyph}}"
+          controller="c">
+  <div class="list-group" ng-if="!data.items.length">
+    <div ng-if="!data.items.length" class="list-group-item ng-scope">
+      ${No favorites found} 
+    </div>
+  </div>
+  <div class="list-group" ng-if="data.items.length > 0">
+    <span class="list-group-item" ng-repeat="item in data.items | orderBy: '-count' | filter: c.filterText">
+      <div class="media">
+        <div class="media-left">
+          <div class="bookmark-container">
+            <nr-bookmark-btn
+              record-id="{{::item.id}}"
+              active-state="fa fa-heart"
+              empty-state="fa fa-heart"
+              order="2"
+              template-url="nr-bookmark-icon-scripted-list.html"
+              record-table="{{::item.t}}"
+              record-title="{{::item.n}}"
+              controller="c">
+            </nr-bookmark-btn>
+        </div>
+          
+        </div>
+        <div class="media-body">
+          <span class="pull-left">
+            <a href="?id={{item.t}}&sys_id={{item.id}}">
+              <h4 class="media-heading">{{::item.n}}</h4>
+            </a>
+          </span>
+        </div>
+      </div>
+    </span>
+  </div>
+  <div class="panel-footer" ng-if="options.list_page">
+    <div class="text-right">
+      <a  class="nr-see-all-link" href="?id=nr_favorites">${See all}</a>
+    </div>
+  </div>
+</nr-panel>]]></template>
+    </sp_ng_template>
+</record_update>

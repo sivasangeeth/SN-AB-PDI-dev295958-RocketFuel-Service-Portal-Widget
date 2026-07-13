@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, $rootScope, spUtil, $uibModal, $location, i18n, spModal) {
+	/* widget controller */
+	var c = this;
+	c.list = [];
+	c.filteredList = []; 
+	c.numSelected = 0;
+	c.numTotal = 0;
+	c.loading = false;
+	c.approvalsSelectedMessage = "";
+
+	$scope.$on("nrTicketsListLoaded", function(e, list) { 
+		console.log('12 -Batch Approval -'+JSON.stringify(list));
+		
+		c.list = list;
+	});
+
+	$scope.$on("nrTicketClicked", function(e, record) { 
+		if (c.options.details_modal == 'true') {
+			if (!c.isModalOpen) {
+				c.openDetailsModal(record);	
+			}
+		} else {
+			$location.url('?id=approval&table=sysapproval_approver&sys_id=' + record.sys_id);
+		}
+	});
+
+	c.toggleCheckboxes = function() {
+		if (c.numSelected > 0) {
+			c.setSelected(false);
+		} else {
+			c.setSelected(true);
+		}
+	};
+
+	c.setSelected = function(value) {
+		c.list.forEach(function(ticket) {
+			if (ticket.state != "requested")
+				return;
+
+			ticket.selected = value;
+		});
+	};
+
+	c.updateApproval = function(state, record, comments) {
+		if(typeof comments != 'string')
+			comments = undefined;
+		if(c.modalConfirmInstance)
+			c.closeConfirmModal();
+
+		c.loading = true;
+		var approvals = record ? [record] : c.filteredList;
+		var payload = {
+			"approvals": approvals,
+			"state": state,
+			"comments": comments
+		};
+		c.server.get(payload).then(function() {
+			$rootScope.$broadcast("nrLoadTicketsList");
+			c.closeDetailsModal();
+			c.loading = false;
+		});
+	};
+
+	$scope.$watch('c.list', function(newVal) {
+		c.numTotal = c.list.length;
+		c.filteredList = _.filter(c.list, {selected: true});
+		c.numSelected = c.filteredList.length;
+		c.approvalsSelectedMessage = c.numSelected >1 ? c.data.multipleApprovalMessage : c.data.singleApprovalMessage;
+	}, true);
+
+	c.openDetailsModal = function(record) {
+		c.isModalOpen = true;
+		var parms = {
+			table: record.record_table,
+			sys_id: record.record_sys_id,
+			template: c.options.record_template
+		};
+		$scope.record = record;
+		spUtil.get('nr-approval-record', parms).then(function(widget) {
+			$scope.approvalDetailsWidget = widget;
+			c.modalDetailsInstance = $uibModal.open({
+				templateUrl: c.options.approval_modal_template,
+				scope: $scope,
+				closed: c.closeTicketModal()
+			});
+		});
+
+	};
+	
+	c.closeTicketModal = function(){
+		c.isModalOpen = false;
+	}
+
+	c.openConfirmModal = function(state, record) {
+		$scope.state = state;
+		$scope.record = record;
+		c.comment = undefined;
+
+		if (!record)
+			c.msg = c.numSelected + " ${record(s)}";
+		else
+			c.msg = record.record_number;
+
+		c.modalConfirmInstance = $uibModal.open({
+			templateUrl: 'nr-confirmation-modal.html',
+			windowClass: 'notif-pref-modal',
+			scope: $scope
+		});
+	}
+
+	c.closeDetailsModal = function() {
+		c.modalDetailsInstance.close();
+	};
+
+	c.closeConfirmModal = function() {
+		c.modalConfirmInstance.close();
+	}
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.dropdown {&#13;
+  display: inline-block;&#13;
+  border: 1px solid transparent;&#13;
+  padding: 4px 8px;&#13;
+  border-radius: 4px;&#13;
+}&#13;
+&#13;
+.dropdown.open {&#13;
+  background-color: #f5f5f5;&#13;
+  border: 1px solid #ddd;&#13;
+}&#13;
+&#13;
+.debug {&#13;
+  max-height: 300px;&#13;
+  overflow: scroll;&#13;
+}&#13;
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-batch-approvals</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) { 
+
+ }]]></link>
+        <name>RocketFuel Batch Approvals</name>
+        <option_schema>[{"name":"details_modal","section":"Behavior","default_value":"true","label":"View details in modal","type":"boolean","choices":""},{"name":"require_reject_comment","section":"Behavior","default_value":"true","label":"Require reject comment","type":"boolean"},{"name":"enable_approval_comment","section":"Behavior","default_value":"true","label":"Enable approval comment","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2020 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+    options.require_reject_comment = options.require_reject_comment == 'true';
+    options.enable_approval_comment = options.enable_approval_comment == 'true';
+    data.singleApprovalMessage = gs.getMessage("Approval selected");
+    data.multipleApprovalMessage = gs.getMessage("Approvals selected");
+    options.approval_modal_template = options.approval_modal_template || 'approval-details.html';
+    options.record_template = options.record_template || 'nr-approval-record-default.html';
+
+    if (!input)
+        return;
+    var count = 0,
+        count1 = 0,
+        ritm = '';
+    if (input.state && input.approvals) {
+
+        input.approvals.forEach(function(approval) {
+            var approvalGR = new GlideRecord("sysapproval_approver");
+            if (approvalGR.get(approval.sys_id)) {
+                //	gs.addErrorMessage(input.state+" - "+approval.sys_id)
+                if (input.state == 'approved') {
+                    var allRecordsValid = new global.validateContactApproval().approvals(approvalGR.sysapproval.sys_id.toString());
+
+                    if (!allRecordsValid.allRecordsValid) {
+
+                        gs.addErrorMessage('Please update the missing information for the applications listed in the ' + approvalGR.sysapproval.number + ': ' + allRecordsValid.data);
+                        count++;
+                        return;
+                    }
+                }
+                approvalGR.setValue('state', input.state);
+                if (input.comments) {
+                    approvalGR.comments = input.comments;
+                }
+                count1++;
+                ritm += approvalGR.sysapproval.number + ',';
+                approvalGR.update();
+            } else {
+                gs.addErrorMessage("Approval: " + approval.sys_id + "Not Found!");
+                return;
+            }
+        });
+        if (count1 > 0)
+            gs.addInfoMessage("Successfully " + input.state + " for " + ritm.slice(0, -1) + ".");
+    }
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>ryan.wilson</sys_created_by>
+        <sys_created_on>2020-07-08 20:31:34</sys_created_on>
+        <sys_id>e2df49cbdbb9105002ef1681399619bd</sys_id>
+        <sys_mod_count>161</sys_mod_count>
+        <sys_name>RocketFuel Batch Approvals</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_e2df49cbdbb9105002ef1681399619bd</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-11-16 06:55:47</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-default panel-body nr-batch-approval">
+  <div class="dropdown">
+    <span ng-class="{ 'fa-check-square': c.numSelected == c.numTotal && c.numTotal != 0, 'fa-minus-square': c.numSelected > 0 && c.numSelected < c.numTotal }" class="fa fa-lg fa-square-o" ng-click="c.toggleCheckboxes()" aria-label="${Toggle Select All}"></span> {{c.hasSelected}}
+    <span data-toggle="dropdown" class="padder-xs fa fa-caret-down"></span>
+    <ul class="dropdown-menu" aria-labelledby="dLabel">
+      <li><a ng-click="c.setSelected(true)" href="">${All}</a></li>
+      <li><a ng-click="c.setSelected(false)" href="">${None}</a></li>
+    </ul>
+    <span ng-if="c.numSelected > 0"class="approvals-selected-message">{{c.numSelected}} {{c.approvalsSelectedMessage}}</span>
+  </div>
+  <div class="pull-right">
+    <a href="" ng-disabled="!c.numSelected" ng-click="c.openConfirmModal('rejected')" class="btn btn-danger">${Reject}</a>
+    <a href="" ng-disabled="!c.numSelected" ng-click="c.openConfirmModal('approved')" class="btn btn-success">${Approve}</a>
+  </div>
+</div>]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>e2df49cbdbb9105002ef1681399619bd</id>
+        <sys_created_by>ssange1</sys_created_by>
+        <sys_created_on>2025-09-29 03:44:24</sys_created_on>
+        <sys_id>beaca4d9935cba18e006fc821903d65d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-09-29 03:44:24</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

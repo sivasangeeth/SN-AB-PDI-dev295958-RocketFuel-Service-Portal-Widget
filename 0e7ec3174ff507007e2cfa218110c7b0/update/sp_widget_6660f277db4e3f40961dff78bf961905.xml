@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, $rootScope, spUtil, $timeout, $window) {
+
+	var c = this;
+	c.submitting = false;
+	c.nextSection = false;
+
+	// get sc_cat_item and g_form instance
+	var g_form;
+	$scope.$on('spModel.gForm.initialized', function(e, gFormInstance){
+		if (gFormInstance.getSysId() != -1 && gFormInstance.getSysId() != c.getItemId())
+			return;
+		g_form = gFormInstance;
+		showSection();
+
+		// Prevent early submission
+		var childScope = getChildScope($scope);
+		g_form.$private.events.on('submitted', function(){
+			if (c.current+1 < c.sections.length) {
+				childScope.submitting = false;
+			}
+		});
+
+		childScope.$on('$sp.service_catalog.form_submit_failed', function() {
+			hasMandatory = childScope.hasMandatory(childScope.c.mandatory);
+			if (hasMandatory) {
+				childScope.data.sc_cat_item.item_action = undefined;
+				childScope.submitting = false;
+			}
+		});
+
+		// Event is called when a section has been validated
+		// Redirects the user from section to section
+		g_form.$private.events.on('submitted', function(){
+			if (Number.isInteger(c.nextSection) && c.nextSection <= c.sections.length) {
+				c.current = c.nextSection;
+				showSection();
+			}
+			c.nextSection = false;
+		});
+
+	});
+
+	c.getItemId = function () {
+		return $scope.data.sys_id || -1;
+	};
+
+	c.sections = getSections();
+	c.current = 0;
+
+	c.prev = function() {
+		if (c.current > 0) {
+			c.nextSection = c.current - 1;
+			validateForm();
+		}
+	};
+
+	c.next = function() {
+		if (c.current + 1 < c.sections.length) {
+			c.nextSection = c.current + 1;
+			validateForm();
+		}
+	};
+
+	c.goToSection = function(num) {
+		if (!c.submitting && (c.sections[num].active)) {
+			c.nextSection = num;
+			validateForm()						 
+		}
+	};
+
+	function validateForm() {
+		g_form.$private.userState.setRunningAction("submit");
+		g_form.$private.validateForm();
+	}
+
+	function showSection() {
+		var show, section;
+		for (var i in c.sections) {
+			section = c.sections[i];
+			show = (c.current == i) ? true : false;
+			setSectionDisplay(section, show);
+		}
+	}
+
+	function canProceed(section) {
+		var complete = true;
+		section.mandatory_fields.forEach(function(field){
+			var obj = getField(field);
+			var man = obj.mandatory_filled();
+			if (!man)
+				complete = false;
+		});
+		return complete;
+	}
+
+	function setSectionDisplay(section, bool) {
+		setMandatory(section, bool);
+		if (section.is_named_section) {
+			g_form.setDisplay(section.name, bool);
+		} else {
+			section.fields.forEach(function(field){
+				g_form.setDisplay(field.name, bool);
+			})
+		}
+		if (bool)
+			section.active = true;
+	}
+
+	function setMandatory(section, bool) {
+		if (section.mandatory_fields) {
+			section.mandatory_fields.forEach(function(field) {
+				g_form.setMandatory(field, bool);
+			});
+		}
+	}
+
+	function getSections() {
+		var response = [], obj;
+		var sections = c.data.sc_cat_item._sections;
+		sections.forEach(function(section) {
+			if (section.name) {
+				obj = {
+					"name": section.name,
+					"caption": section.caption,
+					"is_named_section": true,
+					"mandatory_fields" : getMandatoryFields(section)
+				};
+				response.push(obj);
+			}
+			else {
+				var fields = getFields(section);
+				if (fields.length) {
+					obj = {
+						"name": fields[0].name,
+						"caption": fields[0].label,
+						"mandatory_fields" : getMandatoryFields(section),
+						"is_named_section": false,
+						"fields": fields
+					};
+					response.push(obj);
+				}
+			}
+
+		});
+		if (response.length > 0)
+			response[0].active = true;
+		return response;
+	}
+
+	function getMandatoryFields(section) {
+		var response = [];
+		if (section.columns) {
+			section.columns.forEach(function(column) {
+				if (column.fields) {
+					column.fields.forEach(function(field) {
+						if (field.name) {
+							var field_obj = getField(field.name);
+							if (field_obj.mandatory) {
+								response.push(field.name);
+							}
+						}
+					});
+				}
+			});
+		}
+		return response;
+	}
+
+	function getFields(section) {
+		var response = [];
+		if (section.columns) {
+			section.columns.forEach(function(column) {
+				if (column.fields) {
+					column.fields.forEach(function(field) {
+						if (field.name) {
+							var field_obj = getField(field.name);
+							response.push(field_obj);
+						}
+					});
+				}
+			});
+		}
+		return response;
+	}
+
+	function getField(field) {
+		if (c.data.sc_cat_item._fields[field])
+			return c.data.sc_cat_item._fields[field];
+	}
+
+	function getChildScope(child) {
+		if (child.triggerOnSubmit) {
+			return child;
+		} else {
+			if (child.$$childHead){
+				return getChildScope(child.$$childHead);
+			} else { 
+				//console.warn('Was not able to find parent widget');
+			}
+		}
+	}
+
+	// API for Catalog Client Scripts
+	$window.scWizard = {
+		getCurrentSection: function() {
+			return c.current;
+		},
+		getNumberOfSections: function() {
+			return c.sections.length;
+		},
+		isLastSection: function() {
+			return c.current + 1 >= c.sections.length;
+		}
+	}
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-wizard-step-inactive: $text-muted !default;
+$nr-wizard-step-active: $text-color !default;
+$nr-wizard-step-current: $brand-success !default;
+
+/* Container Panel */
+.wizard-panel {
+
+  margin:0px; 
+  padding:0px;
+
+  legend.h4 {
+    display: none;
+  }
+
+  .align-right {
+    text-align: right;
+  }
+
+  .align-center {
+    text-align: center;
+  }
+
+  .row.no-gutters,
+  #sc_cat_item &gt; .row {
+    margin-right: 0;
+    margin-left: 0;
+  }
+  .row.no-gutters &gt; [class^="col-"],
+  .row.no-gutters &gt; [class*=" col-"],
+  #sc_cat_item &gt; .row &gt; [class^="col-"],
+  #sc_cat_item &gt; .row &gt; [class*=" col-"]{
+    padding-right: 0;
+    padding-left: 0;
+  } 
+}
+
+/* Side Panel */
+.wizard-side-panel {
+  background-color: $panel-default-heading-bg;
+  border-right: 1px solid $panel-default-border;
+  margin-right: -1px;
+}
+
+.wizard-step-current {
+  color: $brand-success;
+}
+
+.wizard-steps {
+
+  padding-left: 0;
+  list-style: none;
+  margin: 0px;
+
+  .wizard-step {
+    margin-bottom: 15px;
+    .wizard-step-count,
+    .wizard-step-caption {
+      color: $nr-wizard-step-inactive;
+    }
+  }
+
+  .wizard-step.active {
+    .wizard-step-count,
+    .wizard-step-caption {
+      color: $nr-wizard-step-active;
+    }
+    .wizard-step-count-num {
+      color: #fff;
+    }
+  }
+
+  .wizard-step.current {
+    .wizard-step-count,
+    .wizard-step-caption {
+      color: $nr-wizard-step-current;
+      font-weight: bold;
+    }
+    .wizard-step-count-num {
+      color: #fff;
+    }
+  }
+
+}
+
+/* The Embedded Widget */
+.wizard-widget {
+  .item-header,
+  [ng-if="c.showAttachments()"],
+  .wrapper-md.row.b-b.no-margin,
+  .alert.alert-info
+  {
+    display:none;
+  }
+  &amp;.wizard-show-heading .wrapper-md.row.b-b.no-margin {
+    display:block;
+  }
+  #catItemTop &gt; .panel,
+  .right-side-cart .panel {
+    border: 0px solid transparent;
+    border-radius: 0px;
+    box-shadow: none;
+    margin-bottom: 0px;
+  }
+  .inline-cart,
+  .right-side-cart {
+    min-height: 75px;
+  }
+}
+
+.wizard-show-next {
+  .inline-cart * {
+    display: none;
+  }
+  .right-side-cart * {
+    display: none;
+  }
+}
+
+/* Controls */
+.wizard-controls {
+  float: left;
+  width:100%;
+  margin-top:-75px;
+  button {
+    z-index: 99999;
+    cursor: pointer;
+  }
+}
+
+@media only screen and (max-width : 992px) {
+  .wizard-controls {
+    margin-top: -40px;
+    button {
+      float: none;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+  }
+  .wizard-show-next .wizard-controls {
+    margin-top: -75px !important;
+  }
+  .right-side-cart {
+    .form-group {
+      margin-bottom: 0px;
+    }
+    button {
+      margin-bottom: 10px;
+    }
+  }
+}
+@media only screen and (max-width : 767px) {
+  .wizard-side-panel {
+    border-bottom: 1px solid $panel-default-border;
+  }
+  .wizard-steps {
+    text-align: center;
+  }
+  .wizard-step {
+    margin-bottom: 0px !important;
+    display: inline-block;
+    .wizard-step-caption {
+      display: none;
+    }
+  }
+}
+
+@media only screen and (min-width : 768px) {
+  .wizard-body-panel {
+    border-left: 1px solid $panel-default-border;
+  }
+  .wizard-flex-row {
+    display: -ms-flexbox;
+    display: -moz-flex;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -ms-flex-flow: row nowrap;
+    -moz-flex-flow: row nowrap;
+    -webkit-flex-flow: row nowrap;
+    flex-flow: row nowrap;
+  }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-sc-wizard</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel SC Wizard</name>
+        <option_schema>[{"name":"show_heading","section":"Presentation","default_value":"true","label":"Show heading","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 - 2020 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {  
+
+	options.show_heading = (options.show_heading == 'true');
+
+	data.sys_id = $sp.getParameter('sys_id');
+	data.widget = $sp.getWidget('widget-sc-cat-item-v2', {"display_cart_on_right": false});
+	data.sc_cat_item = data.widget.data.sc_cat_item;
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-06-22 05:20:51</sys_created_on>
+        <sys_id>6660f277db4e3f40961dff78bf961905</sys_id>
+        <sys_mod_count>136</sys_mod_count>
+        <sys_name>RocketFuel SC Wizard</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_6660f277db4e3f40961dff78bf961905</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2020-10-25 21:32:24</sys_updated_on>
+        <template><![CDATA[<div class="wizard-panel panel panel-default" ng-if="c.sections.length > 1">
+  <div ng-if="options.show_heading" class="wrapper-md b-b break-word item-header">
+    <h1 class="h2 m-t-none m-b-sm font-thin" ng-if="::data.sc_cat_item.name">{{::data.sc_cat_item.name}}</h1>
+    <div class="text-muted sc-cat-item-short-description" ng-if="::data.sc_cat_item.short_description">{{::data.sc_cat_item.short_description}}</div>
+  </div>
+  <div class="row wizard-flex-row no-gutters">
+    <div class="col-sm-3 wizard-side-panel">
+      <div class="wrapper-md">
+        <ul class="wizard-steps">
+          <li class="wizard-step" ng-repeat="section in c.sections" ng-class="{'current': c.current == $index, 'active': section.active}">
+            <span class="wizard-step-count fa-stack m-r-xs">
+              <i ng-if="!section.active" class="fa fa-circle-thin fa-stack-2x"></i>
+              <i ng-if="section.active" class="fa fa-circle fa-stack-2x"></i>
+              <strong class="wizard-step-count-num fa-stack-1x">{{$index + 1}}</strong>
+            </span>
+            <a class="wizard-step-caption" href ng-click="c.goToSection($index)" ng-if="section.active">{{section.caption}}</a>
+            <span class="wizard-step-caption" ng-if="!section.active">{{section.caption}}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-sm-9">
+      <div class="wizard-body-panel" ng-class="{'wizard-show-next': c.current+1 < c.sections.length}">
+
+        <div class="wizard-widget" ng-class="{'wizard-show-heading': c.current==0}">
+          <sp-widget widget="data.widget"></sp-widget>
+        </div>
+
+        <div class="wizard-controls wrapper-md">
+          <div class="row no-gutters">
+
+            <div class="col-xs-12 col-md-4 align-right col-md-push-8">
+              <button name="next" ng-if="c.current+1 < c.sections.length" ng-click="c.next()" class="pull-right btn btn-primary">
+                <span>${Next}</span>
+                <i class="fa fa-chevron-right m-l-xs"></i>
+              </button>
+            </div>
+
+            <div class="col-xs-12 col-md-4 col-md-pull-4">
+              <button name="prev" ng-disabled="!c.current > 0 || c.submitting" ng-click="c.prev()" class="pull-left btn btn-default">
+                <i class="fa fa-chevron-left m-r-xs"></i>
+                <span>${Prev}</span>
+              </button>
+            </div>
+
+            <div class="col-xs-12 col-md-4 col-md-pull-4 align-center">
+              <span>${Step} {{c.current+1}} of {{c.sections.length || 1}}</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div ng-if="c.sections.length <= 1">
+  <widget id="widget-sc-cat-item-v2"></widget>
+</div>]]></template>
+    </sp_widget>
+</record_update>

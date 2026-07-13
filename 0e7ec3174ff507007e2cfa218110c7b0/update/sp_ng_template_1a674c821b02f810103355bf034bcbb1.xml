@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-my-assets-default.html</id>
+        <sp_widget display_value="RocketFuel My Account - Assets">1e2464030fc203006034943be1050e43</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>dwaine.best</sys_created_by>
+        <sys_created_on>2021-08-19 15:17:50</sys_created_on>
+        <sys_id>1a674c821b02f810103355bf034bcbb1</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>nr-my-assets-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_1a674c821b02f810103355bf034bcbb1</sys_update_name>
+        <sys_updated_by>dwaine.best</sys_updated_by>
+        <sys_updated_on>2021-08-19 15:18:15</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-default">
+
+  <div class="panel-heading">
+    <h4 class="panel-title">
+      {{::options.title}}
+    </h4>
+  </div>
+
+  <div ng-if="data.assets.length == 0"  class="panel-body wrapper-lg text-center">
+    <i style="color:#ccc" class="m-r-xs fa fa-exclamation-circle fa-lg"></i>
+    <span class="text-muted">${No records to display}</span>
+  </div>
+
+  <div ng-if="data.assets.length > 0" class="list-group">
+    <a ng-href="{{::asset.url}}" class="list-group-item" ng-repeat="asset in ::data.assets">
+      <div class="row">
+        <div class="col-xs-12 col-sm-9">
+          <strong>{{::asset.display_name}}</strong>
+          <div class="text-muted">{{::asset.company}}</div>
+        </div>
+        <div class="col-sm-3 pull-right">
+          <label class="text-muted"> </label>
+          <div title="{{::data.retirementText}}" class="">{{asset.retirement_date}}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($rootScope) {
+	/* widget controller */
+	var c = this;
+
+	c.active = false;
+
+	c.toggleSidebar = function(e) {
+		toggleSidebar(e.timeStamp);
+	};
+
+	// Prevent double executions
+	var timestampeCache = null;
+	function toggleSidebar(ts) {
+		if (!timestampeCache || timestampeCache !== ts) {
+			timestampeCache = ts;
+			c.active = !c.active;
+		}
+	}
+
+	$rootScope.$on('toggleSidebar',function(e) {
+		toggleSidebar(e.timeStamp);
+	});
+
+	$rootScope.$on('$locationChangeSuccess', function () {
+		c.active = false;
+	});
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-sidebar-bg: $navbar-inverse-bg !default;&#13;
+$nr-sidebar-width: 260px !default;&#13;
+$nr-sidebar-offset-top: 60px !default;&#13;
+$nr-sidebar-offset-top-xs: $nr-sidebar-offset-top !default;&#13;
+$nr-sidebar-veil-color: rgba(0, 0, 0, .4) !default;&#13;
+$nr-sidebar-transition: all 0.25s ease-in-out !default;&#13;
+$nr-sidebar-breakpoint: $grid-float-breakpoint !default;&#13;
+$nr-sidebar-breakpoint-max: ($nr-sidebar-breakpoint - 1) !default;&#13;
+$nr-sidebar-default-open: true !default;&#13;
+$nr-sidebar-location: left !default;&#13;
+$nr-sidebar-location-mobile:left !default;&#13;
+$nr-sidebar-scrollbar-hidden : true !default;&#13;
+&#13;
+.sidebar-pane {&#13;
+  top: 0px;&#13;
+  #{$nr-sidebar-location}: -$nr-sidebar-width;&#13;
+  overflow: auto;&#13;
+  height: 100%;&#13;
+  position: fixed;&#13;
+  display: block;&#13;
+  width: $nr-sidebar-width;&#13;
+  padding: 0;&#13;
+  border-top: $nr-sidebar-offset-top solid transparent;&#13;
+  z-index: 5;&#13;
+  background-color: $nr-sidebar-bg;&#13;
+  -moz-transition:    $nr-sidebar-transition;&#13;
+  -o-transition:      $nr-sidebar-transition;&#13;
+  -webkit-transition: $nr-sidebar-transition;&#13;
+  transition:         $nr-sidebar-transition;&#13;
+}&#13;
+&#13;
+@if $nr-sidebar-default-open == true {&#13;
+  .sidebar-pane {&#13;
+    #{$nr-sidebar-location}: 0px;&#13;
+  }&#13;
+}&#13;
+@else {&#13;
+  .sidebar-active &gt; .sidebar-pane-veil {&#13;
+    display: block;&#13;
+  }&#13;
+}&#13;
+&#13;
+.sidebar-active &gt; .sidebar-pane {&#13;
+  #{$nr-sidebar-location}: 0;&#13;
+}&#13;
+&#13;
+.sidebar-pane-veil {&#13;
+  background-color: $nr-sidebar-veil-color;&#13;
+  z-index: 4;&#13;
+  height: 100%;&#13;
+  width: 100%;&#13;
+  position: absolute;&#13;
+  top: 0;&#13;
+  left: 0;&#13;
+  display: none;&#13;
+}&#13;
+&#13;
+.hide-sidebar {&#13;
+  height: 100%;&#13;
+  width: 100%;&#13;
+  overflow: hidden;&#13;
+}&#13;
+&#13;
+.hide-sidebar-child {&#13;
+  width: 100%;&#13;
+  height: 100%;&#13;
+  overflow-y: auto;&#13;
+  overflow-x: hidden;&#13;
+&#13;
+}&#13;
+&#13;
+@media screen and (max-width: $nr-sidebar-breakpoint-max) {&#13;
+  .sidebar-pane {&#13;
+    #{$nr-sidebar-location}: unset;&#13;
+    #{$nr-sidebar-location-mobile}: -$nr-sidebar-width;&#13;
+    border-top: $nr-sidebar-offset-top-xs solid transparent;&#13;
+  }&#13;
+&#13;
+  .sidebar-active &gt; .sidebar-pane {&#13;
+    #{$nr-sidebar-location}: unset;&#13;
+    #{$nr-sidebar-location-mobile}: 0;&#13;
+  }&#13;
+&#13;
+  .sidebar-active &gt; .sidebar-pane-veil {&#13;
+    display: block;&#13;
+  }&#13;
+&#13;
+  @if $nr-sidebar-default-open == true {&#13;
+    .sidebar-pane {&#13;
+      #{$nr-sidebar-location}: unset;&#13;
+      #{$nr-sidebar-location-mobile}:0;&#13;
+&#13;
+    }@else {&#13;
+      .sidebar-active &gt; .sidebar-pane-veil {&#13;
+        display: block;&#13;
+      }&#13;
+    }&#13;
+  }</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-sidebar-pane</id>
+        <internal>true</internal>
+        <link/>
+        <name>RocketFuel Sidebar Pane</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	if (options.widget_id) {
+		data.widget = $sp.getWidget(options.widget_id, options);
+	} else {
+		var menu = $sp.getPortalRecord().getValue("sp_rectangle_menu");
+		data.widget = $sp.getWidgetFromInstance(menu);
+	}
+	
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2018-10-04 23:18:14</sys_created_on>
+        <sys_id>3700ea0013852380793df6b2e144b048</sys_id>
+        <sys_mod_count>75</sys_mod_count>
+        <sys_name>RocketFuel Sidebar Pane</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_3700ea0013852380793df6b2e144b048</sys_update_name>
+        <sys_updated_by>Aleksandr.Tagunov</sys_updated_by>
+        <sys_updated_on>2021-09-02 16:31:58</sys_updated_on>
+        <template><![CDATA[<div class="sidebar-pane-container" ng-class="{'sidebar-active': c.active}">
+
+  <div ng-swipe-left="c.toggleSidebar($event)" ng-swipe-right="c.toggleSidebar($event)" class="sidebar-pane-veil" ng-click="c.toggleSidebar($event)"></div>
+
+  <div ng-swipe-left="c.toggleSidebar($event)" ng-swipe-right="c.toggleSidebar($event)" class="sidebar-pane">
+    <div class="hide-sidebar">
+      <div class="hide-sidebar-child">
+
+        <sp-widget widget="data.widget"></sp-widget>
+
+      </div>
+    </div>
+  </div>
+  
+</div>]]></template>
+    </sp_widget>
+</record_update>

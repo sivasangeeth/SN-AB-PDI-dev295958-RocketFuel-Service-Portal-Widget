@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_instance">
+    <sp_instance action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <class_name/>
+        <color>default</color>
+        <css/>
+        <glyph/>
+        <id/>
+        <order>1</order>
+        <roles/>
+        <short_description/>
+        <size>md</size>
+        <sp_column display_value="1">d8f18589db800c10961dff78bf9619a5</sp_column>
+        <sp_widget display_value="HTML">8679ef89cb21120000f8d856634c9c4f</sp_widget>
+        <sys_class_name>sp_instance</sys_class_name>
+        <sys_created_by>eric.schroeder</sys_created_by>
+        <sys_created_on>2019-09-20 18:20:36</sys_created_on>
+        <sys_id>96f1cd49db800c10961dff78bf9619a5</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_instance_96f1cd49db800c10961dff78bf9619a5</sys_update_name>
+        <sys_updated_by>eric.schroeder</sys_updated_by>
+        <sys_updated_on>2019-09-20 18:45:24</sys_updated_on>
+        <title/>
+        <url/>
+        <widget_parameters><![CDATA[{
+	"html": {
+		"value": "<div class=\"rocketfuel-container\"><p><img src=\"/01ae6fd34f310300760fbe218110c77a.iix\" data-mce-src=\"/01ae6fd34f310300760fbe218110c77a.iix\"></p><h1>RocketFuel Documentation</h1><p>The RocketFuel Documentation has moved!</p><a href=\"https://www.newrocket.com/documentation/rocketfuel\" class=\"btn btn-default\" data-mce-href=\"https://www.newrocket.com/documentation/rocketfuel\">Documentation</a> <a href=\"mailto:support@newrocket.com\" class=\"btn btn-default\" data-mce-href=\"mailto:support@newrocket.com\">Contact Support</a></div>",
+		"displayValue": "<div class=\"rocketfuel-container\">\n<p><img src=\"/01ae6fd34f310300760fbe218110c77a.iix\" /></p>\n<h1>RocketFuel Documentation</h1>\n<p>The RocketFuel Documentation has moved!</p>\n<a class=\"btn btn-default\" href=\"https://www.newrocket.com/documentation/rocketfuel\">Documentation</a> <a class=\"btn btn-default\" href=\"mailto:support@newrocket.com\">Contact Support</a></div>"
+	}
+}]]></widget_parameters>
+    </sp_instance>
+    <sys_translated_text action="delete_multiple" query="documentkey=96f1cd49db800c10961dff78bf9619a5"/>
+</record_update>

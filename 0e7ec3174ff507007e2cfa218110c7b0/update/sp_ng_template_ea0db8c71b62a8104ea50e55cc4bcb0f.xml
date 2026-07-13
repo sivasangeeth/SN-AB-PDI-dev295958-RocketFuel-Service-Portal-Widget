@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-approvals-with-panel-default.html</id>
+        <sp_widget display_value="RocketFuel Approvals List">ce2cb0c71b62a8104ea50e55cc4bcb94</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>asten.fuller</sys_created_by>
+        <sys_created_on>2021-03-01 22:06:18</sys_created_on>
+        <sys_id>ea0db8c71b62a8104ea50e55cc4bcb0f</sys_id>
+        <sys_mod_count>203</sys_mod_count>
+        <sys_name>nr-approvals-with-panel-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_ea0db8c71b62a8104ea50e55cc4bcb0f</sys_update_name>
+        <sys_updated_by>ahanga</sys_updated_by>
+        <sys_updated_on>2024-05-20 06:03:59</sys_updated_on>
+        <template><![CDATA[<nr-panel class="nr-my-items {{::options.class_name}}" data="data" options="options" controller="c">
+  <div class="list-group">
+    <div ng-if="data.approvals.length == 0" class="padder-md m-t-xl m-b-xl">
+      ${No items to display}
+    </div>
+
+    <div ng-repeat="item in data.approvals" class="padder-md m-t-xl m-b-xl">
+      <div class="row">
+        <a href="{{::item.href}}">
+          <div class="col-sm-12 pointer">
+            <span class="approval-number font-bold">{{::item.record_number}}</span>
+            <p class="approval-badge m-l-sm m-b-xs badge ng-binding">{{::item.state_dv}}</p>
+            <div class="approval-description m-b-md">{{::item.record_short_description}}</div>
+
+            <div class="approval-info row m-t-sm">
+              <div class="m-t-md col-xs-6 col-md-6">
+                <span class="text-muted text-xs ng-binding">${Opened by}</span>
+                <p class="m-t-none m-b-none ng-binding" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  {{::item.record_opened_by}}
+                </p>
+              </div>
+              <div class="m-t-md col-xs-6 col-md-6 text-right">
+                <span class="text-muted text-xs ng-binding">${Approver}</span>
+                <p class="m-t-none m-b-none ng-binding" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  {{::item.approver_dv}}
+                </p>
+              </div>
+            </div>
+
+            <div class="approval-btns col-md m-t-lg">
+              <button ng-click="c.action('approved', item)" class="btn btn-success pull-right col-xs-5 col-xs-offset-2 col-md-5">${Approve}</button>
+              <button ng-click="c.action('rejected', item)" class="btn btn-default pull-right col-xs-5 col-md-5">${Reject}</button>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div ng-if="data.approvals.length > 1">
+        <hr />
+      </div>
+    </div>
+  </div>
+  
+  <div class="panel-footer padder-b-lg">
+    <a ng-href="?id=nr_my_approvals" class="pull-right nr-see-all-link item-view-all">${See all}</a>
+  </div>
+  
+</nr-panel>]]></template>
+    </sp_ng_template>
+</record_update>

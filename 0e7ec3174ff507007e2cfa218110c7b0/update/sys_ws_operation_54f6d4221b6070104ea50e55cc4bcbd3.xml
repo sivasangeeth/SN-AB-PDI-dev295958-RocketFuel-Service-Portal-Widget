@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ws_operation">
+    <sys_ws_operation action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <consumes>application/json,application/xml,text/xml</consumes>
+        <consumes_customized>false</consumes_customized>
+        <default_operation_uri/>
+        <enforce_acl>cf9d01d3e73003009d6247e603f6a990</enforce_acl>
+        <http_method>POST</http_method>
+        <name>updateUserPreference</name>
+        <operation_script><![CDATA[(function process(/*RESTAPIRequest*/ request, /*RESTAPIResponse*/ response) {
+	var user = gs.getUser();
+	var requestBody = request.body.data;
+	var prefName = requestBody.preferenceName;
+	var newPrefObj = requestBody.value;
+
+	//  If the user isn't logged in send an error response
+	if (!user)
+		response.setError(new sn_ws_err.NotAcceptableError('No User'));
+
+	// Get either the parsed JSON of the preference or an [] if the user doesn't have one yet. 
+	var pref = validatePreferences(user.getPreference(prefName));
+	// Either add or delete the current item 
+	var result = updatePrefs(pref, newPrefObj);
+
+	var updatedPrefs = JSON.stringify(result.updatedPrefs);
+	// Save the stringified updated preferences. 
+	user.savePreference(prefName, updatedPrefs);
+		
+	function updatePrefs(prefsArray, newPrefObj) {
+		var action = 'saved'
+		var length = prefsArray.length;
+		var i;
+		// If you find the incomming preference in the object already set it to be deleted rather than added
+		for (i = 0; i < length; i++) {
+			if(prefsArray[i].id == newPrefObj.id) {
+				action = 'deleted';
+				break;
+			}
+		}
+
+		// Either add the new preference to the array or delete it. 
+		if (action == 'saved') {
+			prefsArray.push(newPrefObj);
+		} else {
+			prefsArray.splice(i, 1);
+		}
+
+		return {
+			updatedPrefs: prefsArray,
+			action: action
+		}
+	}
+	
+	function validatePreferences(pref) {
+		//Preference is stringified JSON, either parse it if it exists or start with an empty array if this is the users first favotire. 
+		return typeof pref == 'string' && pref != '' ? parsePreferences(pref) : [];
+	}
+
+	function parsePreferences(pref) {
+		pref = JSON.parse(pref);
+
+		// Intentionally included for potential backwards compatability 06/3/21
+		if (typeof pref.length == 'undefined') 
+			pref = [pref];
+
+		return pref;
+	}
+
+	response.setStatus(200);
+	//Return needs to include action: "saved" or action: "deleted". That is what the front end uses to set the buttons UI. 
+	response.setBody(result);
+})(request, response);
+]]></operation_script>
+        <operation_uri>/api/x_nero_rocketfuel/rocketfuel/userPreference</operation_uri>
+        <produces>application/json,application/xml,text/xml</produces>
+        <produces_customized>false</produces_customized>
+        <relative_path>/userPreference</relative_path>
+        <request_example/>
+        <requires_acl_authorization>true</requires_acl_authorization>
+        <requires_authentication>false</requires_authentication>
+        <requires_snc_internal_role>false</requires_snc_internal_role>
+        <short_description/>
+        <sys_class_name>sys_ws_operation</sys_class_name>
+        <sys_created_by>henry.frank</sys_created_by>
+        <sys_created_on>2021-06-07 16:09:29</sys_created_on>
+        <sys_id>54f6d4221b6070104ea50e55cc4bcbd3</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>updateUserPreference</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sys_ws_operation_54f6d4221b6070104ea50e55cc4bcbd3</sys_update_name>
+        <sys_updated_by>braden.semonovich</sys_updated_by>
+        <sys_updated_on>2021-09-27 22:38:18</sys_updated_on>
+        <web_service_definition display_value="RocketFuel">9cc654221b6070104ea50e55cc4bcbf1</web_service_definition>
+        <web_service_version/>
+    </sys_ws_operation>
+</record_update>

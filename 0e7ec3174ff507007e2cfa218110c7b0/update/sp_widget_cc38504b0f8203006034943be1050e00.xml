@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($rootScope, $scope, spUtil, snAttachmentHandler, $element) {
+
+	var c = this;
+
+	c.uploadNewPhoto = function($event) {
+		$event.stopPropagation();
+		var $el = $element.find('input[type=file]');
+		$el.click();
+	}
+
+	c.attachFiles = function(files) {
+		if (files && files.files.length > 0) {
+			snAttachmentHandler.create("live_profile", $scope.data.liveProfileID).uploadAttachment(files.files[0], {
+				sysparm_fieldname: "photo"
+			}).then(function(res) {
+				c.server.get().then(function(r) {
+					c.data = r.data;
+					
+				});
+				$rootScope.$broadcast("sp.avatar_changed");
+				spUtil.addInfoMessage('Your image was updated successfully');
+			}, function(err) {
+				spUtil.addErrorMessage('There was a problem uploading your image');
+				console.warn(err);
+			});
+		}
+	}
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>button {&#13;
+  width: 60px;&#13;
+  height: 60px;&#13;
+  border-radius: 60px;&#13;
+  background-size: cover;&#13;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .075);&#13;
+  padding: 0;&#13;
+}&#13;
+&#13;
+button:hover .layover:after {&#13;
+  font-family: FontAwesome;&#13;
+  content: "\f030"; &#13;
+  color: #f5f5f5;&#13;
+}&#13;
+&#13;
+button:hover .layover {&#13;
+  height: 100%;&#13;
+  padding-top: 20px;&#13;
+  border-radius: 60px;&#13;
+  background: rgba(0,0,0,0.5);&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-live-profile</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel My Account - Avatar</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2018 - 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+	/* populate the 'data' object */
+	/* e.g., data.table = $sp.getValue('table'); */
+	
+	var profileGR = new GlideRecord('live_profile');
+	profileGR.get('document', $sp.getParameter("sys_id"));
+	data.liveProfileID = profileGR.getValue('sys_id');
+	
+	data.photo = profileGR.getDisplayValue('photo');
+	data.name=profileGR.getDisplayValue('name');//SN-2394 - Requested For Link (when viewing RITM) 
+	if (!data.photo) {
+		profileGR = new GlideRecord('sys_user'); 
+		profileGR.get($sp.getParameter("sys_id"));
+		data.photo = profileGR.getDisplayValue('photo');
+		data.name = profileGR.getDisplayValue('name');//SN-2394 - Requested For Link (when viewing RITM)
+	}
+	
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-30 21:47:35</sys_created_on>
+        <sys_id>cc38504b0f8203006034943be1050e00</sys_id>
+        <sys_mod_count>42</sys_mod_count>
+        <sys_name>RocketFuel My Account - Avatar</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_cc38504b0f8203006034943be1050e00</sys_update_name>
+        <sys_updated_by>sdesai1_local</sys_updated_by>
+        <sys_updated_on>2022-04-18 08:07:41</sys_updated_on>
+        <template><![CDATA[<div class="padder-v-md">
+  <div class="text-center">
+    <div class="m-t-sm">
+      <input aria-label="Attach a file" ng-show="false" type="file" ng-file-select="c.attachFiles({files: $files})" />
+      <button class="btn btn-default m-b-sm"
+              ng-click="c.uploadNewPhoto($event)" 
+              ng-keypress="c.uploadNewPhoto($event)"
+              type="button"
+              uib-tooltip="Upload Photo" 
+              tooltip-is-open="tooltipIsOpen" 
+              tooltip-placement="bottom"
+              aria-label="${upload photo}"
+              ng-style="{ 'background-image' : data.photo ? 'url(' + data.photo + ')' : 'url(/default_avatar.png)' }">
+        <div class="layover"></div>
+      </button>
+    </div>
+    <div>{{data.name}}</div> <!--SN-2394 - Requested For Link (when viewing RITM)-->
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_script">
+    <sys_ui_script action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <description/>
+        <global>false</global>
+        <ignore_in_now_experience>false</ignore_in_now_experience>
+        <name>x_nero_rocketfuel.nrAnimatedCard</name>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function(angular){
+	angular.module("nrAnimatedCard", []).directive("nrAnimatedCard", function(){
+
+		var template = '<a ng-href="{{url}}" ng-style="height_style" target="{{target}}" class="block nr-anicard panel panel-default panel-body">' +
+			'<div class="nr-anicard-content">' +
+				'<div class="nr-anicard-image" style="background-image: url(\'no_image.png\')" ng-style="image_style"></div>' +
+				'<h4 class="nr-anicard-title">{{title}}</h4>' +
+				'<div class="nr-anicard-description text-muted">' +
+					'<p ng-bind-html="::description"></p>' +
+				'</div>' +
+			'</div>' +
+		'</a>';
+
+		return {
+			template: template,
+			restrict: 'E',
+			scope: {
+				title: "@",
+				description: "@",
+				image: "@",
+				url: "@",
+				height: "@",
+				target: "@"
+			},
+			link: function (scope) {
+				if (scope.image)
+					scope.image_style = {"background-image": "url(" + scope.image + ")"};
+				if (scope.height)
+					scope.height_style = {"height": scope.height};
+			},
+		};
+	});
+
+})(angular);]]></script>
+        <script_name>nrAnimatedCard</script_name>
+        <sys_class_name>sys_ui_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-02-11 22:36:40</sys_created_on>
+        <sys_id>9225b73ddb27ab0027c59c76db9619f6</sys_id>
+        <sys_mod_count>13</sys_mod_count>
+        <sys_name>x_nero_rocketfuel.nrAnimatedCard</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sys_ui_script_9225b73ddb27ab0027c59c76db9619f6</sys_update_name>
+        <sys_updated_by>anthony.rodenas</sys_updated_by>
+        <sys_updated_on>2021-04-16 19:25:00</sys_updated_on>
+        <ui_type>0</ui_type>
+        <use_scoped_format>false</use_scoped_format>
+    </sys_ui_script>
+</record_update>

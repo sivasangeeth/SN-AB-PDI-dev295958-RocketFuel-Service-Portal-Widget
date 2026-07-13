@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-approval-record-default.html</id>
+        <sp_widget display_value="RocketFuel Approval Record">b1372887db7010106542f26b6896198e</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2020-05-20 00:40:23</sys_created_on>
+        <sys_id>cb996cc7db7010106542f26b6896193c</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>nr-approval-record-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_cb996cc7db7010106542f26b6896193c</sys_update_name>
+        <sys_updated_by>andreaSpaska</sys_updated_by>
+        <sys_updated_on>2020-09-09 17:32:10</sys_updated_on>
+        <template><![CDATA[<div ng-class="{'panel panel-default': !options.omit_panel}">
+  <div class="panel-body">
+    <div class="" ng-repeat="section in ::data.form._sections">
+      <h4 class="m-t-none" ng-if="section.captionDisplay">
+        {{section.captionDisplay}}
+      </h4>
+      <div class="row"> 
+        <div class="nr-approval-column col-sm-{{::section._bootstrap_cells}}" ng-repeat="column in ::section.columns">
+          <div class="nr-approval-field m-b" ng-if="data.form._fields[field.name].value" ng-repeat="field in ::column.fields | filter: c.filterFields" ng-init="fieldObj = data.form._fields[field.name]">
+            <label class="text-muted m-n header-text text-xs block">{{::fieldObj.label}}</label>
+            <span ng-switch="::fieldObj.type" title="{{::fieldObj.displayValue}}">
+              <span ng-switch-when="reference">
+                <span ng-if="::fieldObj.refTable=='sys_user'">
+                  <sn-avatar ng-if="::fieldObj.value" class="avatar-small" primary="::fieldObj.value" />
+                  <span>{{::fieldObj.displayValue}}</span>
+                </span>
+                <span ng-if="::fieldObj.refTable!='sys_user'">
+                  <span>{{::fieldObj.displayValue}}</span>
+                </span>
+              </span>
+              <span ng-switch-when="user_image"><div ng-if="::fieldObj.displayValue" class="dt-record-image" style="background-image:url('{{::fieldObj.displayValue}}')"></div></span>
+              <span ng-switch-when="glide_date"><sn-day-ago date="::fieldObj.value" /></span>
+              <span ng-switch-when="glide_date_time"><sn-time-ago timestamp="::fieldObj.value" /></span>
+              <span ng-switch-when="html" ng-bind-html="fieldObj.displayValue"></span>
+              <span ng-switch-when="translated_html" ng-bind-html="fieldObj.displayValue"></span>
+              <span ng-switch-default="">{{::fieldObj.displayValue}}</span>
+            </span>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="list-group" ng-if="data.items">
+    <li class="list-group-item" ng-repeat="item in data.items">
+      <div class="flex-row">
+
+        <div class="col-sm-12">
+          <strong>{{::item.short_description}}</strong>
+          <div class="approval-item-price text-muted">
+            <span ng-if="c.showQuantity(item.quantity)">{{::item.quantity}} x</span>
+            <span ng-if="c.showPrice(item.price)">{{::item.price_dv}}</span>
+            <span ng-if="c.showRecurringPrice(item.recurring_price)">+ {{::item.recurring_price_dv}} {{::item.recurring_frequency}}</span>
+          </div>
+          <div class="approval-item-variables" ng-if="item.variables.length > 0 && options.show_variables">
+            <span class="text-muted text-xs" ng-repeat="variable in item.variables | filter:{visible_summary:true}" >
+              <label>{{::variable.label}}:</label>
+              <span>{{::variable.display_value}}</span>
+              <span ng-if="!$last"> • </span>
+            </span>
+          </div>
+        </div>
+        <div class="text-right" ng-switch="item.approval">
+
+          <div class="approval-item-actions" ng-if="c.showItemActions()" ng-switch-when="not requested">
+            <button class="btn btn-default btn-rounded" ng-click="c.setItemApproval(item, 'accept')">
+              <i class="fa fa-check text-success"></i>
+            </button>
+            <button class="btn btn-default btn-rounded" ng-click="c.setItemApproval(item, 'veto')">
+              <i class="fa fa-close text-danger"></i>
+            </button>
+          </div>
+
+          <span ng-switch-when="approved">
+            <span class="label label-as-badge label-success">${Approved}</span>
+          </span>
+
+          <span ng-switch-when="requested">
+            <span class="label label-as-badge label-success">${Requested}</span>
+          </span>
+
+          <span ng-switch-when="rejected">
+            <span class="label label-as-badge label-danger">${Rejected}</span>
+          </span>
+
+        </div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="panel-footer" ng-if="data.items">
+    <span>${Total}:</span>
+    <span ng-if="c.showPrice(data.price)">{{::data.price_dv}}</span>
+  </div>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

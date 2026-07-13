@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_dependency_css_include">
+    <m2m_sp_dependency_css_include action="INSERT_OR_UPDATE">
+        <order>100</order>
+        <sp_css_include display_value="nrAnimatedCard">30bd3731db67ab0027c59c76db9619e5</sp_css_include>
+        <sp_dependency display_value="nrAnimatedCard">5550f3b9db27ab0027c59c76db961955</sp_dependency>
+        <sys_class_name>m2m_sp_dependency_css_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-02-11 23:13:49</sys_created_on>
+        <sys_id>1abd3731db67ab0027c59c76db961990</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>nrAnimatedCard.nrAnimatedCard</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>m2m_sp_dependency_css_include_1abd3731db67ab0027c59c76db961990</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-02-11 23:13:49</sys_updated_on>
+    </m2m_sp_dependency_css_include>
+</record_update>

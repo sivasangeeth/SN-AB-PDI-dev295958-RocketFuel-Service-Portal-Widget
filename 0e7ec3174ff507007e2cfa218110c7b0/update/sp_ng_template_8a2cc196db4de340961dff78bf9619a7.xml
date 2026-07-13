@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>subcatListItems.html</id>
+        <sp_widget display_value="[Deprecated] RocketFuel SC Subcategories">02463e094f10230086aab5e18110c730</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>billy.ramos</sys_created_by>
+        <sys_created_on>2018-10-11 16:58:51</sys_created_on>
+        <sys_id>8a2cc196db4de340961dff78bf9619a7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>subcatListItems.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_8a2cc196db4de340961dff78bf9619a7</sys_update_name>
+        <sys_updated_by>billy.ramos</sys_updated_by>
+        <sys_updated_on>2018-10-11 16:58:51</sys_updated_on>
+        <template><![CDATA[<a class="list-group-item"
+   ng-href="?id=sc_category&sys_id={{::subcat.sys_id}}"
+   ng-class="{'has-image': options.image_field}"
+   ng-repeat="subcat in data.subcategories">
+  <span ng-if="options.image_field" class="subcat-item-image" style="background-image: url('{{::subcat.image}}')"/>
+  <span class="category-item-title" ng-bind="::subcat.title"></span>
+</a>
+]]></template>
+    </sp_ng_template>
+</record_update>

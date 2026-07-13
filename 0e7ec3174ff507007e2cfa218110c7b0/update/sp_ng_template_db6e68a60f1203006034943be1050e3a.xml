@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>alert.html</id>
+        <sp_widget display_value="RocketFuel Service Alerts Rotator">2811c88b0f4203006034943be1050e13</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-11-10 20:23:04</sys_created_on>
+        <sys_id>db6e68a60f1203006034943be1050e3a</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>alert.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_db6e68a60f1203006034943be1050e3a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2017-12-13 23:22:22</sys_updated_on>
+        <template><![CDATA[<a href="?id=services_status" ng-if="data.always_show && !data.alerts.length" class="alert alert-success block">
+  <span class="fa-stack fa-lg">
+    <i class="fa fa-circle text-success fa-stack-2x"></i>
+    <i class="fa fa-check fa-stack-1x fa-inverse"></i>
+  </span>
+  {{options.no_errors_message || "No system is reporting an issue"}}
+</a>
+
+<div ng-if="data.alerts.length" class="alert-carousel">
+  <div uib-carousel  active="0" interval="data.carouselInterval" no-wrap="false" class="vertical">
+    <div uib-slide ng-repeat="alert in data.alerts track by $index" index="$index">
+      <a href="{{alert.link}}">
+        <div class="alert alert-{{alert.labelClass}}">
+          <div class="text-left">
+            <div class="pull-left">
+              <span class="btn btn-{{alert.labelClass}} btn-sm m-r">
+                <span class="text-white">
+                  <i class="fa" ng-class="alert.icon"></i>
+                  {{alert.displayType}}
+                </span>
+              </span>
+            </div>
+            <div class="truncate text-black">
+              <b><span ng-if="alert.message" class="alert-text" ng-bind-html="alert.message"></span></b><br/>
+              <span ng-if="alert.begin" class="alert-text">{{alert.begin}}</span>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($scope, spUtil, $uibModal, $http) {
+    /* widget controller */
+    var c = this;
+
+    resetDelgateForm();
+
+    // Confirmation to remove delegate
+    c.remove = function(d) {
+        var r = confirm("Are you sure you would like to remove this delegate?");
+        if (r != true)
+            return;
+        c.server.get({
+            deleteDelegate: d.sys_id
+        }).then(function(r) {
+            c.data = r.data;
+            c.data.deleteDelegate = undefined;
+        });
+    };
+
+    // Add Delegate
+    c.addDelegate = function() {
+		 c.delegateInput = "";
+		 c.delegate={};
+        c.delegate.canApprove = true;
+        c.delegate.canAssign = true;
+        c.delegate.canCCNotify = true;
+        c.delegate.canInvite = true;
+        c.modalInstance = $uibModal.open({
+            templateUrl: c.options.modal_template,
+            windowClass: 'notif-pref-modal',
+            scope: $scope
+        });
+    }
+
+    c.submitNewDelegate = function() {
+     //   alert(c.delegate.startDate)
+        c.server.get({
+            addDelegate: c.delegate
+        }).then(function(r) {
+            c.data = r.data;
+            c.modalInstance.close();
+            c.data.addDelegate = undefined;
+            resetDelgateForm();
+        });
+    };
+
+    function resetDelgateForm() {
+        c.delegate = {};
+        c.delegate.canApprove = true;
+        c.delegate.canAssign = true;
+        c.delegate.canCCNotify = true;
+        c.delegate.canInvite = true;
+        c.delegate.startDate = {
+            displayValue: '',
+            value: '',
+            name: 'startDate'
+        }
+        c.delegate.endDate = {
+            displayValue: '',
+            value: '',
+            name: 'endDate'
+        }
+        c.selectedUser = null;
+        c.delegateInput = '';
+        c.filteredUsers = [];
+        c.showDropdown = false;
+    }
+
+
+    c.close = function() {
+        c.modalInstance.close();
+    }
+
+    // New Logic by siva Initialize selected user and search text
+    // -----------------------------
+    //  Custom User Picker Logic
+    // -----------------------------
+
+    // Clear sys_id if text cleared
+
+    $scope.$watch("c.delegateInput", function(newVal, oldVal) {
+        // If the user cleared or started typing something different
+        if (!newVal || (oldVal && newVal !== c.delegate.displayValue)) {
+            c.delegate.value = "";
+            c.delegate.displayValue = "";
+            c.delegateSelected = false; //  reset the flag when typing starts
+            c.infoPanelVisible = false; // hide info if typing again
+        }
+    });
+
+    // Search users dynamically
+    c.updateFiltered = function(text) {
+
+        if (!text || text.length < 0) {
+
+            c.filteredUsers = [];
+            //c.showDropdown = false;
+            c.delegate.value = "";
+            c.delegate.displayValue = "";
+            c.server.get({
+                searchUser: ""
+            }).then(function(r) {
+                c.filteredUsers = (r.data && r.data.searchResults) || [];
+                c.showDropdown = true;
+            });
+            return;
+        }
+
+        c.server.get({
+            searchUser: text
+        }).then(function(r) {
+            c.filteredUsers = (r.data && r.data.searchResults) || [];
+            c.showDropdown = c.filteredUsers.length > 0;
+        });
+
+
+    };
+    // New function to trigger search on focus
+    c.searchOnFocus = function() {
+        // Trigger search with current input (even if empty)
+        c.updateFiltered(c.delegateInput || '');
+    };
+    c.pickUser = function(user) {
+        c.delegate.value = user.sys_id;
+        c.delegate.displayValue = user.name;
+        c.delegateInput = user.name;
+        c.delegate.user_name = user.user_name;
+        c.delegate.email = user.email;
+        c.showDropdown = false;
+        c.delegateSelected = true; //  mark as actually chosen
+    };
+
+
+
+
+    // Hide dropdown or info panel when clicking outside
+    angular.element(document).off('click.delegateGlobal');
+    angular.element(document).on('click.delegateGlobal', function(e) {
+        var el = angular.element(e.target);
+
+        $scope.$applyAsync(function() {
+            // Hide dropdown when clicking outside picker
+            if (!el.closest('.select2-container').length) {
+                c.showDropdown = false;
+            }
+            // Hide info panel when clicking outside of it or info icon
+            if (!el.closest('.fa-info-circle').length && !el.closest('.info-panel').length) {}
+        });
+    });
+
+    // Show info panel for a delegate
+    c.showInfoPanel = function(user) {
+        c.infoPanelData = user;
+        c.infoPanelVisible = true;
+    };
+
+    // Close the info panel
+    c.closeInfoPanel = function() {
+        c.infoPanelVisible = false;
+    };
+    c.clearDelegate = function() {
+        c.delegateInput = "";
+        c.delegate = {};
+        c.filteredUsers = [];
+        c.showDropdown = false;
+        c.infoPanelVisible = false;
+        c.delegateSelected = false; // reset flag
+
+        c.server.get({
+            searchUser: ""
+        }).then(function(r) {
+            c.filteredUsers = (r.data && r.data.searchResults) || [];
+            c.showDropdown = true;
+        });
+
+    };
+
+
+
+    // -----------------------------
+    // Date validation logic
+    // -----------------------------
+    var today = new Date();
+    c.today = today.toISOString().split("T")[0]; // disable past dates
+
+    // Date validation
+    c.validateDates = function() {
+        if (c.delegate.startDate && c.delegate.endDate && new Date(c.delegate.endDate) < new Date(c.delegate.startDate)) {
+            c.delegate.endDate = "";
+            alert("End date cannot be before start date");
+        }
+    };
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.comma span:after {
+  content: ", ";
+}
+.comma span:last-child:after {
+  content: "";
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-user-delegates</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel My Account - Delegates</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015-2017 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+    data.user_id = gs.getUserID();
+
+    options.title = options.title || gs.getMessage('Delegates');
+    options.modal_template = options.template || options.modal_template || "add_delegate.html";
+    options.widget_template = options.widget_template || options.widget_template_dv || "nr-my-delegates-default.html";
+
+    var delegateGR = new GlideRecord('sys_user_delegate');
+
+    if (input && input.addDelegate) {
+        delegateGR.initialize();
+        delegateGR.user = data.user_id;
+        delegateGR.delegate = input.addDelegate.value;
+        delegateGR.starts = input.addDelegate.startDate;
+        delegateGR.ends = input.addDelegate.endDate;
+        delegateGR.approvals = input.addDelegate.canApprove;
+        delegateGR.assignments = input.addDelegate.canAssign;
+        delegateGR.notifications = input.addDelegate.canCCNotify;
+        delegateGR.invitations = input.addDelegate.canInvite;
+        delegateGR.insert();
+        gs.addInfoMessage('Delegate Added Successfully');
+    } else if (input && input.deleteDelegate) {
+        delegateGR.get(input.deleteDelegate);
+        delegateGR.deleteRecord();
+    }
+
+    data.delegates = [];
+    delegateGR = new GlideRecord('sys_user_delegate');
+    delegateGR.addQuery('user', data.user_id);
+    delegateGR.query();
+
+    while (delegateGR.next()) {
+        if (!delegateGR.canRead())
+            continue;
+
+        var delegate = {};
+        $sp.getRecordDisplayValues(delegate, delegateGR, 'sys_id, delegate');
+        $sp.getRecordValues(delegate, delegateGR, 'approvals,assignments,notifications,invitations');
+
+        var start = getGlideDateTime(delegateGR, 'starts');
+        delegate.start = delegateGR.starts.getDisplayValue();
+
+        var end = getGlideDateTime(delegateGR, 'ends');
+        delegate.end = delegateGR.ends.getDisplayValue();
+
+        data.delegates.push(delegate);
+    }
+
+    function getGlideDateTime(current, element) {
+        return new GlideDateTime(current.getValue(element));
+    }
+
+    // New Logic by siva  for custom picker
+
+    // Dynamic user search for delegate picker
+    if (input && (input.searchUser || !input.searchUser)) {
+        var term = input.searchUser + "";
+        var gr = new GlideRecord("sys_user");
+        gr.addEncodedQuery('u_person_idISNOTEMPTY^active=true^u_nda_status!=T^sys_id!=' + gs.getUserID());
+
+        // Search by name, username, email
+        var qc = gr.addQuery("name", "CONTAINS", term);
+        qc.addOrCondition("user_name", "CONTAINS", term);
+        qc.addOrCondition("email", "CONTAINS", term);
+
+        gr.orderBy("name");
+        gr.setLimit(1000);
+        gr.query();
+
+        data.searchResults = [];
+        while (gr.next()) {
+            var userName = gr.getValue("user_name");
+            var email = gr.getValue("email");
+            var name = gr.getDisplayValue("name");
+
+            // Build displayValue dynamically
+            var displayValue = name;
+
+            if (userName) {
+                displayValue += " (" + userName + ")";
+            }
+
+            if (email) {
+                displayValue += " - " + email;
+            }
+
+            data.searchResults.push({
+                sys_id: gr.getUniqueValue(),
+                user_name: userName,
+                email: email,
+                name: name,
+                displayValue: displayValue
+            });
+        }
+    }
+
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-30 22:44:30</sys_created_on>
+        <sys_id>8405288f0f8203006034943be1050e8c</sys_id>
+        <sys_mod_count>102</sys_mod_count>
+        <sys_name>RocketFuel My Account - Delegates</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_8405288f0f8203006034943be1050e8c</sys_update_name>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2025-10-09 10:01:54</sys_updated_on>
+        <template><![CDATA[<div ng-include="options.widget_template"></div>]]></template>
+    </sp_widget>
+</record_update>

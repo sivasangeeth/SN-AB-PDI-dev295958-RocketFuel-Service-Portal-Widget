@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_css">
+    <sp_css action="INSERT_OR_UPDATE">
+        <css>.nr-anicard {&#13;
+  overflow: hidden;&#13;
+  transition: all .5s ease 0s;&#13;
+}&#13;
+&#13;
+.nr-anicard-content {&#13;
+  top: -60px;&#13;
+  transform: translateY(60px);&#13;
+  text-align: center;&#13;
+  position: relative;&#13;
+  height: 100%;&#13;
+  width: 100%;&#13;
+  transition: all .5s ease 0s;&#13;
+}&#13;
+&#13;
+@media (hover: hover) {&#13;
+  .nr-anicard:hover .nr-anicard-content {&#13;
+    transform: translateY(0) !important; &#13;
+  }&#13;
+}&#13;
+&#13;
+.nr-anicard-content &gt; div {&#13;
+  transition: all .5s ease 0s;&#13;
+  position: relative;&#13;
+  width: 100%;&#13;
+}&#13;
+&#13;
+.nr-anicard-image {&#13;
+  opacity: 1;&#13;
+}&#13;
+&#13;
+@media (hover: hover) {&#13;
+  .nr-anicard:hover .nr-anicard-image {&#13;
+    opacity: 0 !important;&#13;
+  }&#13;
+}&#13;
+&#13;
+.nr-anicard-description {&#13;
+  padding-top: 10px;&#13;
+  transform: translateY(100px);&#13;
+  opacity: 0;&#13;
+}&#13;
+&#13;
+@media (hover: hover) {&#13;
+  .nr-anicard:hover .nr-anicard-description {&#13;
+    transform: translateY(0) !important;&#13;
+    opacity: 1 !important;&#13;
+  }&#13;
+}</css>
+        <name>nrAnimatedCard</name>
+        <sys_class_name>sp_css</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-02-11 23:14:01</sys_created_on>
+        <sys_id>6fbd7731db67ab0027c59c76db961975</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>nrAnimatedCard</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_css_6fbd7731db67ab0027c59c76db961975</sys_update_name>
+        <sys_updated_by>veronica.basch</sys_updated_by>
+        <sys_updated_on>2021-01-12 20:55:52</sys_updated_on>
+        <turn_off_scss_compilation>false</turn_off_scss_compilation>
+    </sp_css>
+</record_update>

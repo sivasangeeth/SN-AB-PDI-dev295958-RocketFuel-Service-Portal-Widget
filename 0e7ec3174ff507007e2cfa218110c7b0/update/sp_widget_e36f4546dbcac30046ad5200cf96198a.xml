@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function(spUtil, $scope, $rootScope) {
+	/* widget controller */
+	var c = this;
+
+	spUtil.recordWatch($scope, 'sc_request', 'sys_id=' + c.data.sys_id, function() {
+		c.server.get().then(function(r){
+			c.data = r.data;
+		});
+	});
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.padder-l-none {
+  padding-left: 0px;
+}
+
+.panel-heading {
+  background: #fff;
+}
+
+.media &gt; .media-left &gt; a {
+  width: 70px;
+}
+
+.media &gt; .media-left &gt; a &gt; img {
+  max-width: 100px;
+  max-height: 100px;
+  margin: 5px 10px 5px;
+}
+
+.label-black {
+  background: #666;
+}
+
+.panel-group &gt; .panel {
+  border: 0;
+  box-shadow: none;
+}
+
+@media screen and (max-width: 992px) {
+  .b-l {
+    border-left: 0;
+  }
+  .wrapper-md {
+    padding: 0 !important;
+  }
+
+  .padder-t-md-mobile {
+    padding-top: 20px !important;
+  }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+  "data": {
+		"sys_id": "",
+		"request": {
+			"special_instructions": "",
+			"due_date": "2018-02-23 12:58:43",
+			"recurring_price": null,
+			"requested_for": "Fred Luddy",
+			"priority": "4 - Low",
+			"number": "REQ0000001",
+			"opened_at": "2018-02-21 12:58:44",
+			"stage": "Requested",
+			"opened_by": "Nathan Firth",
+			"price": "$600.00",
+			"state": "Open",
+			"assigned_to": ""
+		},
+		"parent_page": {
+			"id": "requests",
+			"label": "My Requests"
+		},
+		"show_price": true,
+		"page": "ticket",
+		"list": [
+			{
+				"cat_item.omit_price": "false",
+				"sys_id": "",
+				"number": "RITM0000001",
+				"cat_item": "Apple iPad 3",
+				"quantity": "1",
+				"stage": "fulfillment",
+				"price": "$600.00",
+				"picture": "noimage.png",
+				"url": "#"
+			}
+		],
+		"table": "#"
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>class_name,u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-sc-request</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel SC Request</name>
+        <option_schema>[{"displayValue":"Page","name":"page","label":"Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"displayValue":"Page","name":"parent_page","label":"Parent Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}},{"hint":"Shows the price field for requested items.","name":"hide_price","default_value":"false","label":"Hide Price","type":"boolean"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2016-2020 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+	options.template = options.template || options.u_template_dv
+	var pageGR = new GlideRecord('sp_page');
+	pageGR.get(options.page);
+	data.page = pageGR.get(options.page) ? pageGR.getValue('id') : 'ticket';
+
+	data.show_price = (options.hide_price == "false"); // instance options default: false
+	data.sys_id = $sp.getParameter('sys_id');
+	
+	var reqGR = new GlideRecord('sc_request');
+	if (!reqGR.get(data.sys_id))
+		return;
+
+	data.request = {};
+	$sp.getRecordDisplayValues(data.request, reqGR, 'number,price,state,stage,closed_by,closed_at,opened_by,opened_at,due_date,assigned_to,recurring_price,requested_for,special_instructions,priority');
+
+	var ritmGR = new GlideRecord("sc_req_item"); 
+	ritmGR.addQuery("request", data.sys_id);
+	ritmGR.query();
+
+	data.list = [];
+	while (ritmGR.next()) {
+		if (!ritmGR.canRead())
+			continue;
+
+		var record = {};
+		$sp.getRecordDisplayValues(record, ritmGR, 'sys_id,cat_item,price');
+		$sp.getRecordValues(record, ritmGR, 'number,quantity,cat_item.omit_price');
+		record.stage = $sp.getFieldsObject(ritmGR, 'stage').stage.display_value;
+		record.picture = ritmGR.getDisplayValue('cat_item.picture') || "/no_image.png";
+		record.url = "?id=" + data.page + "&table=sc_req_item&sys_id="+record.sys_id+"&view=sp";
+
+		data.list.push(record);
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-10-27 23:15:15</sys_created_on>
+        <sys_id>e36f4546dbcac30046ad5200cf96198a</sys_id>
+        <sys_mod_count>88</sys_mod_count>
+        <sys_name>RocketFuel SC Request</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_e36f4546dbcac30046ad5200cf96198a</sys_update_name>
+        <sys_updated_by>ryan.wilson</sys_updated_by>
+        <sys_updated_on>2019-07-26 23:18:18</sys_updated_on>
+        <template><![CDATA[<div class="nr-sc-request panel panel-default wrapper-lg {{::options.class_name}}" ng-if="data.request">
+  <div ng-if="options.template" ng-include="::options.template"></div>
+  <div ng-if="!options.template">
+    <div class="b-b">
+      <h2 class="m-t-none inline">{{::data.request.number}}</h2>
+      <div ng-if="data.request.state" class="label text-sm m-l label-primary label-as-badge" style="position:relative; bottom:6px;">{{data.request.state}}</div>
+    </div>
+
+    <div class="clearfix">
+
+      <div class="col-md-6 wrapper-md padder-t-md-mobile">
+        <p ng-if="data.request.opened_at">
+          <span>${Opened}</span><br>
+          <strong>{{data.request.opened_at}}</strong>
+        </p>
+        <p ng-if="data.request.due_date">
+          <span>${Estimated Completion}</span><br>
+          <strong>{{data.request.due_date}}</strong>
+        </p>
+        <p ng-if="data.request.recurring_price">
+          <span>${Recurring Cost}</span><br>
+          <strong>{{data.request.recurring_price}}</strong>
+        </p>
+      </div>
+
+      <div class="col-md-6 b-l wrapper-md">
+
+        <p>${Ordered By}<br>
+          <strong>{{data.request.opened_by}}</strong></p>
+
+        <p>${Requested For}<br>
+          <strong>{{data.request.requested_for}}</strong></p>
+
+      </div>
+    </div>
+
+
+    <div uib-accordion ng-if="data.request.special_instructions">
+      <div uib-accordion-group is-open="status.open">
+        <uib-accordion-heading>
+          <i class="glyphicon" ng-class="{'glyphicon-chevron-down': !status.open, 'glyphicon-chevron-up': status.open}"></i> <span class="text-capitalize">${Special Instructions}</span>
+        </uib-accordion-heading>
+        <span ng-bind-html="data.request.special_instructions"></span>
+      </div>
+    </div>
+
+    <div class="panel-heading hidden-xs hidden-sm">
+      <div class="font-bold row">
+        <div class="col-md-5">${Item}</div>
+        <div class="col-md-2">${Qty}</div>
+        <div class="col-md-2"><span ng-if="data.show_price">${Unit Price}</span></div>
+        <div class="col-md-3">${Stage}</div>
+      </div>
+    </div>
+
+    <div class="list-group m-b b-t">
+      <div ng-repeat="item in data.list" class="block list-group-item">
+        <div class="row">
+          <div class="media col-md-5">
+            <div class="media-left">
+              <a href="{{item.url}}">
+                <img class="media-object" src="{{::item.picture}}">
+              </a>
+            </div>
+            <div class="media-body">
+              <a href="{{item.url}}">{{item.cat_item}}</a>
+              <div class="text-muted">{{item.number}}</div>
+              <div class="visible-xs visible-sm">${Qty} <strong>{{item.quantity}}</strong></div>
+              <div class="visible-xs visible-sm"><span ng-if="data.show_price">${Price} <strong>{{item.price}}</strong></span></div>
+              <div class="visible-xs visible-sm"><span class="label label-as-badge label-primary text-capitalize">{{item.stage}}</span></div>
+            </div>
+          </div>
+          <div class="col-md-2 hidden-xs hidden-sm">{{item.quantity}}</div>
+          <div class="col-md-2 hidden-xs hidden-sm"><span ng-if="data.show_price">{{item.price}}</span></div>
+          <div class="col-md-3 hidden-xs hidden-sm"><span class="label label-as-badge label-primary text-capitalize">{{item.stage}}</span></div>
+        </div>
+      </div>
+    </div>
+    <div ng-if="data.show_price">
+      <span>${Total} </span><strong>{{data.request.price}}</strong>
+    </div>
+  </div>
+
+</div>
+<div class="panel panel-default panel-body" ng-if="!data.request">
+  ${Record not found}
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

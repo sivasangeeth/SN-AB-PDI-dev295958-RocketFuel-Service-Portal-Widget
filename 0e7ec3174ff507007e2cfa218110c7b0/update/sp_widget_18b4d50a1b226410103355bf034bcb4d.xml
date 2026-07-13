@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($rootScope) {
+	/* widget controller */
+	var c = this;
+	c.active = false;
+	
+	c.nrToggleDrawer = function(e) {
+		nrToggleDrawer(e.timeStamp);
+	};
+
+	// Prevent double executions
+	var timestampeCache = null;
+	function nrToggleDrawer(ts) {
+		if (!timestampeCache || timestampeCache !== ts) {
+			timestampeCache = ts;
+			c.active = !c.active;
+		}
+	}
+
+	$rootScope.$on(c.options.event_name,function(e) {
+		nrToggleDrawer(e.timeStamp);
+	});
+
+	$rootScope.$on('$locationChangeSuccess', function () {
+		c.active = false;
+	});
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-drawer-bg: #fff !default;&#13;
+$nr-drawer-width: 374px !default;&#13;
+$nr-drawer-veil-color: rgba(0, 0, 0, .4) !default;&#13;
+$nr-drawer-transition: all 0.25s ease-in-out !default;&#13;
+$nr-drawer-default-open: false !default;&#13;
+&#13;
+.drawer-pane {&#13;
+  top: 0px;&#13;
+  #{$nr-drawer-location}: -$nr-drawer-width;&#13;
+  overflow: auto;&#13;
+  height: 100%;&#13;
+  position: fixed;&#13;
+  display: block;&#13;
+  width: $nr-drawer-width;&#13;
+  padding: 0;&#13;
+  z-index: 6;&#13;
+  background-color: $nr-drawer-bg;&#13;
+  -moz-transition:    $nr-drawer-transition;&#13;
+  -o-transition:      $nr-drawer-transition;&#13;
+  -webkit-transition: $nr-drawer-transition;&#13;
+  transition:         $nr-drawer-transition;&#13;
+}&#13;
+&#13;
+@if $nr-drawer-default-open == true {&#13;
+  .drawer-pane {&#13;
+    #{$nr-drawer-location}: 0px;&#13;
+  }&#13;
+}&#13;
+@else {&#13;
+  .drawer-active &gt; .drawer-pane-veil {&#13;
+    display: block;&#13;
+  }&#13;
+}&#13;
+&#13;
+.drawer-active &gt; .drawer-pane {&#13;
+  #{$nr-drawer-location}: 0;&#13;
+}&#13;
+&#13;
+.drawer-pane-veil {&#13;
+  background-color: $nr-drawer-veil-color;&#13;
+  z-index: 6;&#13;
+  height: 100%;&#13;
+  width: 100%;&#13;
+  position: fixed;&#13;
+  top: 0;&#13;
+  left: 0;&#13;
+  display: none;&#13;
+}&#13;
+&#13;
+.close-drawer { &#13;
+  position: absolute;&#13;
+  top: 0;&#13;
+  right: 0;&#13;
+  padding: 10px 15px;&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-drawer</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {  }]]></link>
+        <name>RocketFuel Drawer (BETA)</name>
+        <option_schema/>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+	options.event_name = options.event_name || 'nrToggleDrawer';
+
+	if (options.widget_id && options.widget_options) {
+		data.widget = $sp.getWidget(options.widget_id, options.widget_options);
+	}
+
+	if (options.widgets) {
+		data.widgets = options.widgets;
+		data.widgets.forEach(function(widget) {
+			widget.widget = $sp.getWidget(widget.widget_id, widget.widget_options);
+		});
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>ana.borba</sys_created_by>
+        <sys_created_on>2021-02-26 21:15:36</sys_created_on>
+        <sys_id>18b4d50a1b226410103355bf034bcb4d</sys_id>
+        <sys_mod_count>28</sys_mod_count>
+        <sys_name>RocketFuel Drawer (BETA)</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_18b4d50a1b226410103355bf034bcb4d</sys_update_name>
+        <sys_updated_by>asten.fuller</sys_updated_by>
+        <sys_updated_on>2021-09-02 15:21:51</sys_updated_on>
+        <template><![CDATA[<div id="drawer" class="drawer-pane-container" ng-class="{'drawer-active': c.active}">
+  <div ng-swipe-left="c.nrToggleDrawer($event)" ng-swipe-right="c.nrToggleDrawer($event)" class="drawer-pane-veil" ng-click="c.nrToggleDrawer($event)"></div>
+  <div ng-swipe-left="c.nrToggleDrawer($event)" ng-swipe-right="c.nrToggleDrawer($event)" class="drawer-pane">
+
+    <div class="close-drawer" ng-click="c.nrToggleDrawer($event)">
+      <span class="fa fa-times"></span>
+    </div>
+
+    <div ng-if="data.widget">
+      <sp-widget widget="data.widget"></sp-widget>
+    </div>
+    
+    <div ng-if="data.widgets" ng-repeat="widget in data.widgets">
+      <sp-widget widget="widget.widget"></sp-widget>
+    </div>
+
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function($sce) {
+	var c = this;
+
+	c.trustDescriptionAsHTML = function() {
+		for (var i in c.data.categories) {
+			var item = c.data.categories[i];
+
+			if (typeof item.description === "undefined") {
+				continue;
+			}
+
+			c.data.categories[i].description = $sce.trustAsHtml(item.description);
+		}
+	}
+
+	if (c.data.categories) {
+		c.trustDescriptionAsHTML();
+	}
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-category-button-image-size: 48px !default;&#13;
+$nr-category-button-title-color: $brand-primary !default;&#13;
+$nr-category-button-height: false !default;&#13;
+&#13;
+.category-button,&#13;
+.nr-anicard {&#13;
+  display: block;&#13;
+  min-height: 120px;&#13;
+}&#13;
+.nr-category-button-small {&#13;
+  min-height: 80px;&#13;
+}&#13;
+&#13;
+&#13;
+  &#13;
+&#13;
+// If variable exists, set the height&#13;
+@if $nr-category-button-height {&#13;
+  .nr-category-button-small {&#13;
+    height: $nr-category-button-height;&#13;
+  }&#13;
+  @media (min-width: 768px) {&#13;
+    .category-button,&#13;
+    .nr-anicard {&#13;
+      height: $nr-category-button-height;&#13;
+    }&#13;
+  }&#13;
+}&#13;
+&#13;
+.category-button-image,&#13;
+.nr-anicard-image {&#13;
+  width: $nr-category-button-image-size;&#13;
+  height: $nr-category-button-image-size;&#13;
+  background-position: center;&#13;
+  background-repeat: no-repeat;&#13;
+  background-size: contain;&#13;
+  display: inline-block;&#13;
+}&#13;
+&#13;
+.nr-anicard-content {&#13;
+  top: -$nr-category-button-image-size;&#13;
+  transform: translateY($nr-category-button-image-size);&#13;
+}&#13;
+&#13;
+.category-button-title,&#13;
+.nr-anicard-title {&#13;
+  color: $nr-category-button-title-color;&#13;
+}</css>
+        <data_table>sp_instance_link</data_table>
+        <demo_data>{
+	"data": {
+		"col_class": "col-md-3",
+		"panel_classes": "panel panel-default panel-body",
+		"categories": [
+			{
+				"title": "Access",
+				"description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+				"picture": "http://via.placeholder.com/200x200",
+				"url": "#"
+			},
+			{
+				"title": "Hardware",
+				"description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+				"picture": "http://via.placeholder.com/200x200",
+				"url": "#"
+			},
+			{
+				"title": "Online Hosting",
+				"description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+				"picture": "http://via.placeholder.com/200x200",
+				"url": "#"
+			},
+			{
+				"title": "Services",
+				"description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+				"picture": "http://via.placeholder.com/200x200",
+				"url": "#"
+			},
+			{
+				"title": "Software",
+				"description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+				"picture": "http://via.placeholder.com/200x200",
+				"url": "#"
+			},
+			{
+				"title": "System Engineering",
+				"description": "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+				"picture": "http://via.placeholder.com/200x200",
+				"url": "#"
+			}
+		]
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>sp_page,class_name,u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-sc-category-buttons</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel SC Category Buttons</name>
+        <option_schema>[{"name":"show_panel","default_value":"false","section":"other","label":"Show Panel","type":"boolean"},{"name":"col_class","default_value":"col-sm-6 col-md-4 col-lg-3","section":"other","label":"Column Classes","type":"string"},{"name":"image_field","section":"other","default_value":"homepage_image","label":"Image Field","type":"choice","choices":[{"label":"icon","value":"icon"},{"label":"header_icon","value":"header_icon"},{"label":"mobile_picture","value":"mobile_picture"},{"label":"homepage_image","value":"homepage_image"}]},{"displayValue":"Catalog","name":"catalog_id","section":"other","label":"Catalog","type":"reference","value":"sc_catalog","ed":{"reference":"sc_catalog"}}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015-2017 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	data.categories = [];
+	data.sys_id = options.category_id || $sp.getParameter('sys_id');	
+	data.catalog = options.catalog_id || $sp.getParameter('catalog_id') || $sp.getPortalRecord().getValue('sc_catalog');
+	if (!gs.nil(data.catalog)) {
+		if (~data.catalog.indexOf(",")) {
+			data.catalog = data.catalog.split(",");
+		} else {
+			data.catalog = [data.catalog];
+		}
+	}
+
+	options.no_image = gs.getProperty('nr.no_image') || "no_image.png";
+	
+	data.col_class = options.col_class || 'col-sm-6 col-md-4 col-lg-3';
+	
+	options.template = options.template || options.u_template_dv || "nr-category-button-default.html";
+
+	options.show_panel = (options.show_panel == 'true');
+	if (options.show_panel) {
+		data.panel_classes = "panel panel-default panel-body";
+	}
+	options.sp_page = options.sp_page || "sc_category";
+
+	var catGR = new GlideRecord('sc_category');
+
+	/*if (data.sys_id) {
+		catGR.addQuery('parent', data.sys_id);
+	} else {
+		catGR.addEncodedQuery('parentISEMPTY');
+	}*/
+	catGR.addActiveQuery();
+	catGR.addEncodedQuery('parent=995765351b86c250d2f12025604bcbf0');
+
+	if (!gs.nil(data.catalog) && data.catalog.length > 0) {
+		var qc = null;
+		for (var i in data.catalog) {
+			if (qc == null) {
+				qc = catGR.addQuery('sc_catalog', data.catalog[i]);
+			} else {
+				qc.addOrCondition('sc_catalog', data.catalog[i]);
+			}
+		}
+	}
+
+	if (data.catalog)
+		catGR.addQuery('sc_catalog', data.catalog);
+	catGR.orderBy('order');
+	catGR.orderBy('title');
+	catGR.query();
+
+	while(catGR.next()) {
+
+		if (!canViewCategory(catGR.getUniqueValue()))
+			continue;
+
+		var category = {};
+		$sp.getRecordDisplayValues(category, catGR, 'title, description, url');
+		$sp.getRecordValues(category, catGR, 'sys_id');
+		var image = catGR.getDisplayValue(options.image_field);
+		category.has_image = !!image;
+		category.image =  image || options.no_image;
+		category.picture = category.image;
+		category.href = "?id=" + options.sp_page + "&sys_id="+category.sys_id;
+		data.categories.push(category);
+	}
+
+	// Does user have permission to see this category?
+	function canViewCategory(category_id) {
+		categoryJS = new sn_sc.CatCategory(category_id);
+		if (categoryJS.canView())
+			return true;
+		else
+			return false;
+	}
+
+})()
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2017-11-01 19:22:34</sys_created_on>
+        <sys_id>970a0aafdb06870046ad5200cf9619a8</sys_id>
+        <sys_mod_count>111</sys_mod_count>
+        <sys_name>RocketFuel SC Category Buttons</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_970a0aafdb06870046ad5200cf9619a8</sys_update_name>
+        <sys_updated_by>ahanga</sys_updated_by>
+        <sys_updated_on>2024-05-09 08:54:03</sys_updated_on>
+        <template><![CDATA[<div class="nr-category-button">
+  <div class="row" ng-if="data.categories.length > 0">
+    <div ng-class="[data.col_class, options.class_name]" ng-repeat="item in data.categories">
+      <div ng-include="::options.template"></div>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

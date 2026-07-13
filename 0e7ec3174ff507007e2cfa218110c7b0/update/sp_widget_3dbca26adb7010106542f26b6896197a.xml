@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, spUtil, spModal, $location, $uibModal, spUIActionsExecuter) {
+	var c = this;
+
+	var ESIGNATURE = {
+		"approved": "cbfe291147220100ba13a5554ee4904d",
+		"rejected": "580f711147220100ba13a5554ee4904b"
+	};
+
+	spUtil.recordWatch($scope, "sysapproval_approver", "sys_id="+ c.data.sys_id, function(response) {
+		
+		// To prevent listening when c.action is called 
+		if(c.data.op)
+			return;
+		
+		c.server.update();
+	});
+
+	c.action = function(state) {
+		if (c.options.show_confirmation && !c.data.esignature.e_sig_required) {
+			$scope.state = state;
+			c.comment = undefined;
+
+			c.modalInstance = $uibModal.open({
+				templateUrl: 'approval-comment-modal.html',
+				windowClass: 'notif-pref-modal',
+				scope: $scope
+			});
+			
+		} else {
+			// No confirmation needed
+			$scope.setApproval(state);
+		}
+	}
+
+	$scope.setApproval = function(state) {
+		if(c.data.esignature.e_sig_required) {
+			var requestParams = {
+				username: c.data.esignature.username,
+				userSysId: c.data.esignature.userSysId
+			};
+			spUIActionsExecuter.executeFormAction(ESIGNATURE[state], "sysapproval_approver" , c.data.sys_id, [] , "", requestParams).then(function(response) {
+			});
+		} else {
+			c.data.op = state;
+			
+			if(c.modalInstance)
+				c.close();
+			
+			if (c.comment)
+				c.data.comment = c.comment;
+			
+			c.server.update().then(function(response) {
+				c.data.op = undefined;
+				c.data.comment = undefined;
+				c.comment = undefined;
+				
+				if(response.success)
+					$location.search({id: c.options.redirect_page});
+			})
+		}
+	}
+	
+	c.close = function() {
+		c.modalInstance.close();
+	}
+
+}
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>label {
+  margin: 0;
+}
+
+.approval-request-item-price &gt; span {
+  padding-right: 5px;
+}
+
+.list-group {
+  margin: 0;
+}
+
+.list-group-item {
+  border-left: 0px solid transparent;
+  border-right: 0px solid transparent;
+}
+
+.break-word {
+  white-space: nowrap;
+}
+
+.approval-tabs .panel {
+  border-top: 0px solid transparent;
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>false</has_preview>
+        <id>nr-approval</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>RocketFuel Approval</name>
+        <option_schema>[{"name":"enable_item_actions","section":"Behavior","default_value":"true","label":"Enable item actions","type":"boolean"},{"name":"require_reject_comment","section":"Behavior","default_value":"true","label":"Require reject comment","type":"boolean"},&#13;
+{"hint":"","name":"enable_approval_comment","section":"Behavior","default_value":"true","label":"Enable Approval Comment","type":"boolean"},{"name":"show_confirmation","section":"Behavior","default_value":"true","label":"Show confirmation","type":"boolean"},{"displayValue":"Page","hint":"Page to redirect to upon approval or rejection","name":"redirect_page","section":"Behavior","label":"Redirect Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2020 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+
+	options.template = options.template || options.u_template_dv || "nr-approval-details-default.html";
+	options.enable_item_actions = options.enable_item_actions=='true';
+	options.show_confirmation = options.show_confirmation=='true';
+	options.require_reject_comment = options.require_reject_comment=='true';
+	options.enable_approval_comment = options.enable_approval_comment=='true';
+	
+	// Parse reference sys_id to id
+	if (options.redirect_page) {
+		var pageGR = new GlideRecord("sp_page");
+		options.redirect_page = (pageGR.get(options.redirect_page)) ? pageGR.getValue("id") : null;
+	}
+
+	data.sys_id = $sp.getParameter('sys_id');
+
+	var approvalGR = new GlideRecord('sysapproval_approver');
+	if (!approvalGR.get(data.sys_id))
+		return;
+
+	data.isMine = global.isApprovalMine(approvalGR);
+	
+	if (input && input.op && data.isMine) {
+		approvalGR.setValue('state', input.op);
+		if (input.comment) {
+			approvalGR.comments = input.comment;
+		}
+
+		data.updateID = approvalGR.update();
+		
+		if (data.updateID) {
+			gs.addInfoMessage(gs.getMessage('Updated Successfully'));
+			if (options.redirect_page) {
+				data.success = true;
+			}
+		} else {
+			gs.addErrorMessage(gs.getMessage('Update failed'));
+			approvalGR.get(data.sys_id);
+		}
+
+		data.op = "";
+	}
+	
+	approvalGR = new GlideRecord('sysapproval_approver');
+	if (!approvalGR.get(data.sys_id))
+		return;
+
+	data.state = approvalGR.getValue('state');
+	data.state_dv = approvalGR.getDisplayValue('state');
+	data.approver = approvalGR.getValue('approver');
+	data.approver_dv = approvalGR.getDisplayValue('approver');
+	data.sys_created_on = approvalGR.getValue('sys_created_on');
+	data.sys_updated_on = approvalGR.getValue('sys_updated_on');
+	data.esignature = {
+		username:  gs.getUserName(),
+		userSysId: gs.getUserID(),
+		e_sig_required: checkESig(approvalGR)
+	};
+
+	//record being approved
+	var recordGR = getRecordBeingApproved(approvalGR);
+	data.record_dv = recordGR.getDisplayValue();
+
+	var approvalRecordOptions = {
+		table: recordGR.getTableName(),
+		sys_id: recordGR.getUniqueValue(),
+		enable_item_actions: options.enable_item_actions,
+		template: options.record_template || "nr-approval-record-default.html"
+	};
+
+	data.approvalRecord = $sp.getWidget('nr-approval-record', approvalRecordOptions);
+
+	var activityOptions = {
+		placeholder: gs.getMessage("Type your message here..."),
+		placeholderNoEntries: gs.getMessage("Start a conversation..."),
+		btnLabel: gs.getMessage("Send"),
+		sys_id: approvalGR.getUniqueValue(),
+		table: approvalGR.getTableName(),
+		title: ""
+	};
+
+	data.ticketConversation = $sp.getWidget('widget-ticket-conversation', activityOptions);
+
+	function getRecordBeingApproved(gr) {
+		if (!gr.sysapproval.nil())
+			return gr.sysapproval.getRefRecord();
+
+		return gr.document_id.getRefRecord();
+	}
+
+	function checkESig(approvalGR) {
+		var esigRegistryGR = new GlideRecord("e_signature_registry");
+		if (!esigRegistryGR.isValid())
+			return false;
+
+		var table = approvalGR.getValue("source_table");
+		if (!table)
+			table = approvalGR.sysapproval.sys_class_name;
+		if (!table)
+			return false;
+
+		esigRegistryGR.addQuery("enabled", "true");
+		esigRegistryGR.addQuery("table_name", table);
+		esigRegistryGR.query();
+		return esigRegistryGR.hasNext();
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2020-05-18 21:03:28</sys_created_on>
+        <sys_id>3dbca26adb7010106542f26b6896197a</sys_id>
+        <sys_mod_count>173</sys_mod_count>
+        <sys_name>RocketFuel Approval</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_3dbca26adb7010106542f26b6896197a</sys_update_name>
+        <sys_updated_by>henry.frank</sys_updated_by>
+        <sys_updated_on>2021-07-28 21:42:44</sys_updated_on>
+        <template><![CDATA[<div class="nr-approvals-details">
+  <div ng-include="options.template"></div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

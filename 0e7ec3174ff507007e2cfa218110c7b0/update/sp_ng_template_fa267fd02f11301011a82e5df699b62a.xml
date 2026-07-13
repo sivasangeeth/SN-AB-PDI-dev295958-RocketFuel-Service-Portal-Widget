@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-approval-details-v2.html</id>
+        <sp_widget display_value="RocketFuel Approval">3dbca26adb7010106542f26b6896197a</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2021-07-08 15:27:34</sys_created_on>
+        <sys_id>fa267fd02f11301011a82e5df699b62a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>nr-approval-details-v2.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_fa267fd02f11301011a82e5df699b62a</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2021-07-08 15:27:34</sys_updated_on>
+        <template><![CDATA[<div class="row nr-approval-details-v2">
+  <div class="col-md-5">
+    <div class="approval-item-details">
+      <div class="m-b-none">  
+        <div class="media">
+          <div ng-if="data.approvalRecord.options.u_image" class="media-left">
+            <img src="data.approvalRecord.options.u_image" class="media-object" style="width:80px">
+          </div>
+          <div class="media-body approvals-details-header-info">
+            <h4 ng-if="data.approvalRecord.data.form.short_description" class="approval-item-title m-t-none m-b-none">${{{data.approvalRecord.data.form.short_description}}}</h4>
+            <h4 ng-if="!data.approvalRecord.data.form.short_description && data.record_dv" class="approval-item-title m-t-none m-b-none">${Approval for {{data.record_dv}}}</h4>
+            <a ng-if="data.record_dv" ng-href="?id=ticket&amp;table={{data.approvalRecord.data.form.table}}&amp;sys_id={{data.approvalRecord.data.form.sys_id}}" class="nr-approval-ritm">{{data.record_dv}}</a>          
+            <br/>
+            <span ng-if="data.state_dv" >${{{data.state_dv}}}</span>
+          </div>
+        </div>
+        <div>
+          <hr class="solid">
+          <div class="row approval-btns">
+            <div class="col-xs-6">
+              <button type="button" ng-disabled="!data.isMine || data.state!='requested'" name="reject" class="btn btn-default btn-question btn-block reject-btn" ng-click="c.action('rejected')">${Reject}</button>
+            </div>
+            <div class="col-xs-6">
+              <button type="button" ng-disabled="!data.isMine || data.state!='requested'" name="approve" class="btn btn-success btn-question btn-block approval-btn" ng-click="c.action('approved')">${Approve}</button>
+            </div>
+          </div>
+          <hr class="solid">
+          <div class="row">
+            <div class="approval-tabs m-r m-l">
+              <sp-widget widget="data.approvalRecord"></sp-widget>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="col-md-7 approval-tabs">
+    <uib-tabset active="active">
+      <uib-tab index="0" heading="${Activity Stream}">
+        <sp-widget widget="data.ticketConversation"></sp-widget>
+      </uib-tab>
+      <uib-tab index="1" heading="${Attachments}">
+        <widget id="widget-ticket-attachments"></widget>
+      </uib-tab>
+    </uib-tabset>
+  </div>
+</div>
+
+]]></template>
+    </sp_ng_template>
+</record_update>

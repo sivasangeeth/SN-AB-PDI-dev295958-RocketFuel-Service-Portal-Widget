@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="db_image">
+    <db_image action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <category>Service Portal</category>
+        <format>png</format>
+        <height>64</height>
+        <image>fd84dae1db7c3300961dff78bf961966</image>
+        <name>nr-req-icon.png</name>
+        <size_bytes>1580</size_bytes>
+        <sys_class_name>db_image</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-04-14 00:02:06</sys_created_on>
+        <sys_id>bcb15261db7c3300961dff78bf961984</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_name>nr-req-icon.png</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>db_image_bcb15261db7c3300961dff78bf961984</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-04-14 00:14:12</sys_updated_on>
+        <thumbnail/>
+        <width>64</width>
+    </db_image>
+    <sys_attachment action="INSERT_OR_UPDATE">
+        <average_image_color>#2372c7</average_image_color>
+        <chunk_size_bytes>734003</chunk_size_bytes>
+        <compressed>true</compressed>
+        <content_type>image/png</content_type>
+        <file_name>image</file_name>
+        <hash/>
+        <image_height>64</image_height>
+        <image_width>64</image_width>
+        <size_bytes>1580</size_bytes>
+        <size_compressed>1273</size_compressed>
+        <state>available</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-04-14 00:14:12</sys_created_on>
+        <sys_id>fd84dae1db7c3300961dff78bf961966</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_updated_by>guest</sys_updated_by>
+        <sys_updated_on>2019-09-20 18:08:37</sys_updated_on>
+        <table_name>ZZ_YYdb_image</table_name>
+        <table_sys_id>bcb15261db7c3300961dff78bf961984</table_sys_id>
+    </sys_attachment>
+    <sys_attachment_doc action="INSERT_OR_UPDATE">
+        <data>H4sIAAAAAAAAAA==</data>
+        <length>16</length>
+        <position>0</position>
+        <sys_attachment display_value="image" sys_id="fd84dae1db7c3300961dff78bf961966">fd84dae1db7c3300961dff78bf961966</sys_attachment>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-04-14 00:14:12</sys_created_on>
+        <sys_id>3184dae1db7c3300961dff78bf961967</sys_id>
+    </sys_attachment_doc>
+    <sys_attachment_doc action="INSERT_OR_UPDATE">
+        <data>6wzwc+flkuJiYGDg9fRwCQLSDiDMwQYkV2UW3gNSkiWuESXB+Wkl5YlFqQyOKflJqQqeuYnpqUGpiSmVhSdTbRgYmDUyQyJKInx9rJLzc/USQWr0KnILGEDAxr6iIDE5O7VEISk1PTPPVun97v1KCpkptkrhpr4GvgXOqRmZHlVFqcFVfiHJVdnJlilK9nYKNhVWQANyU0sSFSpyc/KKrSpslcDmWgHZIGF9JQWwkpJsWyWIoyJ8AxSc84tSFUz1zHSTDU1MFcwt9QzNjE0sLXUUjAwMLfQNLPQNjXUNzaxMDKyMjBSgQAloW1FKmlWQixvULiDPVimjpKTASl+/vLxcr9xYL78oXd/Q0tJS38BI38hIF6hCt7gyrySxQjevWBlmgktqcXJRZkFJZn6eAoifmJRfWmKrpATzQm4B3Ni8YmgwAQNMvyKxQN9Qz0AfSaGvL36lublw1cUlQalp+FUXh1QWpOoHpRbnlxYlAyMuTRmkucDKuSg1sSS/KCQ/PwcWigEZ+SX5xRn5BQrOzqBQs1TQ8E1MzswDCWqCdfn6WnnmFZck5iWnerrYKgFF9DIzU6ycjQ0sjFxcDEzNTE0NDV0tnZwsnZ0MDJwdDZ3cHJ2NTGF6XfKTS3NT80pgelMQeg1x6gUlCIju1KLMstQUt6L8XAWwx60ycbrF2RW3WyB6U3C6xdkNp159oGP00aIbJgRMQyAmPPECOfDkn5oHTPNFwMS9pffWVgYGplmeLo4hFbfezPbNEHYUOW7uGfhFYMkXtZXtGhUbnPRbldiSFKsEznfds+kI33vl2BIBThYfv6akau29VcEC/HJ/HBY/OjlZQkA0SmNLJr8T19tv9k90eZw33VaZPfPsu+oPze9MOD/XWRtby3ue2ZarfUpwu5KcTgPrBgaxA0wRDNwJjCBOQ8axiP35NrX/J0dNYdAsSDpRmte0P8Ff70/o7KvaDl2LFzC8ayr0Nc8TtmHudzjtwT1hUj2z0azodQJz2cUd8wQ4m/sYWZlPnp640Eoik5Ez65vfmwahDB7LlyYaTSqx3VY6q5Kb+Bg1l57vfpIt9b4u9BXfIr39peWMpVvyM3z2PQwUn8cOc4+BToLUmob5X3rqeNc1R2iENcsV8tuEscxnmn6Q91F9RPQBm7Mcu2u/mX4QkuFP5tZoZl36hjWCeftBQ63Tk1pWy0YdEjRgP3fx/6sHtzU4KhjSrKaEvngfGmWlHqsSw+htsn36Y+UdV9/XxIeLF3jfW2Q9c3Ho4qUeAncfqlVcVawUFD/AXlAWMo8p61OckN1lYed15/Um7N9bKLSHPdhR/IJupTlnsFfstJWrfZr0g36yVLxe3rLj2ZO7KhaKxxqsw6pnv5bf+2630kIRF8apzmrvVR/2fNkisNG3+XH/gvPMr2r3Hc9NKElijpFqa1FYw9rjxXEq6cSMFoW1bNUTA3heF/3YIPRmA9cLV6cV5i5bPCVcHIJ3+mVPKYirfLur8+oCi0Viy7eceznB2OBnrcOnKd8kUjgjX1adnsJQKKbet+Jzie6zd6HMd5/uPGnoMOf8fmOLsJqlVhLCFxbVRS17t0D7yI4PLWquzG91f21UVlGx2XLL/cqufUqf2d/8/pho+O+ox5FmtPTAICZw1kIggcFbaXLU7SdnIkDlt6ern8s6p4QmAKVpnfcsBgAA</data>
+        <length>1684</length>
+        <position>1</position>
+        <sys_attachment display_value="image" sys_id="fd84dae1db7c3300961dff78bf961966">fd84dae1db7c3300961dff78bf961966</sys_attachment>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-04-14 00:14:12</sys_created_on>
+        <sys_id>b184dae1db7c3300961dff78bf961967</sys_id>
+    </sys_attachment_doc>
+</record_update>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_dependency">
+    <sp_dependency action="INSERT_OR_UPDATE">
+        <module/>
+        <name>Mapbox</name>
+        <page_load>true</page_load>
+        <sp_portals/>
+        <sys_class_name>sp_dependency</sys_class_name>
+        <sys_created_by>pepper.werner</sys_created_by>
+        <sys_created_on>2020-12-23 23:24:26</sys_created_on>
+        <sys_id>b9b24301db19a4103ecace4e13961935</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>Mapbox</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_dependency_b9b24301db19a4103ecace4e13961935</sys_update_name>
+        <sys_updated_by>pepper.werner</sys_updated_by>
+        <sys_updated_on>2020-12-23 23:25:10</sys_updated_on>
+    </sp_dependency>
+</record_update>

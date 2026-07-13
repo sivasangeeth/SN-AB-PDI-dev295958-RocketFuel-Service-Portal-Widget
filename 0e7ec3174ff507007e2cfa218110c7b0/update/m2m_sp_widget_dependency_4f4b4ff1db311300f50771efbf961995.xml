@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="m2m_sp_widget_dependency">
+    <m2m_sp_widget_dependency action="INSERT_OR_UPDATE">
+        <sp_dependency display_value="spPagination">cf25f5af0f0203006034943be1050e7a</sp_dependency>
+        <sp_widget display_value="RocketFuel KB Category Articles">7251e9e30f0203006034943be1050e1d</sp_widget>
+        <sys_class_name>m2m_sp_widget_dependency</sys_class_name>
+        <sys_created_by>ryan.wilson@newrocket.com</sys_created_by>
+        <sys_created_on>2018-05-01 23:32:29</sys_created_on>
+        <sys_id>4f4b4ff1db311300f50771efbf961995</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>spPagination.RocketFuel KB Category Articles</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>m2m_sp_widget_dependency_4f4b4ff1db311300f50771efbf961995</sys_update_name>
+        <sys_updated_by>ryan.wilson@newrocket.com</sys_updated_by>
+        <sys_updated_on>2018-05-01 23:32:29</sys_updated_on>
+    </m2m_sp_widget_dependency>
+</record_update>

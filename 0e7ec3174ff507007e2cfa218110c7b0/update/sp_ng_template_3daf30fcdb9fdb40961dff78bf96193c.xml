@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-scripted-list-debug.html</id>
+        <sp_widget display_value="RocketFuel Scripted List">8a1f38bcdb9fdb40961dff78bf961983</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>ryan.wilson</sys_created_by>
+        <sys_created_on>2018-07-12 00:22:56</sys_created_on>
+        <sys_id>3daf30fcdb9fdb40961dff78bf96193c</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_name>nr-scripted-list-debug.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_3daf30fcdb9fdb40961dff78bf96193c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-02-27 00:30:23</sys_updated_on>
+        <template><![CDATA[<nr-panel class="nr-my-items {{::options.class_name}}"
+          data="data"
+          options="options"
+          color="{{::options.color}}"
+          title="{{::options.title}}"
+          glyph="{{::options.glyph}}"
+          controller="c">
+  <div class="panel-body">
+    <pre>{{data.items | json}}</pre>
+  </div>
+</nr-panel>
+]]></template>
+    </sp_ng_template>
+</record_update>

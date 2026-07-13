@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category/>
+        <client_script><![CDATA[function() {
+  /* widget controller */
+  var c = this;
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.media-object {&#13;
+	width:30px;&#13;
+}&#13;
+&#13;
+.fa {&#13;
+	color: #ccc;&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+  "data": {
+    "page": "",
+		"recent": [
+			{
+				"picture": "no_image.png",
+				"name": "Item 1",
+				"short_description": "Description for Item 1"
+			},
+			{
+				"picture": "no_image.png",
+				"name": "Item 2",
+				"short_description": "Description for Item 2"
+			},
+			{
+				"picture": "no_image.png",
+				"name": "Item 3",
+				"short_description": "Description for Item 3"
+			}
+		]
+  },
+	"options": {
+		"title": "Previous Items",
+		"page": "sc_requests",
+		"encoded_query": "sc_request",
+		"color": "primary"
+	}
+}</demo_data>
+        <description>Previously Requested Items in the last 30 days </description>
+        <docs/>
+        <field_list>color,title</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-previous-requested</id>
+        <internal>false</internal>
+        <link/>
+        <name>RocketFuel Previously Requested</name>
+        <option_schema>[{"name":"encoded_query","default_value":"active=true^opened_byDYNAMIC90d1921e5f510100a9ad2572f2b477fe^opened_at&gt;=javascript:gs.daysAgoStart(30)","label":"Encoded Query","type":"string"},{"name":"max","label":"Max Results","type":"integer"},{"displayValue":"Page","name":"page","label":"Page","type":"reference","value":"sp_page","ed":{"reference":"sp_page"}}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2015-2017 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+	var pageGR = new GlideRecord('sp_page');
+	pageGR.get(options.page);
+	data.page = pageGR.get(options.page) ? pageGR.getValue('id') : 'sc_cat_item';
+
+	var itemIDs = [];
+	data.recent = [];
+	
+	var ritmGR = new GlideRecord('sc_req_item');
+	ritmGR.addEncodedQuery(options.encoded_query);
+	ritmGR.orderByDesc('sys_created_on');
+	ritmGR.setLimit(100);
+	ritmGR.query();
+	while(ritmGR.next()) {
+		var recentItem = {};
+		var gr2 = new GlideRecord('sc_cat_item');
+		gr2.get(ritmGR.getValue('cat_item'));
+		$sp.getRecordDisplayValues(recentItem, gr2, 'name,short_description,picture');
+		$sp.getRecordValues(recentItem, gr2, 'sys_id');
+		
+		if (itemIDs.indexOf(recentItem.sys_id) >= 0)
+			continue;
+		
+		data.recent.push(recentItem);
+		itemIDs.push(recentItem.sys_id);
+	}
+
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>chris.burks</sys_created_by>
+        <sys_created_on>2017-11-13 23:45:26</sys_created_on>
+        <sys_id>2be83ca7db120300a719793ebf9619c2</sys_id>
+        <sys_mod_count>45</sys_mod_count>
+        <sys_name>RocketFuel Previously Requested</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_2be83ca7db120300a719793ebf9619c2</sys_update_name>
+        <sys_updated_by>andrea</sys_updated_by>
+        <sys_updated_on>2020-04-13 21:56:41</sys_updated_on>
+        <template><![CDATA[<div class="panel panel-{{::c.options.color}} b {{::c.options.css}}">
+  <div class="panel-heading">
+    <h4 class="panel-title">${{{::options.title || 'Previously Requested'}}}</h4>  
+  </div>
+
+  <div class="list-group" ng-if="data.recent.length <= 0">
+    <div class="list-group-item">
+      ${You have no previous requests}
+    </div>
+  </div>
+
+  <div class="list-group" ng-if="data.recent.length > 0">
+    <a class="list-group-item" ng-repeat="item in data.recent | limitTo: options.max" href="?id={{data.page}}&sys_id={{item.sys_id}}">
+      <div class="media">
+        <div class="media-left">
+          <img class="media-object" src="{{item.picture || 'no_image.png'}}" alt="">
+        </div>
+        <div class="media-body">
+          <div class="media-heading">{{::item.name}}</div>
+          <span class="text-muted overflow-100">{{::item.short_description}}</span>
+        </div>
+      </div>
+    </a>
+  </div>
+  
+</div>]]></template>
+    </sp_widget>
+</record_update>

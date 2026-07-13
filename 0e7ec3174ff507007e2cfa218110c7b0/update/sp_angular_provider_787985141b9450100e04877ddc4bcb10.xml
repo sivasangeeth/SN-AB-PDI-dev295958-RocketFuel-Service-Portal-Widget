@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_angular_provider">
+    <sp_angular_provider action="INSERT_OR_UPDATE">
+        <name>nrBookmark</name>
+        <script><![CDATA[function(userPreferences, spUtil, $rootScope, $http, $q) {
+	var currentlyFetchingUserFavorites = false;
+	var favoritesPrefName = 'nr.bookmarks';
+	var localCache = {};
+		
+	function initFavorites(sys_id) {
+		// If the prefs are in the cache get them from there.
+		if (localCache.userFavorites) 
+			return localCache.userFavorites;
+
+        // Check if they're being fetched asynch already, if so the broadcast below will update the directives. 
+        if (!currentlyFetchingUserFavorites) {
+            currentlyFetchingUserFavorites = true;
+            _fetchUserFavorites().then(function(favorites) {
+                // When the prefs return broadcast to ALL directives, cache the prefs locally. 
+                $rootScope.$broadcast('nr.userFavorites', favorites);
+                localCache.userFavorites = favorites;
+                currentlyFetchingUserFavorites = false;
+            })
+        }
+
+        // Return false because the broadcast will update the directives. 
+        return false;
+		
+	} 
+	
+	function _fetchUserFavorites() {	
+		var def = $q.defer();
+		var endpointURL = 'https://' + window.location.host + '/api/x_nero_rocketfuel/rocketfuel/getUserPreference';
+		var postBody = {
+			preferenceName: favoritesPrefName,
+		};
+			
+		$http({
+			method: 'POST',
+			url: endpointURL,
+			data: postBody,
+			headers: {'Content-Type': 'application/json'}
+		}).then(function (response) {
+			def.resolve(response.data.result);
+		}, function(error) {
+			def.resolve(false);
+		})
+		
+		return def.promise;
+	}
+	
+	function toggleBookmark(sys_id, table, title, created_on, order){
+		var newUserPrefObj = {"id": sys_id, "t": table, "n": title, "c": created_on, "o": order};
+		var payload = {
+			action: '',
+			sys_id: sys_id
+		};
+
+		var endpointURL = 'https://' + window.location.host + '/api/x_nero_rocketfuel/rocketfuel/userPreference';
+		var postBody = {
+				preferenceName: favoritesPrefName,
+				value: newUserPrefObj
+		};
+		
+		$http({
+			method: 'POST',
+			url: endpointURL,
+			data: postBody,
+			headers: {'Content-Type': 'application/json'}
+		}).then(function (response) {
+			var updatedPrefs = response.data.result.updatedPrefs;
+			payload.action = response.data.result.action;
+			// 'updateBookmark' is deault listener passed to scripted list to refresh list of favorites. 
+			$rootScope.$broadcast('updateBookmark', payload);
+			$rootScope.$broadcast('nr.updatedBookmarks', updatedPrefs);
+			localCache.userFavorites = updatedPrefs;
+		}, function(error) {
+			spUtil.addInfoMessage("User must be logged in to save favorites.");
+		})
+	}
+
+	function getUserFavorites() {
+		var def = $q.defer();
+
+		// If in local cache
+		if (localCache.userFavorites) {
+			def.resolve(localCache.userFavorites);
+		}
+
+        if (!currentlyFetchingUserFavorites) {
+            // If they're not already being fetched fetch it. 
+            _fetchUserFavorites().then(function(favorites){
+                def.resolve(favorites);
+            })
+        } else {
+            // Return false if favorites are already going to be broadcast
+            def.resolve(false);
+        }
+
+		return def.promise;
+	}
+
+
+	return {
+		toggleBookmark: toggleBookmark,
+		initFavorites: initFavorites,
+		getUserFavorites: getUserFavorites,
+	};
+}]]></script>
+        <sys_class_name>sp_angular_provider</sys_class_name>
+        <sys_created_by>Pepper</sys_created_by>
+        <sys_created_on>2020-04-16 17:27:02</sys_created_on>
+        <sys_id>787985141b9450100e04877ddc4bcb10</sys_id>
+        <sys_mod_count>291</sys_mod_count>
+        <sys_name>nrBookmark</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_angular_provider_787985141b9450100e04877ddc4bcb10</sys_update_name>
+        <sys_updated_by>henry.frank</sys_updated_by>
+        <sys_updated_on>2021-07-14 21:08:11</sys_updated_on>
+        <type>service</type>
+    </sp_angular_provider>
+</record_update>

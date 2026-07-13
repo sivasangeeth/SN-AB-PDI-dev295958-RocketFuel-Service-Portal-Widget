@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($rootScope, $scope, $timeout, $interpolate, spUtil) {
+	var c = this;
+	var map;
+	var template = c.data.template;
+	var pinColor = c.data.pinColor;
+	c.token_errormsg = null;
+
+	if (c.data.has_accessToken) {
+		initMap(c.data.items);		
+	}
+	
+	$scope.$on('nr_filter_map', function(evt, payload){
+		initMap(payload.items);
+	})
+	
+	function initMap(items) {
+		
+		// Clone object instead of by reference
+		try {
+			items = JSON.parse(JSON.stringify(items));				
+		} catch (e) {
+			spUtil.addErrorMessage("There was a problem loading the map data. Please contact the System Administrator.");
+		}
+		
+		$timeout(function() {
+
+			mapboxgl.accessToken = c.data.accessToken;
+			map = new mapboxgl.Map({
+				container: 'map',
+				style: c.data.map_styles,
+				zoom: c.data.zoom
+			});
+			
+			map.on('ready', function() {
+				if (items.length > 0) {
+					var bbox = [];
+					for (var i in items) {
+						var obj = items[i];		
+
+						var context = {obj: obj};
+						var popup = $interpolate($scope.widget.ngTemplates[template]);
+						c.data.template = popup(context);
+
+						obj.popup = new mapboxgl.Popup({ offset: 25 })
+							.setHTML(c.data.template);
+
+						var cords = {'lng':obj.lon, 'lat':obj.lat};
+						bbox.push(cords);
+
+						var marker = new mapboxgl.Marker({
+							//Set location pin fill color
+							color: pinColor
+						})
+						.setLngLat(cords)
+						.setPopup(obj.popup)
+						.addTo(map);
+					}
+
+					map.setCenter(bbox[0]);
+				}
+			})
+
+			map.on('error', function(err) {
+				c.data.tokenErrorMsg = err.error.message;
+				c.data.action = 'getErrorMsg';
+				c.server.update().then(function(res) {
+					c.data.action = undefined;
+				});
+			})
+
+		});
+	}
+
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>$nr-map-width: 100% !default;
+$nr-map-height: 800px !default;
+
+.map-container {
+  position: relative;
+}
+
+#map {
+  position: relative; 
+  top: 0; 
+  bottom: 0; 
+  width: $nr-map-width;
+  height: $nr-map-height;
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description>Custom map widget that utilizes Mapbox api to display locations.</description>
+        <docs/>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>nr-map</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>RocketFuel Map</name>
+        <option_schema>[{"name":"class_name","section":"Presentation","label":"Class Name","type":"string"},{"hint":"Style Specification defined by the Mapbox API","name":"map_styles","section":"Presentation","label":"Map Styles","type":"string"},{"displayValue":"Script Include","name":"script_include","section":"Data","label":"Script Include","type":"reference","value":"sys_script_include","ed":{"reference":"sys_script_include"}},{"name":"zoom","section":"Presentation","default_value":"1","label":"Zoom","type":"integer"}, {"name": "location_pin_color","section": "Presentation","label": "Location Pin Color","type": "string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2020 - 2021 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {  
+
+	data.map_styles = options.map_styles || 'mapbox://styles/mapbox/light-v10';	
+	data.property_name = 'nr.mapbox_access_token';
+	data.accessToken = gs.getProperty('nr.mapbox_access_token');
+	data.pinColor = options.location_pin_color || "#3FB1CE";
+	
+	if (input && input.action == 'getErrorMsg') {
+		data.tokenErrorMsg = gs.getMessage(input.tokenErrorMsg);
+		return;
+	}
+	
+	if(!data.accessToken){
+		data.has_accessToken = false;
+		return;
+	} else {
+		data.has_accessToken = true;	
+	}
+	
+	data.template = options.template || options.u_template_dv || 'nr-map-popup-default.html';
+	data.zoom = options.zoom || 1;
+	data.items = [];
+
+	if (options.script_include) {
+		var siGR = new GlideRecord('sys_script_include');
+		if (siGR.get(options.script_include)) {
+			var api_name = siGR.getDisplayValue('api_name').split('.');
+			var scope = api_name[0];
+			var script_include = api_name[1];
+			var api = new this[scope][script_include]();
+			var response = api.getMapLocations(options);
+			data.items = response;
+		}
+	} else {
+		return;
+	}
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>pepper.werner</sys_created_by>
+        <sys_created_on>2020-12-23 23:13:28</sys_created_on>
+        <sys_id>70404f8ddbd5a4103ecace4e139619b7</sys_id>
+        <sys_mod_count>110</sys_mod_count>
+        <sys_name>RocketFuel Map</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_70404f8ddbd5a4103ecace4e139619b7</sys_update_name>
+        <sys_updated_by>viviane.vieira</sys_updated_by>
+        <sys_updated_on>2021-09-02 16:27:10</sys_updated_on>
+        <template><![CDATA[<div class="options.class_name">
+  <div class="alert alert-info" ng-if="!data.has_accessToken">
+    ${Please create an access token with a property name {{data.property_name}} in System Properties}
+  </div>
+  <div ng-if="data.has_accessToken">
+    <div id="locationmap">
+      <div ng-if="!data.tokenErrorMsg">
+        <div class="map-container">
+          <div id="map"></div>
+        </div>
+      </div>
+      <div class="alert alert-info" ng-if="data.tokenErrorMsg">
+        {{data.tokenErrorMsg}}
+      </div>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_widget>
+</record_update>

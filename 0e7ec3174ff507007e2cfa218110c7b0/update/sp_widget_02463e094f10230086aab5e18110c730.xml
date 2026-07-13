@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script/>
+        <controller_as>c</controller_as>
+        <css>.list-group {
+  margin: 0px;
+}
+
+.has-image {
+  padding-left: 50px;
+}
+
+.subcat-item-image {
+  display: block;
+  height: 25px;
+  width:25px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center center;
+  position: absolute;
+  left: 10px;
+  top:7px;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data>{
+	"data": {
+		"subcategories": [
+			{
+			"image": "c9778cd5db9cf740961dff78bf9619da.iix",
+			"order": 0,
+			"sys_id": "109cdff8c6112276003b17991a09ad65",
+			"title": "Office"
+			},
+			{
+			"image": "c9778cd5db9cf740961dff78bf9619da.iix",
+			"order": 0,
+			"sys_id": "109cdff8c6112276003b17991a09ad65",
+			"title": "Software"
+			},
+			{
+			"image": "c9778cd5db9cf740961dff78bf9619da.iix",
+			"order": 0,
+			"sys_id": "109cdff8c6112276003b17991a09ad65",
+			"title": "Hardware"
+			},
+			{
+			"image": "c9778cd5db9cf740961dff78bf9619da.iix",
+			"order": 0,
+			"sys_id": "109cdff8c6112276003b17991a09ad65",
+			"title": "Peripherals"
+			}
+		]
+	}
+}</demo_data>
+        <description/>
+        <docs/>
+        <field_list>title,color,class_name,glyph,u_template</field_list>
+        <has_preview>true</has_preview>
+        <id>nr-subcats</id>
+        <internal>false</internal>
+        <link/>
+        <name>[Deprecated] RocketFuel SC Subcategories</name>
+        <option_schema>[{"name":"image_field","section":"other","label":"Image Field","type":"choice","choices":[{"label":"none","value":"none"},{"label":"icon","value":"icon"},{"label":"header_icon","value":"header_icon"},{"label":"mobile_picture","value":"mobile_picture"},{"label":"homepage_image","value":"homepage_image"}]}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+(function() {
+	/* populate the 'data' object */
+	/* e.g., data.table = $sp.getValue('table'); */
+	if (options.image_field == "none"){
+		options.image_field = "";
+	}
+
+	options.title = options.title || gs.getMessage('Filter by category');
+
+	data.sys_id = $sp.getParameter('sys_id') || options.sys_id;
+	data.subcategories = [];
+
+	options.template = options.u_template_dv || "subcatListItems.html";
+
+	var catGR = new GlideRecord('sc_category');
+	catGR.addActiveQuery();
+	catGR.addQuery('parent', data.sys_id);
+	var sc_catalog = $sp.getPortalRecord().getValue('sc_catalog');
+	if (sc_catalog)
+		catGR.addQuery('sc_catalog', sc_catalog);
+	catGR.orderBy('order');
+	catGR.query();
+
+	while(catGR.next()) {
+
+		if (!$sp.canReadRecord(catGR))
+			continue;
+
+		var cat = {};
+		cat.title = catGR.getDisplayValue();
+		cat.sys_id = catGR.getUniqueValue();
+		if (options.image_field) {
+			cat.image = catGR.getDisplayValue(options.image_field);
+		}
+		cat.order = parseInt(catGR.getValue('order'));
+		data.subcategories.push(cat);
+	}
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>ryan.wilson@newrocket.com</sys_created_by>
+        <sys_created_on>2018-08-31 20:43:52</sys_created_on>
+        <sys_id>02463e094f10230086aab5e18110c730</sys_id>
+        <sys_mod_count>29</sys_mod_count>
+        <sys_name>[Deprecated] RocketFuel SC Subcategories</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_02463e094f10230086aab5e18110c730</sys_update_name>
+        <sys_updated_by>david.hadwin</sys_updated_by>
+        <sys_updated_on>2021-08-04 18:56:50</sys_updated_on>
+        <template><![CDATA[<nr-panel class="nr-subcats {{::options.class_name}}"
+          data="data"
+          options="options"
+          color="{{::options.color}}"
+          title="{{::options.title}}"
+          glyph="{{::options.glyph}}"
+          controller="c"
+          ng-if="data.subcategories.length != 0">
+    <div class="sc-subcats-list list-group" ng-include="::options.template"></div>
+</nr-panel>
+]]></template>
+    </sp_widget>
+</record_update>

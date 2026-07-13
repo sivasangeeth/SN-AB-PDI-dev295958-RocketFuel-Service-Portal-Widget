@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope) {
+  /* widget controller */
+  var c = this;
+	
+}]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.nr-favorite-button-wrapper {&#13;
+	display: inline-block;&#13;
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description/>
+        <docs/>
+        <field_list>u_template</field_list>
+        <has_preview>false</has_preview>
+        <id>nr-bookmark-button</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+  
+}]]></link>
+        <name>RocketFuel Bookmark Button</name>
+        <option_schema>[{"hint":"Active state for the bookmark","name":"active_state","section":"Presentation","default_value":"fa-heart","label":"Active State","type":"string"},{"hint":"Empty state for the bookmark","name":"empty_state","section":"Presentation","default_value":"fa-heart-o","label":"Empty State","type":"string"}]</option_schema>
+        <public>true</public>
+        <roles/>
+        <script><![CDATA[//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2020 - 2021 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE: All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+
+
+(function() {
+    var api = new x_nero_rocketfuel.NewRocketAPI();
+    data.sys_id = $sp.getParameter('sys_id') || $sp.getParameter('sys_kb_id');
+    data.sysparm_article = $sp.getParameter('sysparm_article');
+    data.content_id = $sp.getParameter('content_id');
+    data.isPreview = $sp.getParameter('preview_id') ? true : false;
+    options.template = options.template || options.u_template_dv || "nr-bookmark-icon.html";
+    data.titleType = '';
+    // Bug 3902 - Hiding the favorite Icon For 'Create New Change' or'Draft Page'
+    data.changeItem = 'false';
+    data.edit = $sp.getParameter("edit");
+    if (data.sys_id == gs.getProperty('AB_Change_Request') || data.edit == 'draft') {
+        data.changeItem = 'true';
+    }
+    if (data.sys_id || data.sysparm_article) {
+
+        // order guides are also sc_cat_item. This order will catch correct table for bookmark
+        var guideGR = new GlideRecord('sc_cat_item_guide');
+        if (guideGR.get(data.sys_id)) {
+            data.title = guideGR.getDisplayValue('name');
+            data.table = 'sc_cat_item_guide';
+            data.titleType = 'guide';
+            updatePrefsTitleToCurrentTitle();
+            return;
+        }
+
+        var catItemGR = new GlideRecord('sc_cat_item');
+        if (catItemGR.get(data.sys_id) && canViewCatalogItem()) {
+            data.title = catItemGR.getDisplayValue();
+            data.table = 'sc_cat_item';
+            data.titleType = 'item';
+            updatePrefsTitleToCurrentTitle();
+            return;
+        }
+
+        var article = api.getKBArticle(data.sys_id, data.sysparm_article);
+        if (article) {
+            data.sys_id = article.getUniqueValue();
+            data.title = article.getDisplayValue('short_description');
+            data.table = 'kb_article';
+            data.titleType = 'article';
+            updatePrefsTitleToCurrentTitle();
+            return;
+        }
+    }
+
+    if (data.content_id && data.isPreview === false) {
+        var orbitAPI = new x_nero_orbit.OrbitAPI();
+        orbitAPI.setOptions(data);
+        var orbit_item = orbitAPI.getContentItem();
+
+        if (orbit_item) {
+            data.title = orbit_item.title;
+            data.sys_id = orbit_item.common_id;
+            data.table = 'x_nero_orbit_content';
+            data.titleType = 'orbit_item';
+        }
+    }
+
+    function canViewCatalogItem() {
+        var validatedItem = new sn_sc.CatItem(data.sys_id);
+        if (!validatedItem.canView() || !validatedItem.isVisibleServicePortal()) {
+            return false;
+        }
+        return true;
+    }
+
+    function updatePrefsTitleToCurrentTitle() {
+        var prefName = 'nr.bookmarks';
+        var user = gs.getUser();
+        var prefs = user.getPreference(prefName);
+        if (!prefs)
+            return;
+        var needToSync = false;
+        var oldTitle = '';
+
+        if (typeof prefs === 'string') {
+            prefs = JSON.parse(prefs);
+        }
+
+        if (prefs.length > 0) {
+            for (var i = 0; i < prefs.length; i++) {
+                if (prefs[i].id === data.sys_id) {
+                    if (prefs[i].n !== data.title) {
+                        needToSync = true;
+                        oldTitle = prefs[i].n;
+                        prefs[i].n = data.title;
+                    }
+                }
+            }
+        }
+
+        if (needToSync) {
+            var prefsString = JSON.stringify(prefs);
+            user.savePreference(prefName, prefsString);
+            var msgArr = [data.titleType, oldTitle, data.title];
+            var userMessage = gs.getMessage('bookmark_title_change', msgArr);
+            gs.info('message: ', userMessage);
+            gs.addInfoMessage(userMessage);
+        }
+    }
+})();]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>asten.fuller</sys_created_by>
+        <sys_created_on>2021-01-06 19:04:41</sys_created_on>
+        <sys_id>177d02a1dbadac103ecace4e13961949</sys_id>
+        <sys_mod_count>140</sys_mod_count>
+        <sys_name>RocketFuel Bookmark Button</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_widget_177d02a1dbadac103ecace4e13961949</sys_update_name>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2024-11-14 06:44:01</sys_updated_on>
+        <template><![CDATA[<div ng-hide="{{::c.data.isPreview}}" class="nr-favorite-button-wrapper"  ng-if="c.data.changeItem ==='false'">
+	<nr-bookmark-btn
+                 record-id="{{c.data.sys_id}}"
+                 active-state="fa {{options.active_state || fa-heart}}"
+                 empty-state="fa {{options.empty_state || fa-heart-o}}"
+                 template-url="{{options.template}}"
+                 record-table="{{c.data.table}}"
+                 record-title="{{c.data.title}}"
+                 controller="c">
+	</nr-bookmark-btn>
+</div>]]></template>
+    </sp_widget>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>177d02a1dbadac103ecace4e13961949</id>
+        <sys_created_by>ssange1</sys_created_by>
+        <sys_created_on>2024-11-14 06:43:59</sys_created_on>
+        <sys_id>5792a2aafbbd1a1075f2fd528eefdc3f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>ssange1</sys_updated_by>
+        <sys_updated_on>2024-11-14 06:43:59</sys_updated_on>
+        <table>sp_widget</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

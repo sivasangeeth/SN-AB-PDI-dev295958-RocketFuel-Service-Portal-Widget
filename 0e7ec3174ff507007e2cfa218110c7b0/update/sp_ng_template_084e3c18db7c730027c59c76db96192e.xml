@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_ng_template">
+    <sp_ng_template action="INSERT_OR_UPDATE">
+        <id>nr-my-account-default.html</id>
+        <sp_widget display_value="RocketFuel My Account">3686d00b0f8203006034943be1050e17</sp_widget>
+        <sys_class_name>sp_ng_template</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2019-04-09 20:45:27</sys_created_on>
+        <sys_id>084e3c18db7c730027c59c76db96192e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>nr-my-account-default.html</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_ng_template_084e3c18db7c730027c59c76db96192e</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2019-04-09 20:45:27</sys_updated_on>
+        <template><![CDATA[<div class="nr-my-account panel panel-default">
+  <div class="panel-heading">
+    <h4 class="panel-title">${My Account}</h4>
+  </div>
+  <div class="row no-gutters">
+    <div class="col-sm-3 b-r">
+      <div class="nr-my-account-avatar"><sp-widget widget="data.liveProfile"></sp-widget></div>
+      
+      <!-- Mobile Tabs -->
+      <ul class="nav nav-tabs nr-my-account-tabs visible-xs" role="tablist">
+        <li role="presentation" class="b-t" ng-class='{active: isExpanded}'>
+          <a ng-click="isExpanded = !isExpanded">
+            <i class="fa {{data.current.icon}} m-r-sm" aria-hidden="true"></i>
+            <span>{{data.current.title}}</span>
+            <i class="fa fa-chevron-down" aria-hidden="true"></i>
+          </a>
+        </li>    
+        <li role="presentation" ng-repeat="tab in data.tabs" class="b-t" ng-if="tab.canSee && isExpanded && tab.id != data.tab">
+          <a ng-click="c.setTab(tab)" role="tab" data-toggle="tab">
+            <i class="fa {{::tab.icon}} m-r-sm" aria-hidden="true"></i>
+            <span>{{tab.title}}</span>
+            <i class="fa fa-chevron-right" aria-hidden="true"></i>
+          </a>
+        </li>        
+      </ul>
+      
+      <!-- Desktop Tabs -->
+      <ul class="nav nav-tabs nr-my-account-tabs hidden-xs" role="tablist">
+        <li role="presentation" ng-repeat="tab in data.tabs" ng-class='{active: tab.id == data.tab}' class="b-t" ng-if="tab.canSee">
+          <a ng-click="c.setTab(tab)" role="tab" data-toggle="tab">
+            <i class="fa {{::tab.icon}} m-r-sm" aria-hidden="true"></i>
+            <span>{{tab.title}}</span>
+            <i class="fa fa-chevron-right" aria-hidden="true"></i>
+          </a>
+        </li>        
+      </ul>
+      
+    </div>
+    <div class="col-sm-9">
+      <div class="nr-my-account-tab-content b-l">
+
+        <div ng-if="!c.data.widget" class="sp-loading-indicator text-primary"> 
+          <div></div> 
+          <div></div> 
+          <div></div> 
+        </div>
+
+        <div ng-if="c.data.widget" class="nr-my-account-widget">
+          <sp-widget widget="::c.data.widget"></sp-widget>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>]]></template>
+    </sp_ng_template>
+</record_update>

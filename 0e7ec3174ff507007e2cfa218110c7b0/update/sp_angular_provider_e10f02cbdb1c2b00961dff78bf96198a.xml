@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_angular_provider">
+    <sp_angular_provider action="INSERT_OR_UPDATE">
+        <name>nrPanel</name>
+        <script><![CDATA[//
+//   NEWROCKET, INC. ("COMPANY") CONFIDENTIAL
+//   Copyright (c) 2018-2019 NEWROCKET, INC., All Rights Reserved.
+//
+//   NOTICE:  All information contained herein is, and remains the property of COMPANY. The intellectual and technical concepts contained
+//   herein are proprietary to COMPANY and are protected by trade secret or copyright law. Dissemination of this information or reproduction
+//   or modification of this material is strictly forbidden unless prior written permission is obtained from COMPANY.
+//
+function ($compile, $interpolate) {
+	return {
+		restrict: 'E',
+		transclude: true,
+		replace: true,
+		scope: {
+			data: '=',
+			options: '=',
+			c: '=controller'
+		},
+		link: function (scope, element, attributes, controller, transcludeFn) {
+			scope.title = attributes.title || (scope.options && scope.options.title) || '';
+			scope.color = attributes.color || (scope.options && scope.options.color) || 'default';
+			scope.glyph = attributes.glyph || (scope.options && scope.options.glyph) || '';
+			scope.panelClass = 'panel-{color} panel b'.replace('{color}', scope.color);
+			scope.panelAction = attributes.action || (scope.options && scope.options.action) || false;
+				//added the 2 below parameters to allow for count and custom class
+			scope.badgeCount = attributes.count;
+			scope.badgeColor = attributes.color;
+
+			if (scope.title && scope.data) {
+				var title = $interpolate(scope.title);
+				scope.title = title(scope.data);
+			}
+
+			if (scope.panelAction) {
+				var linkFn = $compile(scope.panelAction);
+				var content = linkFn(scope);
+				element.find('.nr-panel-action').replaceWith(content);
+			}
+
+			element.find('.nr-panel-body').replaceWith(transcludeFn());
+		},
+		template: [
+			'<div class="nr-panel" ng-class="panelClass">',
+				'<div class="panel-heading">',
+					'<span ng-show="panelAction" class="panel-action pull-right">',
+						'<span class="nr-panel-action"></span>',
+					'</span>',
+			'<span ng-if="badgeCount">',
+			'<count-badge count="{{badgeCount}}" color="{{badgeColor}} pull-right"></count-badge>',
+			'</span>',
+					'<h4 class="panel-title">',
+						'<fa ng-if="glyph.length" name="{{glyph}}" class="m-r-sm" />',
+						'{{title}}',
+					'</h4>',
+				'</div>',
+				'<span class="nr-panel-body"></span>',
+			'</div>'
+		].join('')
+	};
+}]]></script>
+        <sys_class_name>sp_angular_provider</sys_class_name>
+        <sys_created_by>billy.ramos</sys_created_by>
+        <sys_created_on>2018-09-06 23:01:30</sys_created_on>
+        <sys_id>e10f02cbdb1c2b00961dff78bf96198a</sys_id>
+        <sys_mod_count>64</sys_mod_count>
+        <sys_name>nrPanel</sys_name>
+        <sys_package display_value="RocketFuel for Service Portal" source="x_nero_rocketfuel">0e7ec3174ff507007e2cfa218110c7b0</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="RocketFuel for Service Portal">0e7ec3174ff507007e2cfa218110c7b0</sys_scope>
+        <sys_update_name>sp_angular_provider_e10f02cbdb1c2b00961dff78bf96198a</sys_update_name>
+        <sys_updated_by>kiernan.mcmorrow</sys_updated_by>
+        <sys_updated_on>2020-12-04 18:58:13</sys_updated_on>
+        <type>directive</type>
+    </sp_angular_provider>
+</record_update>
